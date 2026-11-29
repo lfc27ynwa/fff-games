@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="fff-build" content="f0a5466bb3">
+<meta name="fff-build" content="22ad0987a9">
 <title>FFF · Friends For Friends</title>
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#0d0d0d">
@@ -551,7 +551,9 @@ tbody tr:last-child td{border-bottom:0}
 .scroll.ovx{overflow-x:auto}
 /* column headers stay under the sticky bars while the page scrolls (a table that has to scroll sideways keeps a normal header) */
 thead th{position:sticky;top:var(--stk,68px);z-index:3;background:var(--card);border-bottom-color:transparent;box-shadow:inset 0 -1px 0 var(--line)}
-dialog thead th{top:-18px}   /* .db has 18px of top padding and the sticky edge is its content box */
+dialog thead th{top:-18px}
+.capbox{overflow-y:auto;overscroll-behavior:contain;border-bottom:1px solid var(--line)}
+.capbox thead th,dialog .capbox thead th{top:0}   /* .db has 18px of top padding and the sticky edge is its content box */
 .legend{display:grid;grid-template-columns:1fr auto 1fr;font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.03em;color:var(--sub);padding:2px 0 8px;border-bottom:1px solid var(--line)}
 .legend span:last-child{text-align:right}
 .mt .m{display:grid;grid-template-columns:1.8em minmax(0,1fr) 5.4em minmax(0,1fr);gap:8px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line);font-size:15px}
@@ -1326,7 +1328,7 @@ function openEvening(k) {
   $('#dlg-s').innerHTML = `${esc(e.title || KIND[e.kind] || '')} · <a href="${TG(e.post)}" target="_blank" rel="noopener" style="color:#fff">пост</a> · <a href="${TG(e.table)}" target="_blank" rel="noopener" style="color:#fff">таблица</a>`;
   const ms = (e.matches || []).map((m, i) => { const A = col[m[0]], B = col[m[1]]; const kn = m[2] != null; const ca = kn && m[2] > m[3] ? 'wi' : kn && m[2] < m[3] ? 'lo' : '', cb = kn && m[3] > m[2] ? 'wi' : kn && m[3] < m[2] ? 'lo' : '';
     return `<div class="m"><span class="cap num">${i + 1}</span><span class="a ${ca}">${esc(A.name)}${badge(A.color)}</span><span class="sc num">${kn ? `${m[2]} : ${m[3]}` : '— : —'}</span><span class="b ${cb}">${badge(B.color)}${esc(B.name)}</span></div>`; }).join('');
-  $('#dlg-b').innerHTML = `<h3>Итоговая таблица</h3><div class="scroll"><table><thead><tr><th class="r">#</th><th>Команда</th><th class="r">В</th><th class="r">Н</th><th class="r">П</th><th class="r">Мячи</th><th class="r">О</th></tr></thead><tbody>${e.teams.map(t => `<tr><td class="r sub">${t.place}</td><td><span class="team">${badge(t.color)}${esc(t.name)}</span></td><td class="r">${t.res[0]}</td><td class="r">${t.res[1]}</td><td class="r">${t.res[2]}</td><td class="r">${t.res[3]}:${t.res[4]}</td><td class="r"><b>${t.res[5]}</b></td></tr>`).join('')}</tbody></table></div>
+  $('#dlg-b').innerHTML = `<h3>Итоговая таблица</h3><div class="scroll"><table><thead><tr><th class="r">#</th><th>Команда</th><th class="r">В</th><th class="r">Н</th><th class="r">П</th><th class="r">Мячи</th><th class="r">О</th></tr></thead><tbody>${e.teams.map(t => `<tr><td class="r sub">${t.place}</td><td><span class="team">${badge(t.color)}${esc(t.name)}</span></td><td class="r">${t.res[0]}</td><td class="r">${t.res[1]}</td><td class="r">${t.res[2]}</td><td class="r">${t.res[3]}:${t.res[4]}</td><td class="r"><b>${t.res[5]}</b></td></tr>`).join('')}</tbody></table></div></div>
     ${e.note ? `<p class="ex">${nl(e.note)}</p>` : ''}
     ${D.pf[k] ? `<h3>План-факт</h3>${pfRows(e)}` : ''}
     ${e.matches ? `<h3>Все матчи</h3><div class="legend"><span>Хозяева</span><span>Счёт</span><span>Гости</span></div><div class="mt">${ms}</div>` : `<h3>Все матчи</h3><p class="sub">Счета отдельных матчей с этого скрина однозначно не восстанавливаются — итог команд выше точный.</p>`}
@@ -1385,6 +1387,14 @@ function popShow(el, on) {
 function dlgClose(d) { if (!d.open || d.classList.contains('out')) return; d.classList.add('out'); setTimeout(() => { d.classList.remove('out'); d.close(); if (!document.documentElement.classList.contains('kb')) document.activeElement?.blur?.(); }, 190); }
 function openDlg(wide) { const d = $('#dlg'); d.classList.toggle('wide', !!wide); if (!d.open) { d.showModal(); $('#dlg-x').focus({preventScroll: true}); } $('#dlg-b').scrollTop = 0; fitScroll(); }
 
+/* an opened long list keeps the height of about ten rows and scrolls inside, so «Свернуть» is always close */
+function capRows(box, sel, n = 10) {
+  if (!box) return; box.style.maxHeight = ''; box.scrollTop = 0;
+  const rs = box.querySelectorAll(sel); if (rs.length <= n) { box.classList.remove('capbox'); return; }
+  box.classList.add('capbox'); const top = box.getBoundingClientRect().top, r = rs[n].getBoundingClientRect();
+  box.style.maxHeight = top && r.height ? Math.round(Math.min(r.top - top + r.height * .45, innerHeight * .55)) + 'px' : '55vh';   // and never taller than about half the screen   // a part of the next row shows there is more
+}
+const capAll = el => el?.querySelectorAll('[data-cap]').forEach(x => capRows(x, 'li'));
 /* ---------- tables ---------- */
 // the club's team on that game day: by shared players when we know them, otherwise by the closest name («Man City» = «Manchester City»)
 const clubNorm = n => n.toLowerCase().replace(/manchester/g, 'man').replace(/united|utd/g, 'utd').replace(/\b(fc|cp|real|as|ac|sc|cf|baku)\b/g, '').replace(/[^a-zа-я0-9]/g, '');
@@ -1500,9 +1510,10 @@ function partnerTable() {
   rows.sort((a, b) => prS.d * (a[prS.k] - b[prS.k]) || b.n - a.n);
   const cols = [['', 'Партнёр'], ['n', 'Игр'], ['pts', 'Очки'], ['gf', 'Забито'], ['ga', 'Пропущено', 'hm'], ['gd', '±', 'hm']];
   return `<h3>Связки</h3><p class="ex" style="margin:0 0 6px;font-size:13px">От 3 игр в одной команде · средние за матч · столбцы сортируются</p>
-    <table>${thS(cols, prS, 'pk')}<tbody>${rows.slice(0, prS.lim).map(x => `<tr><td>${mate(x.o)}</td><td class="r">${x.n}</td><td class="r">${dec(x.pts, 2)}</td><td class="r">${dec(x.gf, 2)}</td><td class="r hm">${dec(x.ga, 2)}</td><td class="r hm">${sgn(x.gd, 2)}</td></tr>`).join('')}</tbody></table>
-    ${rows.length > prS.lim ? `<div class="more"><button class="btn plain" type="button" id="pr-more">Показать ещё · всего ${rows.length}</button></div>` : ''}`;
+    <div class="prt"${prS.lim === Infinity ? ' data-capt' : ''}><table>${thS(cols, prS, 'pk')}<tbody>${rows.slice(0, prS.lim).map(x => `<tr><td>${mate(x.o)}</td><td class="r">${x.n}</td><td class="r">${dec(x.pts, 2)}</td><td class="r">${dec(x.gf, 2)}</td><td class="r hm">${dec(x.ga, 2)}</td><td class="r hm">${sgn(x.gd, 2)}</td></tr>`).join('')}</tbody></table>
+    ${rows.length > 8 ? `<div class="more"><button class="btn plain" type="button" id="pr-more">${prS.lim === Infinity ? 'Свернуть' : `Показать ещё · всего ${rows.length}`}</button></div>` : ''}`;
 }
+function prDraw() { $('#pr-box').innerHTML = partnerTable(); const b = $('#pr-box [data-capt]'); if (b) capRows(b, 'tbody tr'); }
 function keeperBlock() {
   const g = PL[prN].gkst; if (!g) return '';
   const i = PIX[prN];
@@ -1625,14 +1636,14 @@ function drawTop(T, S, sqEl, bEl, W, gkEl) {
   const sw = (key, opts) => `<div class="sw" role="group" data-sw="${key}">${opts.map(o => `<button type="button" data-v="${o[0]}" aria-pressed="${S[key] === o[0]}"${o[2] ? ` title="${o[2]}" aria-label="${o[2]}"` : ''}>${o[1]}</button>`).join('')}</div>`;
   const none = `<p class="sub" style="margin:10px 0 0">${W.none}</p>`;
   const list = (k, s_, n, key) => { let rs = T[k].map(row); if (s_ === 'cs' || s_ === 'csp') rs = rs.filter(r => r.csm); rs.sort(by[s_]); const tot = rs.length; if (!X[key]) rs = rs.slice(0, n);
-    return tot ? `<ol>${rs.map((r, j) => { const [v, u] = val[s_](r); return `<li><span class="md">${j + 1}</span><span class="nm">${r.ids.map(mate).join('<br>')}<span class="s">${sub[k](r)}</span></span><span class="v">${v}<span>${u}</span></span></li>`; }).join('')}</ol>${more(key, tot, n)}` : none; };
+    return tot ? `${X[key] ? '<div data-cap>' : ''}<ol>${rs.map((r, j) => { const [v, u] = val[s_](r); return `<li><span class="md">${j + 1}</span><span class="nm">${r.ids.map(mate).join('<br>')}<span class="s">${sub[k](r)}</span></span><span class="v">${v}<span>${u}</span></span></li>`; }).join('')}</ol>${X[key] ? '</div>' : ''}${more(key, tot, n)}` : none; };
   const rule = {p: `от ${games(mn.p)}${W.per}`, pair: `от ${games(mn.pair)} вместе`, tri: `от ${games(mn.tri)} вместе`};
   const trio = key => `<div class="card lb">${sw(key, [['p', 'Игрок'], ['pair', 'Двойка'], ['tri', 'Тройка']])}<p class="rule">${rule[S[key]]}</p>${list(S[key], key, 3, key)}</div>`;
   const hasGk = T.gk.length >= 2;
   const mostRule = {p: W.most, pair: 'игровые дни в одной команде', tri: 'игровые дни в одной команде'};
   const mostList = k => { const top = (T.most?.[k] || []).map(row), seen = new Set(top.map(r => r.ids.join('|')));   // top three of everyone, then the rest of those who pass the minimum
     const all = [...top, ...T[k].map(row).filter(r => !seen.has(r.ids.join('|'))).sort((a, b) => b.g - a.g || b.m - a.m || b.pts - a.pts)], rs = X.gm ? all : all.slice(0, 3);
-    return rs.length ? `<ol>${rs.map((r, j) => `<li><span class="md">${j + 1}</span><span class="nm">${r.ids.map(mate).join('<br>')}<span class="s">${r.m} ${plural(r.m, 'матч', 'матча', 'матчей')} · ${dec(r.pts, 2)} очка за матч</span></span><span class="v">${r.g}<span>${plural(r.g, 'игровой день', 'игровых дня', 'игровых дней')}</span></span></li>`).join('')}</ol>${more('gm', all.length, 3)}` : none; };
+    return rs.length ? `${X.gm ? '<div data-cap>' : ''}<ol>${rs.map((r, j) => `<li><span class="md">${j + 1}</span><span class="nm">${r.ids.map(mate).join('<br>')}<span class="s">${r.m} ${plural(r.m, 'матч', 'матча', 'матчей')} · ${dec(r.pts, 2)} очка за матч</span></span><span class="v">${r.g}<span>${plural(r.g, 'игровой день', 'игровых дня', 'игровых дней')}</span></span></li>`).join('')}</ol>${X.gm ? '</div>' : ''}${more('gm', all.length, 3)}` : none; };
   const gkCard = hasGk ? `<div class="card lb">${sw('gk', [['ga', 'Пропущено'], ['cs', 'Сухие матчи'], ['csp', '% сухих']])}<p class="rule">стояли на воротах от ${days(mn.gk)}</p>${list('gk', S.gk, 4, 'gk')}</div>` : '';
   if (gkEl) { gkEl.innerHTML = gkCard; gkEl.parentElement.hidden = !gkCard; }
   bEl.innerHTML = `<div class="tops3">
@@ -1653,6 +1664,7 @@ function drawTop(T, S, sqEl, bEl, W, gkEl) {
     <div><div class="sqs"><div class="kpi"><strong>${dec(avg('pts'), 2)}</strong><span>очка за матч</span></div><div class="kpi"><strong>${dec(avg('gf'), 2)}</strong><span>забито за матч</span></div><div class="kpi"><strong>${dec(avg('ga'), 2)}</strong><span>пропущено за матч</span></div></div>
     <p class="rule" style="margin:10px 2px 0;font-size:13px;color:var(--sub)">Средние по сборной. На плашке — ${K === 'ix' ? W.ixNote : K === 'm' ? 'сколько матчей сыграл игрок, у вратаря — матчей в воротах' : `${K === 'pts' ? 'очки' : K === 'gf' ? 'забитые' : 'пропущенные'} команды игрока за матч${K === 'ga' ? ', чем меньше, тем лучше' : ''}`}. В сборной игроки от ${games(mn.p)}${W.per}, вратари от ${days(mn.gk)} в воротах.</p></div></div>`;
   sqEl.hidden = all.length < 5;
+  capAll(bEl); capAll(gkEl);
 }
 let pickY = null;
 function drawPick() {
@@ -1807,7 +1819,8 @@ function pairTable(id) {
   const cols = [['pair', tri ? 'Тройка вместе' : 'Пара вместе', '', 0, ''], ['m', 'Матчей', '', 1, ''], ['firsts', '1-е места', '', 1, 'hm'], ['ppg', 'Очки за матч', 'Очки', 1, ''], ['gf', 'Забито за матч', 'Заб.', 1, ''], ['ga', 'Пропущено за матч', 'Проп.', 1, '']];
   const cell = (p, k) => k === 'm' ? p.m : k === 'firsts' ? p.firsts : dec(p[k], 2);
   $('#b-' + id).innerHTML = `<thead><tr>${cols.map(c => `<th class="s${c[3] ? ' r' : ''}${c[4] ? ' ' + c[4] : ''}" data-k="${c[0]}" tabindex="0"${c[0] === st.k ? ` aria-sort="${st.d < 0 ? 'descending' : 'ascending'}"` : ''}>${c[2] ? `<span class="cwd">${c[1]}</span><span class="cnr">${c[2]}</span>` : c[1]}${c[0] === st.k ? (st.d < 0 ? ' ↓' : ' ↑') : ''}</th>`).join('')}</tr></thead><tbody>${rows.slice(0, st.lim).map(p => `<tr><td class="pn">${p.ids.map(x => `<span>${who(x)}</span>`).join('')}</td>${cols.slice(1).map(c => `<td class="r${c[4] ? ' ' + c[4] : ''}">${cell(p, c[0])}</td>`).join('')}</tr>`).join('')}</tbody>`;
-  const m = $(`#b-${id}-more`); m.hidden = rows.length <= st.lim; m.textContent = `Показать ещё · всего ${rows.length}`;
+  const m = $(`#b-${id}-more`), open = st.lim === Infinity; m.hidden = rows.length <= 15; m.textContent = open ? 'Свернуть' : `Показать ещё · всего ${rows.length}`;
+  const sb = $('#b-' + id).parentNode; if (open) requestAnimationFrame(() => capRows(sb, 'tbody tr')); else { sb.classList.remove('capbox'); sb.style.maxHeight = ''; }
   $(`#b-${id}-c`).textContent = `${tri ? 'Тройки от 5 игровых дней' : 'Пары от 10 игровых дней'} в одной команде. Очки и мячи — команды, в среднем за матч.`;
   for (const b of document.querySelectorAll(`#b-${id}-m button`)) b.setAttribute('aria-pressed', b.dataset.m === st.m);
   fitScroll();
@@ -1948,7 +1961,7 @@ function boot(d) {
   for (const id of ['good']) {
     const h = e => { const t = e.target.closest('th.s'); if (!t || (e.type === 'keydown' && e.key !== 'Enter')) return; const st = pairState[id], k = t.dataset.k; st.d = k === st.k ? -st.d : (k === 'pair' || k === 'ga' ? 1 : -1); st.k = k; pairTable(id); };
     $('#b-' + id).addEventListener('click', h); $('#b-' + id).addEventListener('keydown', h);
-    $(`#b-${id}-more`).addEventListener('click', () => { pairState[id].lim = Infinity; pairTable(id); });
+    $(`#b-${id}-more`).addEventListener('click', () => { const st = pairState[id]; st.lim = st.lim === Infinity ? 15 : Infinity; pairTable(id); });
     $(`#b-${id}-m`).addEventListener('click', e => { const b = e.target.closest('button'); if (b) { pairState[id].m = b.dataset.m; pairState[id].lim = 15; pairTable(id); } });
   }
   const cl = $('#c-list'); const co = e => { const c = e.target.closest('.cmpc'); if (c && (e.type === 'click' || e.key === 'Enter')) openEvening(c.dataset.k); };
@@ -1962,11 +1975,11 @@ function boot(d) {
   dl.addEventListener('cancel', e => { e.preventDefault(); dlgClose(dl); });
   $('#dlg-b').addEventListener('click', e => { const c = e.target.closest('.dpg .chip[data-n]'); if (c) { profile(c.dataset.n); return; } const r = e.target.closest('tr.go'); if (r) openEvening(r.dataset.k); });
   const dsort = e => { const t = e.target.closest('th.s'); if (!t || (e.type === 'keydown' && e.key !== 'Enter')) return;
-    if (t.dataset.pk) { const k = t.dataset.pk; prS.d = k === prS.k ? -prS.d : (k === 'ga' ? 1 : -1); prS.k = k; $('#pr-box').innerHTML = partnerTable(); $(`#pr-box th[data-pk="${k}"]`)?.focus(); }
+    if (t.dataset.pk) { const k = t.dataset.pk; prS.d = k === prS.k ? -prS.d : (k === 'ga' ? 1 : -1); prS.k = k; prDraw(); $(`#pr-box th[data-pk="${k}"]`)?.focus(); }
     else if (t.dataset.gk) { const k = t.dataset.gk; gkS.d = k === gkS.k ? -gkS.d : (k === 'ga' ? 1 : -1); gkS.k = k; $('#gk-box').innerHTML = keeperBlock(); $(`#gk-box th[data-gk="${k}"]`)?.focus(); } };
   $('#dlg-b').addEventListener('click', dsort); $('#dlg-b').addEventListener('keydown', dsort);
   $('#dlg-b').addEventListener('click', e => { const w = e.target.closest('.sw[data-sw="mon"] [data-v]'); if (w) { monK = w.dataset.v; $('#mon-box').innerHTML = monthly(PL[prN]); } });
-  $('#dlg-b').addEventListener('click', e => { if (e.target.closest('#pr-more')) { prS.lim = Infinity; $('#pr-box').innerHTML = partnerTable(); return; } const b = e.target.closest('.nmb[data-n]'); if (b) profile(b.dataset.n); });
+  $('#dlg-b').addEventListener('click', e => { if (e.target.closest('#pr-more')) { prS.lim = prS.lim === Infinity ? 8 : Infinity; prDraw(); return; } const b = e.target.closest('.nmb[data-n]'); if (b) profile(b.dataset.n); });
   $('#dlg-b').addEventListener('keydown', e => { const r = e.target.closest('tr.go'); if (r && e.key === 'Enter') openEvening(r.dataset.k); });
   $('#how').addEventListener('click', e => { if (e.target.closest('#c-open')) openCheck($('#c-page').hidden); });
   document.addEventListener('click', e => { const w = e.target.closest('.sw[data-gc] [data-v]'); if (w) { const id = w.parentElement.dataset.gc; gcS[id] = w.dataset.v; drawGC(id); } });
