@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="fff-build" content="8fdd988af3">
+<meta name="fff-build" content="60a38de687">
 <title>FFF · Friends For Friends</title>
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#0d0d0d">
@@ -457,6 +457,7 @@ section[hidden]{display:none}
 .q.n{background:var(--card2);color:var(--sub);width:20px;height:20px;font-size:12px;margin-left:0;flex:none}
 .kpi .q.n{background:var(--card);vertical-align:middle;margin-left:6px}
 th .q.n{margin-left:6px;vertical-align:middle;text-transform:none}
+.h3s .q.n{margin-left:6px}
 .q.i{font:italic 700 13px Georgia,"Times New Roman",serif;cursor:pointer}
 #tip.rich{max-width:320px;padding:14px 16px 16px;white-space:normal;display:flex;flex-direction:column;overflow:hidden}
 #tip.rich>*{flex:none}#tip.rich .wyb{align-self:flex-start}
@@ -1074,7 +1075,7 @@ tr.go:hover td{background:var(--card2)}
   <div class="dots" id="b-dots"></div><div class="more"><button class="btn plain" id="b-dots-more">Показать ещё</button></div></div>
 </section>
 <section id="how">
- <div class="howt"><span class="q" aria-hidden="true">?</span><h2>Как считаются прогноз и индекс</h2></div>
+ <div class="howt"><span class="q n" aria-hidden="true">?</span><h2>Как считаются прогноз и индекс</h2></div>
  <div class="grid2 howg">
   <div class="card hw" id="how-fc"></div>
   <div id="c-page" hidden>
@@ -1137,7 +1138,7 @@ const CHEV = '<span class="chev" aria-hidden="true"><svg width="14" height="14" 
 const MU_TIP = 'Старина: МЮ — слабейший из клубов, занявших второе место в Play-In (8 очков). В группу 4 он попадает, только если в воскресенье соберётся игра на 4 команды. Если нет — МЮ выбывает, а группа играет втроём.';
 const IDX_TIP = 'Индекс показывает, насколько больше или меньше соперников набирают команды с этим игроком. Как считаем: берём все игровые дни — кто с кем был в команде и как закончили. Смотрим, как меняются результаты, когда человек в составе, и убираем влияние партнёров. Потом проверяем на играх, которые в расчёт не входили: совпадает ли прогноз с тем, что было. Ноль — средний игрок, плюс — с ним команды набирают больше. Личные голы не учитываются. Подробнее — внизу страницы.';
 const idxQ = `<button class="q n" type="button" data-tip="${esc(IDX_TIP)}" aria-label="Как считается индекс">?</button>`;
-const muQ = c => c === 'Manchester Utd' ? `<button class="q" type="button" data-tip="${esc(MU_TIP)}" aria-label="Почему под вопросом">?</button>` : '';
+const muQ = c => c === 'Manchester Utd' ? `<button class="q n" type="button" data-tip="${esc(MU_TIP)}" aria-label="Почему под вопросом">?</button>` : '';
 let D, N = {}, PL = {}, EV = {}, PIX = {};
 let DUP = new Set();
 const nm = n => N[n] ? N[n] + (DUP.has(N[n]) ? ` (@${n})` : '') : '';
@@ -1570,7 +1571,7 @@ const idxCell = p => {
   return `<span class="idx"><span class="num">${sgn(p.rating, 2)}</span>${p.why ? `<button class="q n i" type="button" data-why="${esc(p.nick)}" aria-label="Почему такой индекс">i</button>` : ''}<span class="t"><i style="background:${c};${p.rating >= 0 ? `left:50%;width:${w}%` : `left:${50 - w}%;width:${w}%`}"></i></span></span>`;
 };
 function players() {
-  const cols = [['nick','Игрок',0],['days','Игровых<br class="cnr"> дней',1],['matches','Матчи',1,'h1k'],['gk','На воротах',1,'h1k'],['firsts','1-е места',1,'h8'],['lasts','Последние',1,'h1k'],['ppg','Очки/матч',1,'h8'],['gdpg','± за матч<button class="q" type="button" data-tip="Разница мячей команды игрока за матч: сколько его команды в среднем забивали минус пропускали. Например, +0,30 значит, что с ним команды за матч забивали на 0,3 мяча больше, чем пропускали. Считаются только матчи с результатами." aria-label="Что такое ± за матч">?</button>',1,'h1k'],['rating','Индекс',1]];
+  const cols = [['nick','Игрок',0],['days','Игровых<br class="cnr"> дней',1],['matches','Матчи',1,'h1k'],['gk','На воротах',1,'h1k'],['firsts','1-е места',1,'h8'],['lasts','Последние',1,'h1k'],['ppg','Очки/матч',1,'h8'],['gdpg','± за матч<button class="q n" type="button" data-tip="Разница мячей команды игрока за матч: сколько его команды в среднем забивали минус пропускали. Например, +0,30 значит, что с ним команды за матч забивали на 0,3 мяча больше, чем пропускали. Считаются только матчи с результатами." aria-label="Что такое ± за матч">?</button>',1,'h1k'],['rating','Индекс',1]];
   const q = $('#p-q').value.trim().toLowerCase().replace(/^@/, '');
   let ps = D.players.filter(p => !q || p.nick.toLowerCase().includes(q) || (p.name || '').toLowerCase().includes(q));
   ps.sort((a, b) => { const x = sK === 'nick' ? (a.name || a.nick) : a[sK] ?? -99, y = sK === 'nick' ? (b.name || b.nick) : b[sK] ?? -99; return (typeof x === 'string' ? x.localeCompare(y) : x - y) * sD; });
@@ -1689,7 +1690,7 @@ function profile(n) {
     ${p.note ? `<div class="recap" style="margin:10px 0 0"><div class="rl">Из итогов Серёги</div><div class="rt">${nl(p.note)}</div></div>` : ''}
     ${analytics(p) || (monthly(p) ? '<h3>Аналитика</h3>' : '')}<div id="mon-box">${monthly(p)}</div>
     <div id="pr-box">${partnerTable()}</div><div id="gk-box">${keeperBlock()}</div>
-    <h3>${(() => { const x = nrInfo(n); return x.list.length ? `Все игровые дни <span class="h3s">в статистике ${p.ad} · всего ${p.days}<button class="q" type="button" data-rich="nr:${esc(n)}" aria-label="Почему не все игровые дни в статистике">?</button></span>` : `Все игровые дни <span class="h3s">${p.ad}</span>`; })()}</h3><div id="pg-box"></div>`;
+    <h3>${(() => { const x = nrInfo(n); return x.list.length ? `Все игровые дни <span class="h3s">в статистике ${p.ad} · всего ${p.days}<button class="q n" type="button" data-rich="nr:${esc(n)}" aria-label="Почему не все игровые дни в статистике">?</button></span>` : `Все игровые дни <span class="h3s">${p.ad}</span>`; })()}</h3><div id="pg-box"></div>`;
   // the list sorts by date (newest first) or by position (games in goal first, then by date)
   pgDraw = () => { const rs = pgPos ? [...games].sort((a, b) => (posOf(b.t) ? 1 : 0) - (posOf(a.t) ? 1 : 0)) : games;
     const th = (k, label, cls = '') => `<th class="s${cls}" data-pgs="${k}" tabindex="0"${(k === 'pos') === pgPos ? ` aria-sort="${k === 'pos' ? 'descending' : 'descending'}"` : ''}>${label}${(k === 'pos') === pgPos ? ' ↓' : ''}</th>`;
