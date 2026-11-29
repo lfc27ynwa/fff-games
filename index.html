@@ -350,6 +350,14 @@ h1,h2,h3,h4,.plh{text-wrap:balance}
 .lgw{margin-top:4px;font-size:13px;color:var(--sub)}
 .lgi ul{margin:8px 0 0;padding-left:18px;font-size:14px;line-height:1.45}
 .lgmore{margin-top:6px;border:0;background:none;color:#ffb3a6;font:600 13.5px Onest,system-ui,sans-serif;padding:4px 0;cursor:pointer}
+/* admin v4: goal handles, add / remove match, notes */
+.adgoal .ghnd{width:26px;height:40px;margin:0 -4px;flex:none}
+.adgoal.mv{position:relative;z-index:3;pointer-events:none;border-radius:12px;background:#2a2a2a;box-shadow:0 12px 30px rgba(0,0,0,.5),inset 0 0 0 1.5px #ff6b55}
+.admdel{margin-top:10px;border:0;background:none;color:var(--sub);font:600 13px Onest,system-ui,sans-serif;padding:4px 2px;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.admadd{min-height:44px;border:1px dashed rgba(255,255,255,.18);border-radius:16px;background:transparent;color:var(--ink);font:600 15px Onest,system-ui,sans-serif;cursor:pointer}
+.admadd:hover{background:rgba(255,255,255,.05)}
+.adwarn{margin:4px 2px 10px;padding:10px 12px;border-radius:12px;background:rgba(255,196,0,.09);color:#f3d58a;font-size:14px;line-height:1.4}
+.admtab{position:relative}
 #sat{position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:60;pointer-events:none}
 body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)}
 body{margin:0;background:none;color:var(--ink);font:16px/1.5 Onest,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
@@ -1027,7 +1035,7 @@ tr.go:hover td{background:var(--card2)}
 <dialog id="adl" aria-labelledby="adl-h"><form class="adbox" id="adl-f" autocomplete="off"><div class="adlh"><h3 id="adl-h">Вход для админа</h3><button type="button" class="x" id="adl-x" aria-label="Закрыть">×</button></div>
 <input type="password" id="adl-pw" inputmode="numeric" autocomplete="current-password" placeholder="Пароль" aria-label="Пароль" required>
 <p class="aderr" id="adl-err" role="alert"></p><button type="submit" class="fgo" id="adl-go">Войти</button></form></dialog>
-<dialog id="adm" aria-labelledby="adm-h"><div class="admh"><h2 id="adm-h">Админка</h2><div class="admtab" id="adm-tabs" role="group" aria-label="Раздел админки"><button type="button" data-v="m" aria-pressed="true">Матчи</button><button type="button" data-v="log" aria-pressed="false">Лог действий</button></div><button type="button" class="admx" id="adm-x">Отменить и выйти</button></div>
+<dialog id="adm" aria-labelledby="adm-h"><div class="admh"><h2 id="adm-h">Админка</h2><div class="admtab vt" id="adm-tabs" role="group" aria-label="Раздел админки"><button type="button" data-v="m" aria-pressed="true">Матчи</button><button type="button" data-v="log" aria-pressed="false">Лог действий</button></div><button type="button" class="admx" id="adm-x">Отменить и выйти</button></div>
 <div class="admb" id="adm-b"></div><div class="admd" id="adm-diff" hidden></div><div class="admf"><span class="adst" id="adm-st"></span><button type="button" class="fgo" id="adm-save" disabled>Сохранить</button></div>
 <div class="adq" id="adq" hidden role="alertdialog" aria-labelledby="adq-t"><div class="adqb"><p id="adq-t"></p><div class="adqa"><button type="button" class="adqy" id="adq-y">Да, выйти</button><button type="button" class="adqn" id="adq-n">Нет, посмотреть какие</button></div></div></div></dialog>
 <script>
@@ -1991,13 +1999,28 @@ window.FFFX = {get D() { return D; }, get N() { return N; }, get PL() { return P
   const clone = x => JSON.parse(JSON.stringify(x));
   let EVT = null;   // the game day being edited
   const tName = c => (EVT.teams.find(t => t.color === c) || {}).name || c;
+  const tday = () => today || new Date(Date.now() + 4 * 3600e3).toISOString().slice(0, 10);
+  const addD = (d, k) => new Date(Date.parse(d) + k * 864e5).toISOString().slice(0, 10);
+  const COUNT_FROM = '2026-12-01';   // goals, assists and positions go into the stats from the first game day of December 2026
+  // the next regular game day (Mon, Wed, Fri) that has no post yet: an empty template with three teams and the usual 12 matches
+  const ROT = [[0, 2], [1, 2], [1, 0], [2, 0], [2, 1], [0, 1]];
+  const upcoming = () => { const t = tday(), have = new Set(FX.D.evenings.map(e => e.date));
+    for (let k = 0; k <= 7; k++) { const d = addD(t, k), wd = new Date(d + 'T12:00:00Z').getUTCDay(); if ([1, 3, 5].includes(wd) && !have.has(d) && !(k === 0 && false)) {
+      const teams = [['red', 'Красные'], ['blue', 'Синие'], ['white', 'Белые']].map(([color, name]) => ({color, name, players: [], gk: []}));
+      return {date: d, slot: 'main', kind: 'regular', dummy: true, teams, matches: [...ROT, ...ROT].map(([a, b]) => [teams[a].color, teams[b].color, 0, 0])}; } }
+    return null; };
+  let UP = null;
   const days = () => {
-    const t = today || new Date(Date.now() + 4 * 3600e3).toISOString().slice(0, 10);
-    const from = new Date(Date.parse(t) - WINDOW * 864e5).toISOString().slice(0, 10);
-    return FX.D.evenings.filter(e => e.date >= from && e.date <= t && e.teams.length && (e.matches || []).length).sort((a, b) => (b.date + b.slot).localeCompare(a.date + a.slot));
+    const t = tday(), from = addD(t, -WINDOW);
+    if (!UP || UP.date < t) UP = upcoming();
+    const played = FX.D.evenings.filter(e => e.date >= from && e.date <= t && e.teams.length && (e.matches || []).length);
+    return [...(UP ? [UP] : []), ...played].sort((a, b) => (b.date + b.slot).localeCompare(a.date + a.slot));
   };
-  const goalsFor = (m, old) => { const pool = {}; for (const g of old || []) (pool[g.team] = pool[g.team] || []).push(g);
-    return [...Array(m.gh).fill(m.home), ...Array(m.ga).fill(m.away)].map(team => (pool[team] || []).shift() || {team, scorer: null, assist: null}); };
+  // goal rows follow the score but keep the order they were put in (a lower score drops that team's last goals)
+  const goalsFor = (m, old) => { const need = {[m.home]: m.gh, [m.away]: (m.home === m.away ? m.gh : 0) + m.ga}, cnt = {}, out = [];
+    for (const g of old || []) if (g.team in need && (cnt[g.team] || 0) < need[g.team]) { out.push(g); cnt[g.team] = (cnt[g.team] || 0) + 1; }
+    for (const t of [m.home, m.away]) while ((cnt[t] || 0) < need[t]) { out.push({team: t, scorer: null, assist: null}); cnt[t] = (cnt[t] || 0) + 1; }
+    return out; };
   const deflt = e => ({teams: e.teams.map(t => ({color: t.color, players: t.players.map(p => ({nick: p, role: (t.gk || []).includes(p) ? 'gk' : ''}))})),
                        matches: e.matches.map((m, i) => { const x = {n: i + 1, home: m[0], away: m[1], gh: m[2], ga: m[3]}; x.goals = goalsFor(x, []); return x; })});
   // a day saved before matches had their own score and order gets them from the results table
@@ -2059,9 +2082,13 @@ window.FFFX = {get D() { return D; }, get N() { return N; }, get PL() { return P
       else if (b.role !== a.role) out.push(`${who(n)}: ${RN[a.role].toLowerCase()} → ${RN[b.role].toLowerCase()}`); }
     for (const [n, b] of B) if (!A.has(n)) out.push(`${who(n)} добавлен в команду ${tn(b.team)}${b.role ? ', позиция: ' + RN[b.role].toLowerCase() : ''}`);
     if (base.matches.map(m => m.n).join() !== st.matches.map(m => m.n).join()) out.push('Изменён порядок матчей');
-    const bm = Object.fromEntries(base.matches.map(m => [m.n, m]));
+    const bm = Object.fromEntries(base.matches.map(m => [m.n, m])), sm = new Set(st.matches.map(m => m.n));
+    base.matches.forEach((m, i) => { if (!sm.has(m.n)) out.push(`Удалён матч ${i + 1} (${tName(m.home)} — ${tName(m.away)}, ${m.gh}:${m.ga})`); });
+    const sig = g => `${g.team}|${g.scorer || ''}|${g.assist || ''}`;
     st.matches.forEach((m, i) => { const o = bm[m.n], lbl = `Матч ${i + 1} (${tName(m.home)} — ${tName(m.away)})`;
+      if (!o) { out.push(`Добавлен матч ${i + 1} (${tName(m.home)} — ${tName(m.away)}, ${m.gh}:${m.ga})`); return; }
       if (o.gh !== m.gh || o.ga !== m.ga) out.push(`${lbl}: счёт ${o.gh}:${o.ga} → ${m.gh}:${m.ga}`);
+      if (o.goals.map(sig).sort().join() === m.goals.map(sig).sort().join()) { if (o.goals.map(sig).join() !== m.goals.map(sig).join()) out.push(`${lbl}: изменён порядок голов`); return; }
       for (const team of [m.home, m.away]) { const og = o.goals.filter(g => g.team === team), ng = m.goals.filter(g => g.team === team);
         ng.forEach((g, k) => { const p = og[k] || {}; if (g.scorer !== (p.scorer ?? null) || g.assist !== (p.assist ?? null))
           out.push(`${lbl}, гол ${tn(team)}: ${g.scorer === OG ? 'автогол' : g.scorer ? 'забил ' + who(g.scorer) : 'автор не указан'}${g.assist ? ', пас ' + who(g.assist) : g.scorer && g.scorer !== OG ? ', без паса' : ''}`); }); } });
@@ -2081,8 +2108,10 @@ window.FFFX = {get D() { return D; }, get N() { return N; }, get PL() { return P
     for (const x of document.querySelectorAll('#adm-tabs [data-v]')) x.setAttribute('aria-pressed', x.dataset.v === view);
     if (view === 'log') return drawLog();
     const ds = days(), e = EVT;
-    const tabs = `<div class="addays" role="tablist">${ds.map(x => `<button type="button" role="tab" data-day="${esc(evKey(x))}" aria-selected="${evKey(x) === cur}">${fdd(x.date)}${x.slot === 'late' ? ' · 2-я' : ''}${srv[evKey(x)] ? '<i class="dot" title="Есть сохранённые данные"></i>' : ''}</button>`).join('')}</div>
-      <p class="adnote">Менять можно игровые дни за крайние ${WINDOW} дней. Позиции ставятся на весь игровой день.</p>`;
+    const tabs = `<div class="addays" role="tablist">${ds.map(x => `<button type="button" role="tab" data-day="${esc(evKey(x))}" aria-selected="${evKey(x) === cur}">${fdd(x.date)}${x.slot === 'late' ? ' · 2-я' : ''}${x.dummy ? ' · скоро' : ''}${srv[evKey(x)] ? '<i class="dot" title="Есть сохранённые данные"></i>' : ''}</button>`).join('')}</div>
+      <p class="adnote">Менять можно игровые дни за крайние ${WINDOW} дней и ближайший игровой день. Позиции ставятся на весь игровой день.</p>
+      ${e && e.dummy ? '<p class="adwarn">Это заготовка под ближайший игровой день: составов ещё нет. Добавь игроков в команды и поставь счёт после игры.</p>' : ''}
+      ${e && e.date < COUNT_FROM ? '<p class="adwarn">Голы, передачи и позиции этого игрового дня в статистику не идут: считаем их с первой игры декабря. Вратари считаются как обычно.</p>' : ''}`;
     if (!e) { $('#adm-b').innerHTML = tabs + '<p class="sub">За крайние две недели игровых дней нет.</p>'; foot(); return; }
     const all = new Set(st.teams.flatMap(t => t.players.map(p => p.nick)));
     const opts = Object.keys(FX.PL).filter(n => !all.has(n)).sort((a, b) => nm(a).localeCompare(nm(b), 'ru'));
@@ -2097,11 +2126,12 @@ window.FFFX = {get D() { return D; }, get N() { return N; }, get PL() { return P
       return `<div class="admatch" data-mi="${mi}"><div class="amh"><button type="button" class="hnd" data-h="${mi}" aria-label="Перетащить матч ${mi + 1}"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 6h12M4 10h12M4 14h12"/></svg></button><b>${mi + 1}</b>
         <span class="tm">${badge(m.home)}${esc(tName(m.home))}</span><button type="button" class="scb${openScore === m.n ? ' on' : ''}" data-open="${m.n}" aria-label="Изменить счёт">${m.gh}:${m.ga}</button><span class="tm r">${esc(tName(m.away))}${badge(m.away)}</span></div>
         ${openScore === m.n ? `<div class="sced">${step(mi, 'gh', m.gh)}<span class="sub">счёт</span>${step(mi, 'ga', m.ga)}</div>` : ''}
-        ${m.goals.length ? m.goals.map((g, gi) => `<div class="adgoal${away(g) ? ' aw' : ''}">${badge(g.team)}<div class="gs">${sel1(g, mi, gi, 'scorer')}${g.scorer === OG ? '<span class="sub og">автогол, без паса</span>' : sel1(g, mi, gi, 'assist')}</div></div>`).join('') : '<p class="sub" style="margin:8px 0 0">Голов не было</p>'}</div>`; }).join('');
+        ${m.goals.length ? `<div class="agl">${m.goals.map((g, gi) => `<div class="adgoal${away(g) ? ' aw' : ''}" data-gi="${gi}"><button type="button" class="hnd ghnd" aria-label="Перетащить гол ${gi + 1}"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 7h10M5 10h10M5 13h10"/></svg></button>${badge(g.team)}<div class="gs">${sel1(g, mi, gi, 'scorer')}${g.scorer === OG ? '<span class="sub og">автогол, без паса</span>' : sel1(g, mi, gi, 'assist')}</div></div>`).join('')}</div>` : '<p class="sub" style="margin:8px 0 0">Голов не было</p>'}
+        ${e.dummy || m.gh + m.ga === 0 ? `<button type="button" class="admdel" data-del="${mi}">Убрать матч</button>` : ''}</div>`; }).join('') + `<button type="button" class="admadd" id="adm-addm">+ Добавить матч</button>`;
     $('#adm-b').innerHTML = tabs + `<datalist id="adpl">${opts.map(n => `<option value="${esc(who(n))}" data-n="${esc(n)}"></option>`).join('')}</datalist>
       <h3 class="adh">Составы и позиции</h3><p class="adnote">Перетащи игрока в зону: в другую команду, в нападение, защиту или ворота. На телефоне — нажми на игрока, потом на зону. Крестик убирает из состава.</p>
       <div class="adteams">${teams}</div>
-      <h3 class="adh">Матчи, голы и передачи</h3><p class="adnote">Порядок матчей меняется за значок с тремя полосками. Нажми на счёт, чтобы его изменить, строк для голов станет столько же.</p><div class="admatches" id="adm-ms">${ms}</div>`;
+      <h3 class="adh">Матчи, голы и передачи</h3><p class="adnote">Порядок матчей и голов меняется за значок с тремя полосками. Нажми на счёт, чтобы его изменить, строк для голов станет столько же.</p><div class="admatches" id="adm-ms">${ms}</div>`;
     foot();
   }
 
@@ -2164,8 +2194,8 @@ window.FFFX = {get D() { return D; }, get N() { return N; }, get PL() { return P
   const zoneAt = (x, y) => document.elementFromPoint(x, y)?.closest?.('.adzone');
   function dStart(ev) {
     const h = ev.target.closest('.hnd');
-    if (h) { ev.preventDefault(); const card = h.closest('.admatch');
-      const r = card.getBoundingClientRect(); drag = {kind: 'm', card, id: ev.pointerId, x0: ev.clientX, y0: ev.clientY, left0: r.left, top0: r.top}; card.classList.add('mv'); return; }
+    if (h) { ev.preventDefault(); const g = h.classList.contains('ghnd'), card = h.closest(g ? '.adgoal' : '.admatch');
+      const r = card.getBoundingClientRect(); drag = {kind: 'm', goal: g, card, list: card.parentNode, item: g ? '.adgoal' : '.admatch', id: ev.pointerId, x0: ev.clientX, y0: ev.clientY, left0: r.left, top0: r.top}; card.classList.add('mv'); return; }
     const c = ev.target.closest('.ach'); if (!c || ev.target.closest('.ax') || ev.button > 0) return;
     const d = {kind: 'p', c, n: c.dataset.n, x: ev.clientX, y: ev.clientY, id: ev.pointerId, on: false, touch: ev.pointerType !== 'mouse'};
     if (!d.touch) ev.preventDefault(); else d.t = setTimeout(() => go(d, ev.clientX, ev.clientY), 260);
@@ -2180,8 +2210,8 @@ window.FFFX = {get D() { return D; }, get N() { return N; }, get PL() { return P
     if (y > r.bottom - 60 || y < r.top + 60) d.as = requestAnimationFrame(step); };
   // the card follows the pointer and takes the place of the card under the pointer (the list can be a grid of several columns)
   function mMove(d, x, y) {
-    const list = $('#adm-ms'), cards = [...list.children];
-    const t = document.elementFromPoint(x, y)?.closest?.('.admatch');
+    const list = d.list, cards = [...list.children];
+    const t = document.elementFromPoint(x, y)?.closest?.(d.item);
     if (t !== d.last) d.last = null;   // a card we just swapped with only counts again once the pointer has left it
     if (t && t !== d.card && t !== d.last && t.parentNode === list) { const i = cards.indexOf(d.card), j = cards.indexOf(t); list.insertBefore(d.card, j < i ? t : t.nextSibling); d.last = t; }
     d.card.style.transform = 'none'; const r = d.card.getBoundingClientRect();
@@ -2192,8 +2222,10 @@ window.FFFX = {get D() { return D; }, get N() { return N; }, get PL() { return P
     if (!d.on) { if (Math.hypot(ev.clientX - d.x, ev.clientY - d.y) > (d.touch ? 10 : 5)) { if (d.touch) { clearTimeout(d.t); drag = null; } else go(d, ev.clientX, ev.clientY); } return; }
     ev.preventDefault(); place(d, ev.clientX, ev.clientY); d.lx = ev.clientX; autoscroll(d, ev.clientY); }
   function dEnd(ev) { const d = drag; if (!d || ev.pointerId !== d.id) return; drag = null; clearTimeout(d.t);
-    if (d.kind === 'm') { const order = [...$('#adm-ms').children].map(c => +c.dataset.mi), moved = order.some((v, i) => v !== i);
-      d.card.classList.remove('mv'); d.card.style.transform = ''; if (moved) { st.matches = order.map(i => st.matches[i]); mark(); } draw(); return; }
+    if (d.kind === 'm') { const order = [...d.list.children].map(c => +(d.goal ? c.dataset.gi : c.dataset.mi)), moved = order.some((v, i) => v !== i);
+      d.card.classList.remove('mv'); d.card.style.transform = '';
+      if (moved) { if (d.goal) { const m = st.matches[+d.list.closest('.admatch').dataset.mi]; m.goals = order.map(i => m.goals[i]); } else st.matches = order.map(i => st.matches[i]); mark(); }
+      draw(); return; }
     if (!d.on) { sel = sel === d.n ? null : d.n; draw(); return; }   // a tap selects, the next tap on a zone moves
     const z = zoneAt(ev.clientX, ev.clientY); d.g.remove(); d.c.classList.remove('lift'); document.querySelectorAll('.adzone.hov').forEach(q => q.classList.remove('hov'));
     if (z) move(d.n, +z.dataset.t, z.dataset.r); }
@@ -2223,6 +2255,9 @@ window.FFFX = {get D() { return D; }, get N() { return N; }, get PL() { return P
       const rm = ev.target.closest('[data-rm]'); if (rm) return remove(rm.dataset.rm);
       const op = ev.target.closest('[data-open]'); if (op) { openScore = openScore === +op.dataset.open ? null : +op.dataset.open; return draw(); }
       const sc = ev.target.closest('[data-sc]'); if (sc) return score(+sc.dataset.sc, sc.dataset.side, +sc.dataset.d);
+      const del = ev.target.closest('[data-del]'); if (del) { st.matches.splice(+del.dataset.del, 1); mark(); return draw(); }
+      if (ev.target.closest('#adm-addm')) { const cs = st.teams.map(t => t.color), k = st.matches.length, n = Math.max(0, ...st.matches.map(m => m.n), ...base.matches.map(m => m.n)) + 1;
+        const [a, b] = cs.length === 3 ? ROT[k % 6] : [0, 1 % Math.max(cs.length, 1)]; st.matches.push({n, home: cs[a], away: cs[b] ?? cs[a], gh: 0, ga: 0, goals: []}); openScore = n; mark(); return draw(); }
       const z = ev.target.closest('.adzone'); if (z && sel && !ev.target.closest('.ach')) return move(sel, +z.dataset.t, z.dataset.r);
     });
     b.addEventListener('keydown', ev => { const c = ev.target.closest('.ach'); if (c && (ev.key === 'Enter' || ev.key === ' ')) { ev.preventDefault(); sel = sel === c.dataset.n ? null : c.dataset.n; draw(); b.querySelector(`.ach[data-n="${CSS.escape(c.dataset.n)}"]`)?.focus(); } });
