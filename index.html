@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="fff-build" content="f7cfcf22e1">
+<meta name="fff-build" content="c83e7ea06d">
 <title>FFF · Friends For Friends</title>
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#0d0d0d">
@@ -618,7 +618,10 @@ html:not(.kb) :focus,html:not(.kb) :focus-visible{outline:none!important}
 .card .vt{background:var(--card2)}
 .ev .pfs{margin:12px 0 2px}
 .ch{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
-.sqar{display:flex;justify-content:flex-end;margin-top:2px}.sqar .sw button{font-size:15px}
+/* squad: title, then its tabs, then the second choice — all on the left */
+.card.sq .ch{flex-direction:column;align-items:flex-start;gap:2px}
+/* the second choice (per match / total) is a small segmented control under the title, aligned left like everything else */
+.sqar{display:flex;justify-content:flex-start;margin-top:10px}.sqar .vt button{min-height:32px;padding:6px 14px;font-size:13.5px}
 .lb li:nth-child(n+4) .md{background:var(--card2);color:var(--ink)}
 /* text switcher: the active word looks like the card title and is underlined, the others are grey */
 .sw{display:flex;gap:6px 20px;flex-wrap:wrap}
@@ -1615,7 +1618,7 @@ function profile(n) {
 /* ---------- monthly tops ---------- */
 const MONN = ['Январь','Февраль','Март','Апрель','Май','Июнь','Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь'];
 let topM = null;
-const topS = {sq: 'pts', sqa: 'avg', pts: 'p', gf: 'p', gm: 'p', ix: 'p', gk: 'ga'}, allS = {sq: 'pts', sqa: 'avg', pts: 'p', gf: 'p', gm: 'p', ix: 'p', gk: 'ga'};
+const topS = {sq: 'ix', sqa: 'avg', pts: 'p', gf: 'p', gm: 'p', ix: 'p', gk: 'ga'}, allS = {sq: 'ix', sqa: 'avg', pts: 'p', gf: 'p', gm: 'p', ix: 'p', gk: 'ga'};
 const TOPW = {month: {sq: 'Сборная месяца', per: ' в месяце', most: 'игровые дни за месяц', none: 'В этом месяце таких нет.'},
               all: {sq: 'Сборная за всё время', per: ' за всё время', most: 'игровые дни за всё время', none: 'Таких пока нет.'}};
 // index for the squad: in a month — how much the player gained in his game days of that month, for all time — his index now
@@ -1679,8 +1682,8 @@ function drawTop(T, S, sqEl, bEl, W, gkEl) {
   const all = [...field, ...(gk ? [gk] : [])], avg = k => all.reduce((a, r) => a + r[k], 0) / all.length;
   const chip = (r, glove) => `<button class="chip" type="button" data-n="${esc(r.ids[0])}"><i class="cav">${ICON_P}${AVI(PL[r.ids[0]])}</i><b>${glove ? '🧤 ' : ''}${esc(N[r.ids[0]] || '@' + r.ids[0])}</b><span>${K === 'ix' ? sgn(r.ix, 2) : TOT ? r[{pts: 'PTS', gf: 'GF', ga: 'GA'}[K]] : dec(r[K], 2)}</span></button>`;
   const rows = gk ? [field.slice(0, 2), field.slice(2, 3), field.slice(3, 5)] : [field.slice(0, 2), field.slice(2, 4), field.slice(4, 6)];
-  sqEl.innerHTML = all.length < 5 ? '' : `<div class="ch"><h3>${W.sq}</h3>${sw('sq', [['pts', 'Очки'], ['gf', 'З/Г', 'Забитые голы'], ['ga', 'П/Г', 'Пропущенные голы'], ['ix', 'Индекс']])}</div>
-    ${K !== 'ix' ? `<div class="sqar">${sw('sqa', [['avg', 'За матч'], ['sum', 'Всего']])}</div>` : ''}
+  sqEl.innerHTML = all.length < 5 ? '' : `<div class="ch"><h3>${W.sq}</h3>${sw('sq', [['ix', 'Индекс'], ['pts', 'Очки'], ['gf', 'З/Г', 'Забитые голы'], ['ga', 'П/Г', 'Пропущенные голы']])}</div>
+    ${K !== 'ix' ? `<div class="sqar"><div class="vt" role="group" aria-label="Как считать" data-sw="sqa">${[['avg', 'За матч'], ['sum', 'Всего']].map(([v, t]) => `<button type="button" data-v="${v}" aria-pressed="${S.sqa === v}">${t}</button>`).join('')}</div></div>` : ''}
     <div class="sqg"><div class="pitch"><div class="ln"></div><div class="cc"></div><div class="bx"></div>${rows.map(r => `<div class="prow">${r.map(x => chip(x)).join('')}</div>`).join('')}${gk ? `<div class="prow">${chip(gk, true)}</div>` : ''}</div>
     <div><div class="sqs">${TOT ? `<div class="kpi"><strong>${Math.round(avg('PTS'))}</strong><span>очков на игрока</span></div><div class="kpi"><strong>${Math.round(avg('GF'))}</strong><span>забито на игрока</span></div><div class="kpi"><strong>${Math.round(avg('GA'))}</strong><span>пропущено на игрока</span></div>`
       : `<div class="kpi"><strong>${dec(avg('pts'), 2)}</strong><span>очка за матч</span></div><div class="kpi"><strong>${dec(avg('gf'), 2)}</strong><span>забито за матч</span></div><div class="kpi"><strong>${dec(avg('ga'), 2)}</strong><span>пропущено за матч</span></div>`}</div>
@@ -1956,7 +1959,7 @@ function boot(d) {
     const m = e.target.closest('[data-m]'); if (m && !m.disabled) { topM = m.dataset.m; pickOpen(false); topView(); } });
   document.addEventListener('click', e => { if ($('#tm-pick').classList.contains('in') && e.target.isConnected && !e.target.closest('#tm-pick,#tm-t')) pickOpen(false); });      // a tap outside closes the picker
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('#tm-pick').classList.contains('in')) pickOpen(false); });
-  const topClick = (S, draw) => e => { const w = e.target.closest('.sw [data-v]'); if (w) { const k = w.parentElement.dataset.sw; S[k] = w.dataset.v; (S.x || (S.x = {}))[k] = false; draw(); return; }
+  const topClick = (S, draw) => e => { const w = e.target.closest('.sw [data-v], .vt[data-sw] [data-v]'); if (w) { const k = w.closest('[data-sw]').dataset.sw; S[k] = w.dataset.v; (S.x || (S.x = {}))[k] = false; draw(); return; }
     const m = e.target.closest('[data-more]'); if (m) { const X = S.x || (S.x = {}); X[m.dataset.more] = !X[m.dataset.more]; draw(); return; }
     const b = e.target.closest('[data-n]'); if (b) profile(b.dataset.n); };
   for (const id of ['#tm-b', '#tm-sq']) $(id).addEventListener('click', topClick(topS, topView));
