@@ -58,7 +58,9 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
    --p (0..1, set from the scroll) shrinks the logo and the title and fades in the dark glass under the header and the sub-tabs ---- */
 :root{--p:0;--L:60px;--rowpad:18px;--col:40px;--sL:.6;--sT:.56}
 body{padding-top:env(safe-area-inset-top,0px)}
-.hd{position:sticky;top:calc(env(safe-area-inset-top,0px) - var(--col));z-index:30;color:var(--cink);
+.hd{position:sticky;top:calc(env(safe-area-inset-top,0px) - var(--col));z-index:30;color:var(--cink)}
+/* the header glass is its own layer, so the pills and buttons inside can blur the page (a blurred parent would hide it from them) */
+.hd::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
   background:rgba(13,13,13,calc(var(--p)*.94));-webkit-backdrop-filter:blur(calc(var(--p)*18px)) saturate(calc(1 + var(--p)*.6));backdrop-filter:blur(calc(var(--p)*18px)) saturate(calc(1 + var(--p)*.6))}
 .hrow{padding:var(--rowpad) max(4vw,16px)}
 .hrow .wrap{position:relative;display:flex;align-items:center;gap:12px;overflow:visible}
@@ -146,10 +148,10 @@ body .card{--card:light-dark(#efefef,#1b1b1b);--card2:light-dark(rgba(0,0,0,.05)
 #tbar a[aria-current] .ico{transform:translateY(-1px) scale(1.07);filter:drop-shadow(0 0 7px rgba(126,224,176,.45))}
 #tbar a[aria-current] .ico .d{fill-opacity:.3}
 #tbar span{font-weight:600;letter-spacing:.01em}
-.tabs .wrap.glh a::before{background:rgba(255,255,255,.07)!important;-webkit-backdrop-filter:blur(10px) saturate(1.8);backdrop-filter:blur(10px) saturate(1.8);box-shadow:inset 0 1px 0 rgba(255,255,255,.14),inset 0 0 0 1px rgba(255,255,255,.06)}
-.tabs .wrap.glh a:hover::before{background:rgba(255,255,255,.12)!important}
+.tabs .wrap.glh a::before{background:rgba(52,52,52,.42)!important;-webkit-backdrop-filter:blur(14px) saturate(1.8);backdrop-filter:blur(14px) saturate(1.8);box-shadow:inset 0 1px 0 rgba(255,255,255,.2),inset 0 0 0 1px rgba(255,255,255,.1),0 4px 14px rgba(0,0,0,.22)}
+.tabs .wrap.glh a:hover::before{background:rgba(70,70,70,.5)!important}
 .gl.pill{box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 4px 14px rgba(0,0,0,.28)}
-html .schb,html .fbtn:not(.on){background:rgba(255,255,255,.08);-webkit-backdrop-filter:blur(10px) saturate(1.8);backdrop-filter:blur(10px) saturate(1.8);box-shadow:inset 0 1px 0 rgba(255,255,255,.16),inset 0 0 0 1px rgba(255,255,255,.07)}
+html .schb,html .fbtn:not(.on){background:rgba(52,52,52,.42);-webkit-backdrop-filter:blur(14px) saturate(1.8);backdrop-filter:blur(14px) saturate(1.8);box-shadow:inset 0 1px 0 rgba(255,255,255,.2),inset 0 0 0 1px rgba(255,255,255,.1),0 4px 14px rgba(0,0,0,.22)}
 html .schb:hover,html .schb[aria-expanded=true],html .fbtn:not(.on):hover{background:rgba(255,255,255,.15)}
 html input[type=search]{background:rgba(255,255,255,.08);-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:inset 0 1px 0 light-dark(#fff,rgba(255,255,255,.14)),inset 0 0 0 1px light-dark(rgba(0,0,0,.06),rgba(255,255,255,.07))}
 html input[type=search]:focus{outline:none;background:rgba(255,255,255,.13);box-shadow:inset 0 1px 0 rgba(255,255,255,.22),inset 0 0 0 1px rgba(255,255,255,.28),0 0 0 4px rgba(255,255,255,.07),0 6px 20px rgba(0,0,0,.25)}
@@ -265,6 +267,46 @@ html .qs input[type=search],html .qs input[type=search]:focus{background:transpa
 .adgoal .gl{font-size:13px;color:var(--sub)}
 .adgoal select{min-width:0;width:100%;min-height:38px;padding:0 8px;border:0;border-radius:10px;background:rgba(255,255,255,.08);color:var(--ink);font:14px Onest,system-ui,sans-serif}
 @media (max-width:420px){.adgoal{grid-template-columns:auto 1fr}.adgoal select,.adgoal>.sub{grid-column:2}.adgoal>.badge{grid-row:span 2}}
+/* admin v2: one exit button, own question sheet, unsaved changes list, match order and score */
+.admx{min-height:40px;padding:0 16px;border:0;border-radius:999px;background:rgba(255,255,255,.1);color:var(--ink);font:600 15px Onest,system-ui,sans-serif;cursor:pointer;box-shadow:inset 0 1px 0 rgba(255,255,255,.14)}
+.admx:hover{background:rgba(255,255,255,.16)}
+#adm{position:relative}
+.admd{max-height:38vh;overflow:auto;padding:10px 18px 4px;border-top:1px solid rgba(255,107,85,.25);background:rgba(255,107,85,.07)}
+.admd ul{margin:0;padding:0 0 0 18px;font-size:14px;line-height:1.45;color:#ffd1c9}
+.admd li+li{margin-top:4px}
+.adstb{border:0;background:none;padding:6px 0;color:#ffb3a6;font:inherit;text-decoration:underline dotted;text-underline-offset:3px;cursor:pointer;text-align:left}
+.adq{position:absolute;inset:0;z-index:5;display:grid;place-items:center;padding:20px;background:rgba(0,0,0,.5);opacity:0;transition:opacity .18s var(--e-std)}
+.adq.in{opacity:1}
+.adqb{width:min(400px,100%);padding:20px;border-radius:22px;background:#262626;box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 20px 50px rgba(0,0,0,.5);transform:translateY(10px) scale(.97);transition:transform .25s var(--e-in)}
+.adq.in .adqb{transform:none}
+.adqb p{margin:0 0 16px;font-size:17px;line-height:1.35;font-weight:600}
+.adqa{display:flex;flex-direction:column;gap:8px}
+.adqa button{min-height:46px;border:0;border-radius:999px;font:600 16px Onest,system-ui,sans-serif;cursor:pointer}
+.adqy{background:#ff6b55;color:#1a0c09}
+.adqn{background:rgba(255,255,255,.1);color:var(--ink)}
+.admatches{grid-template-columns:repeat(auto-fill,minmax(340px,1fr))}
+.admatch{position:relative;transition:box-shadow .15s}
+.admatch.mv{z-index:3;pointer-events:none;box-shadow:0 18px 40px rgba(0,0,0,.55),inset 0 0 0 1.5px #ff6b55;background:#2a2a2a}
+.amh{grid-template-columns:32px 18px minmax(0,1fr) auto minmax(0,1fr)}
+.amh .tm{min-width:0;overflow:hidden;white-space:nowrap}
+.amh .tm.r{justify-content:flex-end}
+.hnd{width:32px;height:36px;margin:-4px 0;border:0;border-radius:10px;background:transparent;color:var(--sub);cursor:grab;touch-action:none;display:grid;place-items:center}
+.hnd:hover{background:rgba(255,255,255,.08);color:var(--ink)}
+.hnd svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
+.scb{min-width:58px;min-height:36px;border:0;border-radius:10px;background:rgba(255,255,255,.1);color:var(--ink);font:700 17px Onest,system-ui,sans-serif;cursor:pointer;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
+.scb:hover,.scb.on{background:rgba(255,107,85,.18);box-shadow:inset 0 0 0 1.5px #ff6b55}
+.sced{display:flex;align-items:center;justify-content:center;gap:14px;margin-top:10px;padding:8px;border-radius:12px;background:rgba(255,255,255,.05)}
+.stp{display:inline-flex;align-items:center;gap:6px}
+.stp b{min-width:22px;text-align:center;font-size:18px}
+.stp button{width:36px;height:36px;border:0;border-radius:50%;background:rgba(255,255,255,.12);color:var(--ink);font:600 20px Onest,system-ui,sans-serif;cursor:pointer}
+.stp button:disabled{opacity:.3;cursor:default}
+.adgoal{display:flex!important;align-items:flex-start;gap:8px;margin-top:10px}
+.adgoal>.badge{margin-top:12px;flex:none}
+.adgoal.aw{flex-direction:row-reverse}
+.adgoal .gs{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px}
+.adgoal select{-webkit-appearance:none;appearance:none;width:100%;min-height:40px;padding:0 38px 0 12px;border:0;border-radius:12px;background:rgba(255,255,255,.08) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23bbb' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 14px center/12px 8px;color:var(--ink);font:14.5px Onest,system-ui,sans-serif;text-overflow:ellipsis}
+.adgoal select[data-k=assist]{background-color:rgba(255,255,255,.05);color:var(--sub)}
+.adgoal .og{padding:10px 12px}
 #sat{position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:60;pointer-events:none}
 body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)}
 body{margin:0;background:none;color:var(--ink);font:16px/1.5 Onest,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
@@ -942,8 +984,9 @@ tr.go:hover td{background:var(--card2)}
 <dialog id="adl" aria-labelledby="adl-h"><form class="adbox" id="adl-f" autocomplete="off"><div class="adlh"><h3 id="adl-h">Вход для админа</h3><button type="button" class="x" id="adl-x" aria-label="Закрыть">×</button></div>
 <input type="password" id="adl-pw" inputmode="numeric" autocomplete="current-password" placeholder="Пароль" aria-label="Пароль" required>
 <p class="aderr" id="adl-err" role="alert"></p><button type="submit" class="fgo" id="adl-go">Войти</button></form></dialog>
-<dialog id="adm" aria-labelledby="adm-h"><div class="admh"><h2 id="adm-h">Админка</h2><button type="button" class="btn plain" id="adm-out">Выйти</button><button type="button" class="x" id="adm-x" aria-label="Закрыть">×</button></div>
-<div class="admb" id="adm-b"></div><div class="admf"><span class="adst" id="adm-st"></span><button type="button" class="fgo" id="adm-save" disabled>Сохранить</button></div></dialog>
+<dialog id="adm" aria-labelledby="adm-h"><div class="admh"><h2 id="adm-h">Админка</h2><button type="button" class="admx" id="adm-x">Отменить и выйти</button></div>
+<div class="admb" id="adm-b"></div><div class="admd" id="adm-diff" hidden></div><div class="admf"><span class="adst" id="adm-st"></span><button type="button" class="fgo" id="adm-save" disabled>Сохранить</button></div>
+<div class="adq" id="adq" hidden role="alertdialog" aria-labelledby="adq-t"><div class="adqb"><p id="adq-t"></p><div class="adqa"><button type="button" class="adqy" id="adq-y">Да, выйти</button><button type="button" class="adqn" id="adq-n">Нет, посмотреть какие</button></div></div></div></dialog>
 <script>
 if (matchMedia('(display-mode: standalone)').matches || navigator.standalone === true || /[?&]app\b/.test(location.search)) document.documentElement.classList.add('pwa');
 {
@@ -1863,14 +1906,14 @@ window.FFFX = {get D() { return D; }, get N() { return N; }, get PL() { return P
 </script>
 <script>window.FFF_API = window.FFF_API || "https://fff-admin.lfc27ynwa.workers.dev";</script>
 <script>
-/* ---------- admin: one password, line-ups with positions, goals and assists (server: Cloudflare Worker fff-admin) ---------- */
+/* ---------- admin: one password, line-ups with positions, match order and scores, goals and assists (server: Cloudflare Worker fff-admin) ---------- */
 (() => {
   const FX = window.FFFX, {$, esc, badge, AVI, ICON_P, BIB, fdd, evKey, dlgClose} = FX;
-  const API = window.FFF_API || 'https://fff-admin.workers.dev';
-  const WINDOW = 14, ROLES = [['', 'Без позиции'], ['att', 'Нападение'], ['def', 'Защита'], ['gk', 'Ворота']];
+  const API = window.FFF_API || 'https://fff-admin.lfc27ynwa.workers.dev';
+  const WINDOW = 14, ROLES = [['', 'Без позиции'], ['att', 'Нападение'], ['def', 'Защита'], ['gk', 'Ворота']], RN = Object.fromEntries(ROLES);
   const OG = '__og';
   const ls = {get: k => { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (e) {} }};
-  let tok = null, srv = {}, today = null, cur = null, st = null, dirty = false, sel = null;
+  let tok = null, srv = {}, today = null, cur = null, st = null, base = null, dirty = false, sel = null, openScore = null, showDiff = false, ask = null;
   const tokOk = () => { const t = ls.get('fffAdm'), x = +ls.get('fffAdmExp'); return t && x * 1000 > Date.now() + 60e3 ? t : null; };
   const call = async (m, p, body) => {
     const r = await fetch(API + p, {method: m, headers: {'Content-Type': 'application/json', ...(tok ? {Authorization: 'Bearer ' + tok} : {})}, body: body ? JSON.stringify(body) : undefined});
@@ -1879,23 +1922,24 @@ window.FFFX = {get D() { return D; }, get N() { return N; }, get PL() { return P
     return {s: r.status, j};
   };
   const nm = n => FX.N[n] || '@' + n;
-  const tName = (e, c) => (e.teams.find(t => t.color === c) || {}).name || c;
+  const who = n => FX.N[n] ? `${FX.N[n]} (@${n})` : '@' + n;
+  const clone = x => JSON.parse(JSON.stringify(x));
+  let EVT = null;   // the game day being edited
+  const tName = c => (EVT.teams.find(t => t.color === c) || {}).name || c;
   const days = () => {
     const t = today || new Date(Date.now() + 4 * 3600e3).toISOString().slice(0, 10);
     const from = new Date(Date.parse(t) - WINDOW * 864e5).toISOString().slice(0, 10);
     return FX.D.evenings.filter(e => e.date >= from && e.date <= t && e.teams.length && (e.matches || []).length).sort((a, b) => (b.date + b.slot).localeCompare(a.date + a.slot));
   };
+  const goalsFor = (m, old) => { const pool = {}; for (const g of old || []) (pool[g.team] = pool[g.team] || []).push(g);
+    return [...Array(m.gh).fill(m.home), ...Array(m.ga).fill(m.away)].map(team => (pool[team] || []).shift() || {team, scorer: null, assist: null}); };
   const deflt = e => ({teams: e.teams.map(t => ({color: t.color, players: t.players.map(p => ({nick: p, role: (t.gk || []).includes(p) ? 'gk' : ''}))})),
-                       matches: e.matches.map((m, i) => ({n: i + 1, goals: [...Array(m[2]).fill(m[0]), ...Array(m[3]).fill(m[1])].map(team => ({team, scorer: null, assist: null}))}))});
-  // keep the goal rows in line with the score even if a saved day was entered before a fix of the result
-  const fit = (e, d) => { d.matches = e.matches.map((m, i) => { const old = (d.matches.find(x => x.n === i + 1) || {goals: []}).goals; const need = [...Array(m[2]).fill(m[0]), ...Array(m[3]).fill(m[1])];
-    const pool = {}; for (const g of old) (pool[g.team] = pool[g.team] || []).push(g); return {n: i + 1, goals: need.map(team => (pool[team] || []).shift() || {team, scorer: null, assist: null})}; }); return d; };
+                       matches: e.matches.map((m, i) => { const x = {n: i + 1, home: m[0], away: m[1], gh: m[2], ga: m[3]}; x.goals = goalsFor(x, []); return x; })});
+  // a day saved before matches had their own score and order gets them from the results table
+  const norm = (e, d) => { d.matches = d.matches.map(m => { const r = e.matches[m.n - 1] || []; const x = {n: m.n, home: m.home ?? r[0], away: m.away ?? r[1], gh: m.gh ?? r[2] ?? 0, ga: m.ga ?? r[3] ?? 0}; x.goals = goalsFor(x, m.goals); return x; }); return d; };
 
   // ---- login
-  function login() {
-    $('#adl-err').textContent = ''; $('#adl-pw').value = '';
-    const d = $('#adl'); if (!d.open) d.showModal(); setTimeout(() => $('#adl-pw').focus(), 60);
-  }
+  function login() { $('#adl-err').textContent = ''; $('#adl-pw').value = ''; const d = $('#adl'); if (!d.open) d.showModal(); setTimeout(() => $('#adl-pw').focus(), 60); }
   async function doLogin(ev) {
     ev.preventDefault(); const b = $('#adl-go'); b.disabled = true; $('#adl-err').textContent = '';
     try {
@@ -1908,120 +1952,168 @@ window.FFFX = {get D() { return D; }, get N() { return N; }, get PL() { return P
     b.disabled = false;
   }
 
-  // ---- admin screen
+  // ---- screen
   async function open() {
     const d = $('#adm'); if (!d.open) d.showModal();
     $('#adm-b').innerHTML = '<p class="sub" style="padding:24px 4px">Загружаю…</p>';
     try { const {s, j} = await call('GET', '/api/days'); if (s !== 200) { dlgClose(d); return login(); } srv = j.days || {}; today = j.today; }
     catch (e) { $('#adm-b').innerHTML = '<p class="sub" style="padding:24px 4px">Нет связи с сервером</p>'; return; }
-    const ds = days(); pick(cur && ds.some(e => evKey(e) === cur) ? cur : ds[0] && evKey(ds[0]));
+    const ds = days(); pick(cur && ds.some(e => evKey(e) === cur) ? cur : ds[0] && evKey(ds[0]), true);
   }
-  function pick(key) {
-    if (dirty && cur && key !== cur && !confirmLeave()) return;
-    cur = key; sel = null; dirty = false;
-    const e = days().find(x => evKey(x) === key);
-    st = e ? fit(e, JSON.parse(JSON.stringify(srv[key]?.data || deflt(e)))) : null;
+  function pick(key, force) {
+    if (dirty && !force && key !== cur) return confirmAsk('Есть несохранённые изменения. Перейти к другому дню без сохранения?', 'Да, перейти', () => pick(key, true));
+    cur = key; sel = null; openScore = null; showDiff = false; dirty = false;
+    EVT = days().find(x => evKey(x) === key) || null;
+    base = EVT ? norm(EVT, clone(srv[key]?.data || deflt(EVT))) : null; st = base ? clone(base) : null;
     draw();
   }
-  const confirmLeave = () => window.confirm('Изменения не сохранены. Уйти без сохранения?');
-  const mark = () => { dirty = true; $('#adm-st').textContent = 'Есть несохранённые изменения'; $('#adm-st').className = 'adst warn'; $('#adm-save').disabled = false; };
+  const mark = () => { dirty = true; };
+  function close(force) {
+    if (dirty && !force) return confirmAsk('Есть несохранённые изменения. Всё равно выйти?', 'Да, выйти', () => close(true));
+    dirty = false; showDiff = false; dlgClose($('#adm'));
+  }
+  // our own question sheet (the built-in browser of the Claude app does not show the browser's confirm)
+  function confirmAsk(text, yes, onYes) {
+    ask = onYes; $('#adq-t').textContent = text; $('#adq-y').textContent = yes;
+    const q = $('#adq'); q.hidden = false; q.offsetWidth; q.classList.add('in'); $('#adq-n').focus();
+  }
+  function askDone(ok) { const q = $('#adq'); q.classList.remove('in'); setTimeout(() => { q.hidden = true; }, 180); const f = ask; ask = null;
+    if (ok) f && f(); else { showDiff = true; foot(); } }
+
+  // ---- what is not saved yet, in words
+  function changes() {
+    if (!base || !st) return [];
+    const out = [], tn = c => `«${tName(c)}»`;
+    const at = d => { const m = new Map(); for (const t of d.teams) for (const p of t.players) m.set(p.nick, {team: t.color, role: p.role || ''}); return m; };
+    const A = at(base), B = at(st);
+    for (const [n, a] of A) { const b = B.get(n);
+      if (!b) out.push(`${who(n)} убран из команды ${tn(a.team)}`);
+      else if (b.team !== a.team) out.push(`${who(n)} переведён из ${tn(a.team)} в ${tn(b.team)}${b.role ? ', позиция: ' + RN[b.role].toLowerCase() : ''}`);
+      else if (b.role !== a.role) out.push(`${who(n)}: ${RN[a.role].toLowerCase()} → ${RN[b.role].toLowerCase()}`); }
+    for (const [n, b] of B) if (!A.has(n)) out.push(`${who(n)} добавлен в команду ${tn(b.team)}${b.role ? ', позиция: ' + RN[b.role].toLowerCase() : ''}`);
+    if (base.matches.map(m => m.n).join() !== st.matches.map(m => m.n).join()) out.push('Изменён порядок матчей');
+    const bm = Object.fromEntries(base.matches.map(m => [m.n, m]));
+    st.matches.forEach((m, i) => { const o = bm[m.n], lbl = `Матч ${i + 1} (${tName(m.home)} — ${tName(m.away)})`;
+      if (o.gh !== m.gh || o.ga !== m.ga) out.push(`${lbl}: счёт ${o.gh}:${o.ga} → ${m.gh}:${m.ga}`);
+      for (const team of [m.home, m.away]) { const og = o.goals.filter(g => g.team === team), ng = m.goals.filter(g => g.team === team);
+        ng.forEach((g, k) => { const p = og[k] || {}; if (g.scorer !== (p.scorer ?? null) || g.assist !== (p.assist ?? null))
+          out.push(`${lbl}, гол ${tn(team)}: ${g.scorer === OG ? 'автогол' : g.scorer ? 'забил ' + who(g.scorer) : 'автор не указан'}${g.assist ? ', пас ' + who(g.assist) : g.scorer && g.scorer !== OG ? ', без паса' : ''}`); }); } });
+    return out;
+  }
+  function foot() {
+    const ch = changes(); dirty = ch.length > 0;
+    $('#adm-st').innerHTML = dirty ? `<button type="button" class="adstb" id="adm-show" aria-expanded="${showDiff}">Есть несохранённые изменения</button>` : (srv[cur] ? `Сохранено ${new Date(srv[cur].updated * 1000).toLocaleString('ru', {day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit'})}` : 'Пока не сохранено');
+    $('#adm-st').className = 'adst' + (dirty ? ' warn' : '');
+    $('#adm-save').disabled = !dirty;
+    const box = $('#adm-diff'); box.hidden = !(dirty && showDiff); box.innerHTML = dirty && showDiff ? `<ul>${ch.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : '';
+  }
 
   function draw() {
-    const ds = days(), e = ds.find(x => evKey(x) === cur);
+    const ds = days(), e = EVT;
     const tabs = `<div class="addays" role="tablist">${ds.map(x => `<button type="button" role="tab" data-day="${esc(evKey(x))}" aria-selected="${evKey(x) === cur}">${fdd(x.date)}${x.slot === 'late' ? ' · 2-я' : ''}${srv[evKey(x)] ? '<i class="dot" title="Есть сохранённые данные"></i>' : ''}</button>`).join('')}</div>
       <p class="adnote">Менять можно игровые дни за крайние ${WINDOW} дней. Позиции ставятся на весь игровой день.</p>`;
-    if (!e) { $('#adm-b').innerHTML = tabs + '<p class="sub">За крайние две недели игровых дней нет.</p>'; return; }
+    if (!e) { $('#adm-b').innerHTML = tabs + '<p class="sub">За крайние две недели игровых дней нет.</p>'; foot(); return; }
     const all = new Set(st.teams.flatMap(t => t.players.map(p => p.nick)));
     const opts = Object.keys(FX.PL).filter(n => !all.has(n)).sort((a, b) => nm(a).localeCompare(nm(b), 'ru'));
-    const teams = st.teams.map((t, ti) => `<div class="adteam" style="--c:${BIB[t.color] || '#999'}"><h4>${badge(t.color)}${esc(tName(e, t.color))}<span class="sub">${t.players.length}</span></h4>
-      ${ROLES.map(([r, label]) => { const ps = t.players.filter(p => (p.role || '') === r); return `<div class="adzone${r ? '' : ' none'}" data-t="${ti}" data-r="${r}"><span class="zl">${label}</span>${ps.map(p => chip(p.nick, t.color)).join('')}${!ps.length ? '<span class="zh">перетащи сюда</span>' : ''}</div>`; }).join('')}
-      <div class="adadd"><input list="adpl" placeholder="+ Добавить игрока" data-add="${ti}" aria-label="Добавить игрока в ${esc(tName(e, t.color))}"></div></div>`).join('');
-    const pick1 = (g, team, mi, gi, k) => { const t = st.teams.find(x => x.color === team) || {players: []}; const v = g[k];
+    const teams = st.teams.map((t, ti) => `<div class="adteam" style="--c:${BIB[t.color] || '#999'}"><h4>${badge(t.color)}${esc(tName(t.color))}<span class="sub">${t.players.length}</span></h4>
+      ${ROLES.map(([r, label]) => { const ps = t.players.filter(p => (p.role || '') === r); return `<div class="adzone${r ? '' : ' none'}" data-t="${ti}" data-r="${r}"><span class="zl">${label}</span>${ps.map(p => chip(p.nick)).join('')}${!ps.length ? '<span class="zh">перетащи сюда</span>' : ''}</div>`; }).join('')}
+      <div class="adadd"><input list="adpl" placeholder="+ Добавить игрока" data-add="${ti}" aria-label="Добавить игрока в ${esc(tName(t.color))}"></div></div>`).join('');
+    const sel1 = (g, mi, gi, k) => { const t = st.teams.find(x => x.color === g.team) || {players: []}, v = g[k];
       const list = t.players.map(p => p.nick).filter(n => k === 'scorer' || n !== g.scorer);
-      return `<select data-m="${mi}" data-g="${gi}" data-k="${k}" aria-label="${k === 'scorer' ? 'Кто забил' : 'Кто отдал'}"><option value="">${k === 'scorer' ? 'Кто забил?' : 'Без паса'}</option>${list.map(n => `<option value="${esc(n)}"${n === v ? ' selected' : ''}>${k === 'assist' ? 'Пас: ' : ''}${esc(nm(n))}</option>`).join('')}${k === 'scorer' ? `<option value="${OG}"${v === OG ? ' selected' : ''}>Автогол соперника</option>` : ''}${v && v !== OG && !list.includes(v) ? `<option value="${esc(v)}" selected>${esc(nm(v))} (не в составе)</option>` : ''}</select>`; };
-    const ms = e.matches.map((m, mi) => { const gs = st.matches[mi].goals;
-      return `<div class="admatch"><div class="amh"><b>${mi + 1}</b><span>${badge(m[0])}${esc(tName(e, m[0]))}</span><strong>${m[2]}:${m[3]}</strong><span>${esc(tName(e, m[1]))}${badge(m[1])}</span></div>
-        ${gs.length ? gs.map((g, gi) => `<div class="adgoal">${badge(g.team)}<span class="gl">Гол</span>${pick1(g, g.team, mi, gi, 'scorer')}<span class="gl">пас</span>${g.scorer === OG ? '<span class="sub">автогол, без паса</span>' : pick1(g, g.team, mi, gi, 'assist')}</div>`).join('') : '<p class="sub" style="margin:4px 0 0">Голов не было</p>'}</div>`; }).join('');
-    $('#adm-b').innerHTML = tabs + `<datalist id="adpl">${opts.map(n => `<option value="${esc(FX.N[n] ? FX.N[n] + ' (@' + n + ')' : '@' + n)}" data-n="${esc(n)}"></option>`).join('')}</datalist>
+      return `<select data-m="${mi}" data-g="${gi}" data-k="${k}" aria-label="${k === 'scorer' ? 'Кто забил' : 'Кто отдал пас'}"><option value="">${k === 'scorer' ? 'Кто забил?' : 'Без паса'}</option>${list.map(n => `<option value="${esc(n)}"${n === v ? ' selected' : ''}>${k === 'assist' ? 'Пас: ' : ''}${esc(who(n))}</option>`).join('')}${k === 'scorer' ? `<option value="${OG}"${v === OG ? ' selected' : ''}>Автогол соперника</option>` : ''}${v && v !== OG && !list.includes(v) ? `<option value="${esc(v)}" selected>${esc(who(v))} — не в составе</option>` : ''}</select>`; };
+    const step = (mi, side, v) => `<span class="stp"><button type="button" data-sc="${mi}" data-side="${side}" data-d="-1" aria-label="Минус гол"${v ? '' : ' disabled'}>−</button><b>${v}</b><button type="button" data-sc="${mi}" data-side="${side}" data-d="1" aria-label="Плюс гол">+</button></span>`;
+    const ms = st.matches.map((m, mi) => { const away = g => g.team === m.away && m.home !== m.away;
+      return `<div class="admatch" data-mi="${mi}"><div class="amh"><button type="button" class="hnd" data-h="${mi}" aria-label="Перетащить матч ${mi + 1}"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 6h12M4 10h12M4 14h12"/></svg></button><b>${mi + 1}</b>
+        <span class="tm">${badge(m.home)}${esc(tName(m.home))}</span><button type="button" class="scb${openScore === m.n ? ' on' : ''}" data-open="${m.n}" aria-label="Изменить счёт">${m.gh}:${m.ga}</button><span class="tm r">${esc(tName(m.away))}${badge(m.away)}</span></div>
+        ${openScore === m.n ? `<div class="sced">${step(mi, 'gh', m.gh)}<span class="sub">счёт</span>${step(mi, 'ga', m.ga)}</div>` : ''}
+        ${m.goals.length ? m.goals.map((g, gi) => `<div class="adgoal${away(g) ? ' aw' : ''}">${badge(g.team)}<div class="gs">${sel1(g, mi, gi, 'scorer')}${g.scorer === OG ? '<span class="sub og">автогол, без паса</span>' : sel1(g, mi, gi, 'assist')}</div></div>`).join('') : '<p class="sub" style="margin:8px 0 0">Голов не было</p>'}</div>`; }).join('');
+    $('#adm-b').innerHTML = tabs + `<datalist id="adpl">${opts.map(n => `<option value="${esc(who(n))}" data-n="${esc(n)}"></option>`).join('')}</datalist>
       <h3 class="adh">Составы и позиции</h3><p class="adnote">Перетащи игрока в зону: в другую команду, в нападение, защиту или ворота. На телефоне — нажми на игрока, потом на зону. Крестик убирает из состава.</p>
       <div class="adteams">${teams}</div>
-      <h3 class="adh">Голы и передачи</h3><div class="admatches">${ms}</div>`;
-    $('#adm-st').textContent = srv[cur] ? `Сохранено ${new Date(srv[cur].updated * 1000).toLocaleString('ru', {day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit'})}` : 'Пока не сохранено';
-    $('#adm-st').className = 'adst'; $('#adm-save').disabled = !dirty; if (dirty) mark();
+      <h3 class="adh">Матчи, голы и передачи</h3><p class="adnote">Порядок матчей меняется за значок с тремя полосками. Нажми на счёт, чтобы его изменить, строк для голов станет столько же.</p><div class="admatches" id="adm-ms">${ms}</div>`;
+    foot();
   }
-  const chip = (n, c) => `<span class="ach${sel === n ? ' on' : ''}" data-n="${esc(n)}" tabindex="0"><i class="cav">${ICON_P}${AVI(FX.PL[n])}</i><b>${esc(nm(n))}</b><button type="button" class="ax" data-rm="${esc(n)}" aria-label="Убрать ${esc(nm(n))} из состава">×</button></span>`;
+  const chip = n => `<span class="ach${sel === n ? ' on' : ''}" data-n="${esc(n)}" tabindex="0"><i class="cav">${ICON_P}${AVI(FX.PL[n])}</i><b>${esc(nm(n))}</b><button type="button" class="ax" data-rm="${esc(n)}" aria-label="Убрать ${esc(nm(n))} из состава">×</button></span>`;
 
   // ---- edits
   const where = n => { for (const t of st.teams) { const p = t.players.find(x => x.nick === n); if (p) return {t, p}; } return null; };
-  function move(n, ti, r) {
-    const w = where(n); if (!w) return; const to = st.teams[ti];
-    if (w.t !== to) { w.t.players = w.t.players.filter(x => x !== w.p); to.players.push(w.p);
-      // goals scored by a player who changed team keep his name only on the new team's goals
-      for (const m of st.matches) for (const g of m.goals) { if (g.team === w.t.color) { if (g.scorer === n) g.scorer = null; if (g.assist === n) g.assist = null; } } }
-    w.p.role = r; sel = null; mark(); draw();
-  }
-  function remove(n) { const w = where(n); if (!w) return; w.t.players = w.t.players.filter(x => x !== w.p); for (const m of st.matches) for (const g of m.goals) { if (g.scorer === n) g.scorer = null; if (g.assist === n) g.assist = null; } mark(); draw(); }
-  function add(ti, label) {
-    const q = label.trim().toLowerCase(), os = [...$('#adpl').options];
+  const unlink = (n, color) => { for (const m of st.matches) for (const g of m.goals) if (!color || g.team === color) { if (g.scorer === n) g.scorer = null; if (g.assist === n) g.assist = null; } };
+  function move(n, ti, r) { const w = where(n); if (!w) return; const to = st.teams[ti];
+    if (w.t !== to) { w.t.players = w.t.players.filter(x => x !== w.p); to.players.push(w.p); unlink(n, w.t.color); }
+    w.p.role = r; sel = null; mark(); draw(); }
+  function remove(n) { const w = where(n); if (!w) return; w.t.players = w.t.players.filter(x => x !== w.p); unlink(n); mark(); draw(); }
+  function add(ti, label) { const q = label.trim().toLowerCase(), os = [...$('#adpl').options];
     const o = os.find(x => x.value.toLowerCase() === q) || os.find(x => x.dataset.n.toLowerCase() === q.replace(/^@/, ''));
-    if (!o) return false; st.teams[ti].players.push({nick: o.dataset.n, role: ''}); mark(); draw(); return true;
-  }
+    if (!o) return false; st.teams[ti].players.push({nick: o.dataset.n, role: ''}); mark(); draw(); return true; }
+  function score(mi, side, d) { const m = st.matches[mi]; m[side] = Math.max(0, Math.min(20, m[side] + d)); m.goals = goalsFor(m, m.goals); mark(); draw(); }
   async function save() {
     const b = $('#adm-save'); b.disabled = true; $('#adm-st').textContent = 'Сохраняю…';
     try {
       const {s, j} = await call('PUT', '/api/days/' + encodeURIComponent(cur), st);
-      if (s === 200) { srv[cur] = {data: JSON.parse(JSON.stringify(st)), updated: j.updated}; dirty = false; draw(); $('#adm-st').classList.add('ok'); return; }
+      if (s === 200) { srv[cur] = {data: clone(st), updated: j.updated}; base = clone(st); showDiff = false; draw(); $('#adm-st').classList.add('ok'); return; }
       if (s === 401) { dlgClose($('#adm')); return login(); }
       $('#adm-st').textContent = j.error === 'too old' ? 'Этот день старше двух недель, менять уже нельзя' : 'Не сохранилось, попробуй ещё раз';
     } catch (e) { $('#adm-st').textContent = 'Нет связи с сервером'; }
     $('#adm-st').className = 'adst warn'; b.disabled = false;
   }
 
-  // ---- drag: mouse right away, touch after a short hold so the page still scrolls
+  // ---- drag players: mouse right away, touch after a short hold so the page still scrolls; matches move by their handle
   let drag = null;
   const zoneAt = (x, y) => document.elementFromPoint(x, y)?.closest?.('.adzone');
   function dStart(ev) {
+    const h = ev.target.closest('.hnd');
+    if (h) { ev.preventDefault(); const card = h.closest('.admatch');
+      const r = card.getBoundingClientRect(); drag = {kind: 'm', card, id: ev.pointerId, x0: ev.clientX, y0: ev.clientY, left0: r.left, top0: r.top}; card.classList.add('mv'); return; }
     const c = ev.target.closest('.ach'); if (!c || ev.target.closest('.ax') || ev.button > 0) return;
-    const d = {c, n: c.dataset.n, x: ev.clientX, y: ev.clientY, id: ev.pointerId, on: false, touch: ev.pointerType !== 'mouse'};
-    if (!d.touch) ev.preventDefault();
-    if (d.touch) d.t = setTimeout(() => go(d, ev.clientX, ev.clientY), 260);
+    const d = {kind: 'p', c, n: c.dataset.n, x: ev.clientX, y: ev.clientY, id: ev.pointerId, on: false, touch: ev.pointerType !== 'mouse'};
+    if (!d.touch) ev.preventDefault(); else d.t = setTimeout(() => go(d, ev.clientX, ev.clientY), 260);
     drag = d;
   }
-  function go(d, x, y) {
-    d.on = true; const r = d.c.getBoundingClientRect(); d.dx = x - r.left; d.dy = y - r.top;
-    d.g = d.c.cloneNode(true); d.g.classList.add('ghost'); d.g.style.width = r.width + 'px'; document.body.append(d.g); d.c.classList.add('lift');
-    place(d, x, y); navigator.vibrate?.(8);
-  }
+  function go(d, x, y) { d.on = true; const r = d.c.getBoundingClientRect(); d.dx = x - r.left; d.dy = y - r.top;
+    d.g = d.c.cloneNode(true); d.g.classList.add('ghost'); d.g.style.width = r.width + 'px'; document.body.append(d.g); d.c.classList.add('lift'); place(d, x, y); navigator.vibrate?.(8); }
   const place = (d, x, y) => { d.g.style.transform = `translate(${x - d.dx}px,${y - d.dy}px) scale(1.06)`; const z = zoneAt(x, y); document.querySelectorAll('.adzone.hov').forEach(q => q !== z && q.classList.remove('hov')); z?.classList.add('hov'); };
-  function dMove(ev) {
-    const d = drag; if (!d || ev.pointerId !== d.id) return;
+  const autoscroll = (d, y) => { d.ly = y; if (d.as) return; const box = $('#adm-b'), r = box.getBoundingClientRect();
+    const step = () => { if (drag !== d) { d.as = 0; return; } const rr = box.getBoundingClientRect(), v = d.ly > rr.bottom - 60 ? 1 : d.ly < rr.top + 60 ? -1 : 0; if (!v) { d.as = 0; return; }
+      box.scrollTop += v * 10; if (d.kind === 'p' && d.on) place(d, d.lx, d.ly); else if (d.kind === 'm') mMove(d, d.lx, d.ly); d.as = requestAnimationFrame(step); };
+    if (y > r.bottom - 60 || y < r.top + 60) d.as = requestAnimationFrame(step); };
+  // the card follows the pointer and takes the place of the card under the pointer (the list can be a grid of several columns)
+  function mMove(d, x, y) {
+    const list = $('#adm-ms'), cards = [...list.children];
+    const t = document.elementFromPoint(x, y)?.closest?.('.admatch');
+    if (t !== d.last) d.last = null;   // a card we just swapped with only counts again once the pointer has left it
+    if (t && t !== d.card && t !== d.last && t.parentNode === list) { const i = cards.indexOf(d.card), j = cards.indexOf(t); list.insertBefore(d.card, j < i ? t : t.nextSibling); d.last = t; }
+    d.card.style.transform = 'none'; const r = d.card.getBoundingClientRect();
+    d.card.style.transform = `translate(${d.left0 + (x - d.x0) - r.left}px,${d.top0 + (y - d.y0) - r.top}px)`;
+  }
+  function dMove(ev) { const d = drag; if (!d || ev.pointerId !== d.id) return;
+    if (d.kind === 'm') { ev.preventDefault(); d.lx = ev.clientX; mMove(d, ev.clientX, ev.clientY); autoscroll(d, ev.clientY); return; }
     if (!d.on) { if (Math.hypot(ev.clientX - d.x, ev.clientY - d.y) > (d.touch ? 10 : 5)) { if (d.touch) { clearTimeout(d.t); drag = null; } else go(d, ev.clientX, ev.clientY); } return; }
-    ev.preventDefault(); place(d, ev.clientX, ev.clientY); d.lx = ev.clientX; d.ly = ev.clientY;
-    // near the top or bottom of the list the list scrolls by itself
-    const box = $('#adm-b'), r = box.getBoundingClientRect(), v = ev.clientY > r.bottom - 60 ? 1 : ev.clientY < r.top + 60 ? -1 : 0;
-    if (v && !d.as) { const step = () => { if (drag !== d || !d.on) { d.as = 0; return; } const rr = box.getBoundingClientRect(), vv = d.ly > rr.bottom - 60 ? 1 : d.ly < rr.top + 60 ? -1 : 0; if (!vv) { d.as = 0; return; } box.scrollTop += vv * 10; place(d, d.lx, d.ly); d.as = requestAnimationFrame(step); }; d.as = requestAnimationFrame(step); }
-  }
-  function dEnd(ev) {
-    const d = drag; if (!d || ev.pointerId !== d.id) return; drag = null; clearTimeout(d.t);
-    if (!d.on) { sel = sel === d.n ? null : d.n; draw(); return; }   // a tap selects; the next tap on a zone moves
+    ev.preventDefault(); place(d, ev.clientX, ev.clientY); d.lx = ev.clientX; autoscroll(d, ev.clientY); }
+  function dEnd(ev) { const d = drag; if (!d || ev.pointerId !== d.id) return; drag = null; clearTimeout(d.t);
+    if (d.kind === 'm') { const order = [...$('#adm-ms').children].map(c => +c.dataset.mi), moved = order.some((v, i) => v !== i);
+      d.card.classList.remove('mv'); d.card.style.transform = ''; if (moved) { st.matches = order.map(i => st.matches[i]); mark(); } draw(); return; }
+    if (!d.on) { sel = sel === d.n ? null : d.n; draw(); return; }   // a tap selects, the next tap on a zone moves
     const z = zoneAt(ev.clientX, ev.clientY); d.g.remove(); d.c.classList.remove('lift'); document.querySelectorAll('.adzone.hov').forEach(q => q.classList.remove('hov'));
-    if (z) move(d.n, +z.dataset.t, z.dataset.r);
-  }
-  document.addEventListener('touchmove', ev => { if (drag?.on) ev.preventDefault(); }, {passive: false});
+    if (z) move(d.n, +z.dataset.t, z.dataset.r); }
+  document.addEventListener('touchmove', ev => { if (drag && (drag.on || drag.kind === 'm')) ev.preventDefault(); }, {passive: false});
 
   // ---- wiring
   addEventListener('DOMContentLoaded', () => {
     $('#adb').addEventListener('click', () => { tok = tokOk(); tok ? open() : login(); });
     $('#adl-f').addEventListener('submit', doLogin);
     $('#adl-x').addEventListener('click', () => dlgClose($('#adl')));
-    $('#adm-x').addEventListener('click', () => { if (!dirty || confirmLeave()) { dirty = false; dlgClose($('#adm')); } });
-    $('#adm').addEventListener('cancel', ev => { ev.preventDefault(); $('#adm-x').click(); });
-    $('#adm-out').addEventListener('click', async () => { if (dirty && !confirmLeave()) return; try { await call('POST', '/api/logout'); } catch (e) {} tok = null; ls.set('fffAdm', null); dirty = false; dlgClose($('#adm')); });
+    $('#adm-x').addEventListener('click', () => close());
+    $('#adm').addEventListener('cancel', ev => { ev.preventDefault(); if (!$('#adq').hidden) askDone(false); else close(); });
+    $('#adq-y').addEventListener('click', () => askDone(true));
+    $('#adq-n').addEventListener('click', () => askDone(false));
     $('#adm-save').addEventListener('click', save);
+    $('#adm-st').addEventListener('click', ev => { if (ev.target.closest('#adm-show')) { showDiff = !showDiff; foot(); } });
     const b = $('#adm-b');
     b.addEventListener('click', ev => {
       const day = ev.target.closest('[data-day]'); if (day) return pick(day.dataset.day);
       const rm = ev.target.closest('[data-rm]'); if (rm) return remove(rm.dataset.rm);
+      const op = ev.target.closest('[data-open]'); if (op) { openScore = openScore === +op.dataset.open ? null : +op.dataset.open; return draw(); }
+      const sc = ev.target.closest('[data-sc]'); if (sc) return score(+sc.dataset.sc, sc.dataset.side, +sc.dataset.d);
       const z = ev.target.closest('.adzone'); if (z && sel && !ev.target.closest('.ach')) return move(sel, +z.dataset.t, z.dataset.r);
     });
     b.addEventListener('keydown', ev => { const c = ev.target.closest('.ach'); if (c && (ev.key === 'Enter' || ev.key === ' ')) { ev.preventDefault(); sel = sel === c.dataset.n ? null : c.dataset.n; draw(); b.querySelector(`.ach[data-n="${CSS.escape(c.dataset.n)}"]`)?.focus(); } });
@@ -2032,7 +2124,8 @@ window.FFFX = {get D() { return D; }, get N() { return N; }, get PL() { return P
     b.addEventListener('input', ev => { const a = ev.target.closest('[data-add]'); if (a && [...$('#adpl').options].some(o => o.value === a.value)) add(+a.dataset.add, a.value); });
     b.addEventListener('pointerdown', dStart);
     b.addEventListener('dragstart', ev => { if (ev.target.closest('.ach')) ev.preventDefault(); });
-    addEventListener('pointermove', dMove, {passive: false}); addEventListener('pointerup', dEnd); addEventListener('pointercancel', ev => { if (drag) { clearTimeout(drag.t); drag.g?.remove(); drag.c.classList.remove('lift'); drag = null; } });
+    addEventListener('pointermove', dMove, {passive: false}); addEventListener('pointerup', dEnd);
+    addEventListener('pointercancel', () => { if (drag) { clearTimeout(drag.t); drag.g?.remove(); drag.c?.classList.remove('lift'); if (drag.card) { drag.card.classList.remove('mv'); drag.card.style.transform = ''; } drag = null; draw(); } });
     addEventListener('beforeunload', ev => { if (dirty && $('#adm').open) { ev.preventDefault(); ev.returnValue = ''; } });
   });
 })();
