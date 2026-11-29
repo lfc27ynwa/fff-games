@@ -82,6 +82,45 @@ body>main{padding-top:0}
 @media(max-width:600px){:root{--L:44px;--rowpad:14px;--col:18px;--sL:.76;--sT:.86}.hd h1{font-size:min(20px,4.6vw)}.hd .brand{gap:11px}
   .schb{width:36px;padding:0;justify-content:center}.schb span{display:none}.schb .ico{width:20px;height:20px}}
 
+/* ---------------- motion (Material 3 / iOS style): sliding selection, popovers growing from their button, dialogs rising ----------------
+   only transform and opacity are animated, so it stays on the GPU and does not stutter */
+:root{--e-std:cubic-bezier(.2,0,0,1);--e-in:cubic-bezier(.05,.7,.1,1);--e-out:cubic-bezier(.3,0,.8,.15)}
+.glh{position:relative;isolation:isolate}
+.gl{position:absolute;left:0;top:0;z-index:-1;pointer-events:none;will-change:transform,width;transition:transform .34s var(--e-std),width .34s var(--e-std),height .34s var(--e-std),opacity .2s}
+.gl.ni{transition:none}
+.gl.pill{border-radius:999px;background:var(--act)}
+.gl.line{height:3px!important;border-radius:3px;background:var(--coral)}
+.gl.bar{border-radius:30px;background:rgba(255,255,255,.1)}
+/* the moving piece draws the selection, the items only change colour */
+.tabs .wrap.glh a[aria-current=page],.vt.glh a[aria-current=true],.vt.glh button[aria-pressed=true]{background:transparent}
+/* the dark pills of the top tabs are drawn below the moving white pill, so it stays visible while it slides */
+.tabs .wrap.glh a{position:relative;background:transparent!important}.tabs .wrap.glh a::before{content:"";position:absolute;inset:0;border-radius:inherit;background:var(--card);z-index:-2;transition:background .2s}.tabs .wrap.glh a:hover::before{background:var(--card2)}
+.subnav .st.glh a[aria-current=page],.sw.glh button[aria-pressed=true]{border-bottom-color:transparent}
+#tbar.glh a[aria-current]{background:transparent}
+.tabs a,.vt a,.vt button,.subnav .st a,.sw button,#tbar a{transition:color .25s var(--e-std),background .25s var(--e-std)}
+/* popovers: grow out of their button */
+.pop{transition:opacity .22s var(--e-out),transform .22s var(--e-out);opacity:0;transform:translateY(-6px) scale(.94)}
+.pop.in{opacity:1;transform:none;transition:opacity .3s var(--e-in),transform .38s var(--e-in)}
+#schp{transform-origin:calc(100% - 18px) -10px}
+#g-filters{transform-origin:calc(100% - 17px) -8px}
+#tm-pick{transform-origin:50% -8px}
+/* dialogs: rise and fade in, sink and fade out; on phones they slide up like a sheet */
+dialog[open]{animation:dlgIn .42s var(--e-in)}
+dialog[open]::backdrop{animation:bdIn .3s var(--e-std)}
+dialog.out{animation:dlgOut .2s var(--e-out) forwards}
+dialog.out::backdrop{animation:bdOut .2s var(--e-out) forwards}
+@keyframes dlgIn{from{opacity:0;transform:translateY(28px) scale(.97)}}
+@keyframes dlgOut{to{opacity:0;transform:translateY(18px) scale(.98)}}
+@keyframes bdIn{from{opacity:0}}
+@keyframes bdOut{to{opacity:0}}
+@media(max-width:600px){@keyframes dlgIn{from{transform:translateY(60%)}}@keyframes dlgOut{to{transform:translateY(70%)}}}
+/* new content fades up a little: sections when switching tabs, lists and chips when a switch redraws them */
+.vin{animation:fadeUp .36s var(--e-in)}
+.card ol>li,.prow>.chip,.kpi>div{animation:fadeUp .34s var(--e-in) both}
+.card ol>li:nth-child(2),.prow>.chip:nth-child(2){animation-delay:.03s}.card ol>li:nth-child(3){animation-delay:.06s}.card ol>li:nth-child(4){animation-delay:.09s}.card ol>li:nth-child(n+5){animation-delay:.11s}
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}}
+#tbar a:active,.schb:active,.fbtn:active,.btn:active,.tabs a:active{transform:scale(.95);transition:transform .1s}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after,::backdrop{animation:none!important;transition:none!important}}
 #sat{position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:60;pointer-events:none}
 body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)}
 body{margin:0;background:none;color:var(--ink);font:16px/1.5 Onest,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
@@ -920,10 +959,10 @@ function drawFilters() {
   $('#m-f').innerHTML = F.map(f => `<button type="button" data-f="${f[0]}" aria-pressed="${f[0] === pF}">${f[1]}</button>`).join('');
   $('#m-y').innerHTML = Y.map(f => `<button type="button" data-y="${f[0]}" aria-pressed="${f[0] === pY}">${f[1]}</button>`).join('');
 }
-function openFilters() { if (gfOpen) return; gfOpen = true; pF = mF; pY = mY; drawFilters(); $('#g-filters').hidden = false; $('#g-fbtn')?.setAttribute('aria-expanded', 'true');
+function openFilters() { if (gfOpen) return; gfOpen = true; pF = mF; pY = mY; drawFilters(); popShow($('#g-filters'), true); $('#g-fbtn')?.setAttribute('aria-expanded', 'true');
   if ($('#g-filters').getBoundingClientRect().bottom > innerHeight - 8) scrollTo({top: contentTop(), behavior: 'smooth'}); }      // bring the whole panel with its buttons into view
 function setFilters(f, y) {      // «Применить» / «Сбросить»: the only two ways to close the panel
-  mF = pF = f; mY = pY = y; mLimit = 24; bLimit = 40; gfOpen = false; $('#g-filters').hidden = true; $('#g-fbtn')?.setAttribute('aria-expanded', 'false');
+  mF = pF = f; mY = pY = y; mLimit = 24; bLimit = 40; gfOpen = false; popShow($('#g-filters'), false); $('#g-fbtn')?.setAttribute('aria-expanded', 'false');
   matches(); balance(); if (scrollY > contentTop()) scrollTo(0, contentTop());
 }
 const nl = t => esc(t).replace(/\n/g, '<br>');                              // texts keep their line breaks (no semicolons on the page)
@@ -993,6 +1032,34 @@ function openEvening(k) {
     ${e.recap ? `<h3>Итоги от Серёги</h3><div class="recap" style="margin:0"><div class="rt">${recapHTML(e.recap)}</div></div>` : ''}`;
   openDlg(true);
 }
+// ---- sliding selection: one moving piece per switch group; it remembers where it was, so it slides even when the group is redrawn
+const GLIDE = [['.tabs .wrap', 'a[aria-current=page]', 'pill'], ['#tbar', 'a[aria-current]', 'bar'], ['.subnav .st', 'a[aria-current=page]', 'line'],
+               ['.sw', 'button[aria-pressed=true]', 'line'], ['.vt', 'a[aria-current=true],button[aria-pressed=true]', 'pill']];
+const glMem = new Map(); let glRaf = 0;
+const glKey = c => c.classList.contains('st') ? 'subnav' : (c.parentElement?.closest('[id]')?.id || '') + '|' + (c.dataset.sw || c.getAttribute('aria-label') || c.className.split(' ')[0]);
+function glide() {
+  glRaf = 0;
+  for (const [sel, act, kind] of GLIDE) for (const c of document.querySelectorAll(sel)) {
+    const a = c.querySelector(':scope > ' + act.split(',').join(', :scope > ')); if (!a || !a.offsetWidth) continue;
+    c.classList.add('glh'); let g = c.querySelector(':scope > .gl'); const k = glKey(c);
+    const box = {x: a.offsetLeft, y: kind === 'line' ? a.offsetTop + a.offsetHeight - 3 : a.offsetTop, w: a.offsetWidth, h: a.offsetHeight};
+    const put = b => { g.style.transform = `translate(${b.x}px,${b.y}px)`; g.style.width = b.w + 'px'; g.style.height = b.h + 'px'; };
+    if (!g) { g = document.createElement('i'); g.className = 'gl ni ' + kind; g.setAttribute('aria-hidden', 'true'); c.prepend(g); put(glMem.get(k) || box); g.offsetWidth; g.classList.remove('ni'); }
+    const o = g.dataset.b; const nb = JSON.stringify(box); if (o !== nb) { put(box); g.dataset.b = nb; }
+    glMem.set(k, box);
+  }
+}
+const glQueue = () => { if (!glRaf) glRaf = requestAnimationFrame(glide); };
+new MutationObserver(glQueue).observe(document.body, {subtree: true, childList: true, attributes: true, attributeFilter: ['aria-current', 'aria-pressed', 'hidden']});
+addEventListener('resize', glQueue);
+// ---- popovers that grow out of their button and shrink back before hiding
+function popShow(el, on) {
+  el.classList.add('pop');
+  if (on) { clearTimeout(el._pt); el.hidden = false; el.offsetWidth; el.classList.add('in'); }
+  else if (!el.hidden) { el.classList.remove('in'); clearTimeout(el._pt); el._pt = setTimeout(() => { el.hidden = true; }, 200); }
+}
+// ---- dialogs: play the closing animation, then close
+function dlgClose(d) { if (!d.open || d.classList.contains('out')) return; d.classList.add('out'); setTimeout(() => { d.classList.remove('out'); d.close(); }, 190); }
 function openDlg(wide) { const d = $('#dlg'); d.classList.toggle('wide', !!wide); if (!d.open) d.showModal(); $('#dlg-b').scrollTop = 0; fitScroll(); }
 
 /* ---------- tables ---------- */
@@ -1253,7 +1320,7 @@ function drawPick() {
   $('#tm-py').innerHTML = ys.map(y => `<button type="button" data-y="${y}" aria-pressed="${y === pickY}">${y}</button>`).join('');
   $('#tm-pm').innerHTML = MONN.map((m, i) => { const k = `${pickY}-${String(i + 1).padStart(2, '0')}`; return `<button type="button" data-m="${k}"${D.tops[k] ? '' : ' disabled'}${k === topM ? ' aria-current="true"' : ''}>${m}</button>`; }).join('');
 }
-function pickOpen(on) { $('#tm-pick').hidden = !on; $('#tm-t').setAttribute('aria-expanded', on); if (on) { pickY = topM.slice(0, 4); drawPick(); } }
+function pickOpen(on) { popShow($('#tm-pick'), on); $('#tm-t').setAttribute('aria-expanded', on); if (on) { pickY = topM.slice(0, 4); drawPick(); } }
 function topView() {
   const ms = Object.keys(D.tops).sort(); if (!topM || !D.tops[topM]) topM = ms[ms.length - 1];
   const i = ms.indexOf(topM), T = D.tops[topM];
@@ -1477,6 +1544,7 @@ function route() {
   let h = (VIEWS.includes(h0) || ALIAS[h0]) && h0 !== 'today' ? h0 : 'top';
   const v = ALIAS[h] || h, first = curView === null, changed = v !== curView, g = GROUP[v];
   for (const x of VIEWS) $('#v-' + x).hidden = x !== v;
+  if (changed && !first) { const sec = $('#v-' + v); sec.classList.remove('vin'); sec.offsetWidth; sec.classList.add('vin'); }
   curView = v;
   for (const a of document.querySelectorAll('.tabs a, #tbar a')) { const t = a.getAttribute('href').slice(1); if ((g && a.dataset.g === g) || (ALIAS[t] || t) === v) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); }
   const sn = $('#subnav'), cur = (t, on) => `<a href="#${t}"${on ? ' aria-current="page"' : ''}>`;
@@ -1487,7 +1555,7 @@ function route() {
     (v !== 'table' ? `<div class="vt" role="group" aria-label="Как показать плей-офф"><a href="#playoff" aria-current="${v === 'playoff'}">Таблицами</a><a href="#bracket" aria-current="${v === 'bracket'}">Сеткой</a></div>` : '');
   $('#sn-row').innerHTML = html ? `<div class="wrap${g === 'gm' ? ' nw' : ''}">${html}</div>` : ''; sn.hidden = !html;
   if (g !== 'gm') gfOpen = false;
-  $('#g-filters').hidden = !gfOpen;
+  if (!gfOpen) { $('#g-filters').hidden = true; $('#g-filters').classList.remove('in'); }
   document.querySelector('.tabs a[aria-current]')?.scrollIntoView({block: 'nearest', inline: 'nearest'});
   setStk(); fitScroll();
   if (!first && changed && scrollY > contentTop()) scrollTo(0, contentTop());      // a new page starts from its beginning
@@ -1507,11 +1575,11 @@ function boot(d) {
   today(); topView(); allTop(); matches(); for (const id of ['lg', 'po']) drawGC(id); league(); playoff(); drawBracket = bracket(); players(); pairTable('good'); balance(); check();
   $('#tm-prev').addEventListener('click', () => { const ms = Object.keys(D.tops).sort(); topM = ms[Math.max(0, ms.indexOf(topM) - 1)]; topView(); });
   $('#tm-next').addEventListener('click', () => { const ms = Object.keys(D.tops).sort(); topM = ms[Math.min(ms.length - 1, ms.indexOf(topM) + 1)]; topView(); });
-  $('#tm-t').addEventListener('click', () => pickOpen($('#tm-pick').hidden));
+  $('#tm-t').addEventListener('click', () => pickOpen(!$('#tm-pick').classList.contains('in')));
   $('#tm-pick').addEventListener('click', e => { const y = e.target.closest('[data-y]'); if (y) { pickY = y.dataset.y; drawPick(); return; }
     const m = e.target.closest('[data-m]'); if (m && !m.disabled) { topM = m.dataset.m; pickOpen(false); topView(); } });
-  document.addEventListener('click', e => { if (!$('#tm-pick').hidden && e.target.isConnected && !e.target.closest('#tm-pick,#tm-t')) pickOpen(false); });      // a tap outside closes the picker
-  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#tm-pick').hidden) pickOpen(false); });
+  document.addEventListener('click', e => { if ($('#tm-pick').classList.contains('in') && e.target.isConnected && !e.target.closest('#tm-pick,#tm-t')) pickOpen(false); });      // a tap outside closes the picker
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('#tm-pick').classList.contains('in')) pickOpen(false); });
   const topClick = (S, draw) => e => { const w = e.target.closest('.sw [data-v]'); if (w) { const k = w.parentElement.dataset.sw; S[k] = w.dataset.v; (S.x || (S.x = {}))[k] = false; draw(); return; }
     const m = e.target.closest('[data-more]'); if (m) { const X = S.x || (S.x = {}); X[m.dataset.more] = !X[m.dataset.more]; draw(); return; }
     const b = e.target.closest('[data-n]'); if (b) profile(b.dataset.n); };
@@ -1548,8 +1616,9 @@ function boot(d) {
   $('#b-lg').addEventListener('click', e => { const l = $('#b-lgd'); l.hidden = !l.hidden; e.currentTarget.setAttribute('aria-expanded', !l.hidden); });
   $('#b-dots').addEventListener('click', e => { const b = e.target.closest('.dbtn'); if (b) openEvening(b.dataset.k); });
   const dl = $('#dlg');
-  $('#dlg-x').addEventListener('click', () => dl.close());
-  dl.addEventListener('click', e => { if (e.target === dl) dl.close(); });
+  $('#dlg-x').addEventListener('click', () => dlgClose(dl));
+  dl.addEventListener('click', e => { if (e.target === dl) dlgClose(dl); });
+  dl.addEventListener('cancel', e => { e.preventDefault(); dlgClose(dl); });
   $('#dlg-b').addEventListener('click', e => { const c = e.target.closest('.dpg .chip[data-n]'); if (c) { profile(c.dataset.n); return; } const r = e.target.closest('tr.go'); if (r) openEvening(r.dataset.k); });
   const dsort = e => { const t = e.target.closest('th.s'); if (!t || (e.type === 'keydown' && e.key !== 'Enter')) return;
     if (t.dataset.pk) { const k = t.dataset.pk; prS.d = k === prS.k ? -prS.d : (k === 'ga' ? 1 : -1); prS.k = k; $('#pr-box').innerHTML = partnerTable(); $(`#pr-box th[data-pk="${k}"]`)?.focus(); }
@@ -1569,10 +1638,10 @@ function boot(d) {
     if (location.hash !== '#' + h) history.replaceState(null, '', '#' + h); goSec(h, true); });
   addEventListener('scroll', () => { if (!spyRaf) spyRaf = requestAnimationFrame(() => { spyRaf = 0; spy(); }); }, {passive: true});
   addEventListener('scroll', () => { if (!hdRaf) hdRaf = requestAnimationFrame(hdShrink); }, {passive: true}); addEventListener('resize', hdShrink); hdShrink();
-  const schOpen = on => { $('#schp').hidden = !on; $('#schb').setAttribute('aria-expanded', on); };
-  $('#schb').addEventListener('click', e => { e.stopPropagation(); schOpen($('#schp').hidden); });
-  document.addEventListener('click', e => { if (!$('#schp').hidden && !e.target.closest('#schp')) schOpen(false); });
-  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#schp').hidden) { schOpen(false); $('#schb').focus(); } });
+  const schOpen = on => { popShow($('#schp'), on); $('#schb').setAttribute('aria-expanded', on); };
+  $('#schb').addEventListener('click', e => { e.stopPropagation(); schOpen(!$('#schp').classList.contains('in')); });
+  document.addEventListener('click', e => { if ($('#schp').classList.contains('in') && !e.target.closest('#schp')) schOpen(false); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('#schp').classList.contains('in')) { schOpen(false); $('#schb').focus(); } });
   let rz = 0; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { setStk(); fitScroll(); }, 120); });
   addEventListener('hashchange', route); route();
   document.fonts?.ready.then(() => { setStk(); fitScroll(); });
