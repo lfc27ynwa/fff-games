@@ -231,6 +231,7 @@ th .q.n{margin-left:6px;vertical-align:middle;text-transform:none}
 #t-table thead th{position:static}.lvp{display:inline-block;min-width:2.6em}.lvp.hi{font-weight:700}
 .dpg{display:grid;grid-template-columns:repeat(var(--n,3),minmax(0,1fr));gap:12px;margin-top:6px}
 .dpg .tpt{background:var(--card2);padding:14px}
+.dpg.one{display:block;max-width:460px;margin:0 auto}tr.lu .dpg.one .tpt{background:var(--card)}
 .dpg .pitch.tc2{padding:26px 12px 20px}
 .dpg .prow{justify-content:space-evenly;gap:8px;margin-bottom:10px}
 .dpg .pitch.tc2 .chip{flex:0 0 min(124px,41%);max-width:none;min-width:0;margin-top:18px;padding:21px 6px 8px;border-radius:14px}
@@ -652,7 +653,7 @@ tr.go:hover td{background:var(--card2)}
 #tm-t:hover,#tm-t[aria-expanded=true]{background:var(--card2)}#tm-t .mtw{display:inline-grid}#tm-t .mtw>span{grid-area:1/1}#tm-t .gh{visibility:hidden}#tm-t svg{flex:none;opacity:.55;transition:transform .2s}#tm-t[aria-expanded=true] svg{transform:rotate(180deg)}
 /* month picker under the title: years on top, 12 months 3 x 4 below, months without games are greyed out */
 .mcard{position:relative}
-.mpick{--card:light-dark(#e3e3e3,#333);--card2:light-dark(#fff,#474747);--line:light-dark(#c6c6c6,#555);--sub:light-dark(#4f4f4f,#bdbdbd);position:absolute;z-index:6;left:50%;top:76px;transform:translateX(-50%);width:min(340px,calc(100% - 16px));background:var(--card);border:1px solid var(--line);border-radius:20px;padding:12px;box-shadow:0 18px 44px #00000059,0 2px 6px #0000002e}
+.mpick{--card:light-dark(#e3e3e3,#333);--card2:light-dark(#fff,#474747);--line:light-dark(#c6c6c6,#555);--sub:light-dark(#4f4f4f,#bdbdbd);position:absolute;z-index:6;left:var(--pl,16px);top:var(--pt,76px);width:var(--pw,340px);max-width:calc(100% - 16px);background:var(--card);border:1px solid var(--line);border-radius:20px;padding:12px;box-shadow:0 18px 44px #00000059,0 2px 6px #0000002e}
 .mpick[hidden]{display:none}
 .mpick .vt{display:flex;width:100%;background:var(--card2)}.mpick .vt button[aria-pressed=false]{color:var(--sub)}.mpick .vt button{flex:1}
 .mgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px}
@@ -1003,7 +1004,11 @@ function pitchesHTML(e) {
   const k = evKey(e), q = curView === 'matches' ? $('#m-q').value.trim().toLowerCase().replace(/^@/, '') : '';
   const hit = p => q && (p.toLowerCase().includes(q) || nm(p).toLowerCase().includes(q));
   const ts = e.teams.filter(t => t.players.length);
-  return `<div class="lgd"><span><b>+0,26</b>индекс после игры</span><span><i class="dv p">▲ 0,22</i><i class="dv m">▼ 0,10</i>изменение за эту игру</span></div><div class="dpg" style="--n:${ts.length === 4 ? 2 : Math.min(ts.length, 3)}">${ts.map(t => {
+  return `${LGD}<div class="dpg" style="--n:${ts.length === 4 ? 2 : Math.min(ts.length, 3)}">${ts.map(t => teamPitch(e, t, hit)).join('')}</div>`;
+}
+const LGD = '<div class="lgd"><span><b>+0,26</b>индекс после игры</span><span><i class="dv p">▲ 0,22</i><i class="dv m">▼ 0,10</i>изменение за эту игру</span></div>';
+function teamPitch(e, t, hit = () => false) {
+    const k = evKey(e);
     const c = t.color === 'white' ? '#cfcfcf' : BIB[t.color] || '#777';
     const chip = p => { const r = rtOf(p, k), v = r?.[0], d = r?.[1];
       return `<button class="chip${hit(p) ? ' hit' : ''}" type="button" data-n="${esc(p)}"><i class="cav">${ICON_P}${AVI(PL[p])}</i><b>${t.gk.includes(p) ? '🧤 ' : ''}${esc(N[p] || (isUser(p) ? '@' + p : p))}</b>` +
@@ -1014,7 +1019,6 @@ function pitchesHTML(e) {
       <small>${t.place}-е место · ${t.res[0]}-${t.res[1]}-${t.res[2]} · ${t.res[3]}:${t.res[4]}</small><small>${plural(t.res[5], 'очко', 'очка', 'очков')}</small></div>
       <div class="pitch tc2${t.color === 'white' ? ' lt' : ''}"><div class="ln"></div><div class="cc"></div><div class="bx"></div>${rows.map(r => `<div class="prow">${r.map(chip).join('')}</div>`).join('')}${t.gk.length ? `<div class="prow">${t.gk.map(chip).join('')}</div>` : ''}</div>
       ${t.guests ? `<p class="ex" style="margin:8px 0 0">+ ${t.guests} без ника в чате</p>` : ''}</div>`;
-  }).join('')}</div>`;
 }
 function openEvening(k) {
   const e = EV[k]; if (!e) return;
@@ -1065,11 +1069,13 @@ function openDlg(wide) { const d = $('#dlg'); d.classList.toggle('wide', !!wide)
 /* ---------- tables ---------- */
 const lineupRow = (cols, club, kind) => {
   const x = D.club_ev[club]?.[kind];
+  const e = x && D.evenings.find(v => v.date === x.date && v.teams.some(t => t.name === club)), t = e?.teams.find(t => t.name === club);
+  if (t && t.players.length) return `<tr class="lu"><td colspan="${cols}"><div class="cap" style="margin-bottom:8px">${cap1(wdl(x.date))}, ${fd(x.date)}</div>${LGD}<div class="dpg one">${teamPitch(e, t)}</div></td></tr>`;
   return `<tr class="lu"><td colspan="${cols}">${x ? `<div class="cap" style="margin-bottom:6px">${cap1(wdl(x.date))}, ${fd(x.date)}</div><div class="chipsP">${[...x.players].sort((a, b) => x.gk.includes(b) - x.gk.includes(a)).map(p => `<span>${esc(nm(p) || (isUser(p) ? '@' + p : p))}${x.gk.includes(p) ? ' ' + GLOVE : ''}</span>`).join('')}${x.guests ? `<span class="sub">+ ${x.guests} без Telegram</span>` : ''}</div>` : 'Состав не найден'}</td></tr>`;
 };
 const clubColor = c => (D.club_ev[c]?.['ecl-playin'] || D.club_ev[c]?.['ecl-league'] || {}).color;
 function toggleRow(table, cols, kind) {
-  const h = e => { if (e.target.closest('[data-tip]')) return; const tr = e.target.closest('tr.club'); if (!tr) return; if (e.type === 'keydown' && e.key !== 'Enter' && e.key !== ' ') return; e.preventDefault?.();
+  const h = e => { if (e.target.closest('[data-tip]')) return; const ch = e.type === 'click' && e.target.closest('.lu .chip[data-n]'); if (ch) { profile(ch.dataset.n); return; } const tr = e.target.closest('tr.club'); if (!tr) return; if (e.type === 'keydown' && e.key !== 'Enter' && e.key !== ' ') return; e.preventDefault?.();
     const nx = tr.nextElementSibling; if (nx && nx.classList.contains('lu')) nx.remove(); else tr.insertAdjacentHTML('afterend', lineupRow(cols, tr.dataset.club, kind)); };
   table.addEventListener('click', h); table.addEventListener('keydown', h);
 }
@@ -1320,7 +1326,7 @@ function drawPick() {
   $('#tm-py').innerHTML = ys.map(y => `<button type="button" data-y="${y}" aria-pressed="${y === pickY}">${y}</button>`).join('');
   $('#tm-pm').innerHTML = MONN.map((m, i) => { const k = `${pickY}-${String(i + 1).padStart(2, '0')}`; return `<button type="button" data-m="${k}"${D.tops[k] ? '' : ' disabled'}${k === topM ? ' aria-current="true"' : ''}>${m}</button>`; }).join('');
 }
-function pickOpen(on) { popShow($('#tm-pick'), on); $('#tm-t').setAttribute('aria-expanded', on); if (on) { pickY = topM.slice(0, 4); drawPick(); } }
+function pickOpen(on) { if (on) { const P = $('#tm-pick'), a = $('#tm-prev'), b = $('#tm-next'), w = Math.max(320, b.offsetLeft + b.offsetWidth - a.offsetLeft); P.style.setProperty('--pl', a.offsetLeft + 'px'); P.style.setProperty('--pw', w + 'px'); P.style.setProperty('--pt', a.offsetTop + a.offsetHeight + 10 + 'px'); } popShow($('#tm-pick'), on); $('#tm-t').setAttribute('aria-expanded', on); if (on) { pickY = topM.slice(0, 4); drawPick(); } }
 function topView() {
   const ms = Object.keys(D.tops).sort(); if (!topM || !D.tops[topM]) topM = ms[ms.length - 1];
   const i = ms.indexOf(topM), T = D.tops[topM];
@@ -1631,7 +1637,7 @@ function boot(d) {
   document.addEventListener('click', e => { const w = e.target.closest('.sw[data-gc] [data-v]'); if (w) { const id = w.parentElement.dataset.gc; gcS[id] = w.dataset.v; drawGC(id); } });
   /* sub-tabs of a long page scroll to their block; the bar itself stays visible like a table header */
   $('#subnav').addEventListener('click', e => {
-    if (e.target.closest('#g-fbtn')) { openFilters(); return; }      // opens only; the panel is closed by «Применить» or «Сбросить»
+    if (e.target.closest('#g-fbtn')) { if (gfOpen) setFilters(mF, mY); else openFilters(); return; }      // second tap: close without changing anything
     if (e.target.closest('#g-filters')) return;
     const a = e.target.closest('a[data-sec]'); if (!a) return; e.preventDefault(); const h = a.dataset.sec;
     if (h !== 'pstat' && SEC[h] && $('#' + SEC[h]).hidden && $('#p-q').value) { $('#p-q').value = ''; players(); }      // the blocks above the table are hidden while a search is on
