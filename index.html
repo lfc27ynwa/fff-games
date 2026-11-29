@@ -86,7 +86,8 @@ body>main{padding-top:0}
    only transform and opacity are animated, so it stays on the GPU and does not stutter */
 :root{--e-std:cubic-bezier(.2,0,0,1);--e-in:cubic-bezier(.05,.7,.1,1);--e-out:cubic-bezier(.3,0,.8,.15)}
 .glh{position:relative;isolation:isolate}
-.gl{position:absolute;left:0;top:0;z-index:-1;pointer-events:none;will-change:transform,width;transition:transform .34s var(--e-std),width .34s var(--e-std),height .34s var(--e-std),opacity .2s}
+.gl{position:absolute;left:0;top:0;z-index:-1;pointer-events:none;will-change:transform,width;transition:transform .4s var(--e-std),width .4s var(--e-std),height .4s var(--e-std),opacity .2s}
+.tabs .gl,#tbar .gl{transition-duration:.5s;transition-timing-function:cubic-bezier(.3,0,0,1)}
 .gl.ni{transition:none}
 .gl.pill{border-radius:999px;background:var(--act)}
 .gl.line{height:3px!important;border-radius:3px;background:var(--coral)}
@@ -115,7 +116,8 @@ dialog.out::backdrop{animation:bdOut .2s var(--e-out) forwards}
 @keyframes bdOut{to{opacity:0}}
 @media(max-width:600px){@keyframes dlgIn{from{transform:translateY(60%)}}@keyframes dlgOut{to{transform:translateY(70%)}}}
 /* new content fades up a little: sections when switching tabs, lists and chips when a switch redraws them */
-.vin{animation:fadeUp .36s var(--e-in)}
+.vin{animation:viewIn .5s var(--e-in)}
+@keyframes viewIn{from{opacity:0;transform:translateY(14px)}}
 .card ol>li,.prow>.chip,.kpi>div{animation:fadeUp .34s var(--e-in) both}
 .card ol>li:nth-child(2),.prow>.chip:nth-child(2){animation-delay:.03s}.card ol>li:nth-child(3){animation-delay:.06s}.card ol>li:nth-child(4){animation-delay:.09s}.card ol>li:nth-child(n+5){animation-delay:.11s}
 @keyframes fadeUp{from{opacity:0;transform:translateY(8px)}}
@@ -1036,6 +1038,21 @@ function openEvening(k) {
     ${e.recap ? `<h3>Итоги от Серёги</h3><div class="recap" style="margin:0"><div class="rt">${recapHTML(e.recap)}</div></div>` : ''}`;
   openDlg(true);
 }
+// ---- height animation for things that open in place (Material: expand 300-400 ms emphasized-decelerate, collapse ~250 ms accelerate)
+const RM = matchMedia('(prefers-reduced-motion: reduce)');
+function hAnim(el, from, to, open, done) {
+  if (RM.matches) { done?.(); return; }
+  el._ha?.cancel(); el.style.overflow = 'hidden';
+  el._ha = el.animate({height: [from + 'px', to + 'px']}, {duration: open ? 380 : 260, easing: open ? 'cubic-bezier(.05,.7,.1,1)' : 'cubic-bezier(.3,0,.8,.15)'});
+  el._ha.onfinish = () => { el._ha = null; el.style.overflow = ''; done?.(); };
+}
+document.addEventListener('click', e => {      // every <details>: slide open and closed instead of jumping
+  const sm = e.target.closest('details > summary'); if (!sm) return; const d = sm.parentElement; e.preventDefault();
+  const cs = getComputedStyle(d), shut = sm.offsetHeight + parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom) + parseFloat(cs.borderTopWidth) + parseFloat(cs.borderBottomWidth);
+  const h0 = d.offsetHeight;
+  if (!d.open || d.classList.contains('closing')) { d.classList.remove('closing'); d.open = true; hAnim(d, h0, d.offsetHeight, true); }
+  else { d.classList.add('closing'); hAnim(d, h0, shut, false, () => { if (d.classList.contains('closing')) { d.open = false; d.classList.remove('closing'); } }); }
+});
 // ---- sliding selection: one moving piece per switch group; it remembers where it was, so it slides even when the group is redrawn
 const GLIDE = [['.tabs .wrap', 'a[aria-current=page]', 'pill'], ['#tbar', 'a[aria-current]', 'bar'], ['.subnav .st', 'a[aria-current=page]', 'line'],
                ['.sw', 'button[aria-pressed=true]', 'line'], ['.vt', 'a[aria-current=true],button[aria-pressed=true]', 'pill']];
@@ -1070,13 +1087,15 @@ function openDlg(wide) { const d = $('#dlg'); d.classList.toggle('wide', !!wide)
 const lineupRow = (cols, club, kind) => {
   const x = D.club_ev[club]?.[kind];
   const e = x && D.evenings.find(v => v.date === x.date && v.teams.some(t => t.name === club)), t = e?.teams.find(t => t.name === club);
-  if (t && t.players.length) return `<tr class="lu"><td colspan="${cols}"><div class="cap" style="margin-bottom:8px">${cap1(wdl(x.date))}, ${fd(x.date)}</div>${LGD}<div class="dpg one">${teamPitch(e, t)}</div></td></tr>`;
-  return `<tr class="lu"><td colspan="${cols}">${x ? `<div class="cap" style="margin-bottom:6px">${cap1(wdl(x.date))}, ${fd(x.date)}</div><div class="chipsP">${[...x.players].sort((a, b) => x.gk.includes(b) - x.gk.includes(a)).map(p => `<span>${esc(nm(p) || (isUser(p) ? '@' + p : p))}${x.gk.includes(p) ? ' ' + GLOVE : ''}</span>`).join('')}${x.guests ? `<span class="sub">+ ${x.guests} без Telegram</span>` : ''}</div>` : 'Состав не найден'}</td></tr>`;
+  if (t && t.players.length) return `<tr class="lu"><td colspan="${cols}"><div class="lub"><div class="cap" style="margin-bottom:8px">${cap1(wdl(x.date))}, ${fd(x.date)}</div>${LGD}<div class="dpg one">${teamPitch(e, t)}</div></div></td></tr>`;
+  return `<tr class="lu"><td colspan="${cols}"><div class="lub">${x ? `<div class="cap" style="margin-bottom:6px">${cap1(wdl(x.date))}, ${fd(x.date)}</div><div class="chipsP">${[...x.players].sort((a, b) => x.gk.includes(b) - x.gk.includes(a)).map(p => `<span>${esc(nm(p) || (isUser(p) ? '@' + p : p))}${x.gk.includes(p) ? ' ' + GLOVE : ''}</span>`).join('')}${x.guests ? `<span class="sub">+ ${x.guests} без Telegram</span>` : ''}</div>` : 'Состав не найден'}</div></td></tr>`;
 };
 const clubColor = c => (D.club_ev[c]?.['ecl-playin'] || D.club_ev[c]?.['ecl-league'] || {}).color;
 function toggleRow(table, cols, kind) {
   const h = e => { if (e.target.closest('[data-tip]')) return; const ch = e.type === 'click' && e.target.closest('.lu .chip[data-n]'); if (ch) { profile(ch.dataset.n); return; } const tr = e.target.closest('tr.club'); if (!tr) return; if (e.type === 'keydown' && e.key !== 'Enter' && e.key !== ' ') return; e.preventDefault?.();
-    const nx = tr.nextElementSibling; if (nx && nx.classList.contains('lu')) nx.remove(); else tr.insertAdjacentHTML('afterend', lineupRow(cols, tr.dataset.club, kind)); };
+    const nx = tr.nextElementSibling;
+    if (nx && nx.classList.contains('lu')) { if (nx.classList.contains('closing')) return; nx.classList.add('closing'); const b = nx.querySelector('.lub'); hAnim(b, b.offsetHeight, 0, false, () => nx.remove()); }
+    else { tr.insertAdjacentHTML('afterend', lineupRow(cols, tr.dataset.club, kind)); const b = tr.nextElementSibling.querySelector('.lub'); hAnim(b, 0, b.offsetHeight, true); } };
   table.addEventListener('click', h); table.addEventListener('keydown', h);
 }
 function league() {
@@ -1602,7 +1621,7 @@ function boot(d) {
   $('#m-q').addEventListener('input', () => { mLimit = 24; matches(); });
   $('#m-more').addEventListener('click', () => { mLimit = Infinity; matches(); });
   $('#m-list').addEventListener('click', e => {
-    const rb = e.target.closest('.rb'); if (rb) { const r = rb.closest('.recap'); const open = r.classList.toggle('clamp') === false; rb.textContent = open ? 'Свернуть' : 'Раскрыть'; rb.setAttribute('aria-expanded', open); return; }
+    const rb = e.target.closest('.rb'); if (rb) { const r = rb.closest('.recap'), t = r.querySelector('.rt'), h0 = t.offsetHeight; const open = r.classList.toggle('clamp') === false; const h1 = t.offsetHeight; hAnim(t, h0, h1, open); rb.textContent = open ? 'Свернуть' : 'Раскрыть'; rb.setAttribute('aria-expanded', open); return; }
     const pb = e.target.closest('[data-pf]'); if (pb) { const card = pb.closest('.ev'), ev = EV[card.dataset.k]; card.querySelector('.tb').innerHTML = pb.dataset.pf === '1' ? pfRows(ev) : tableRows(ev); for (const b of card.querySelectorAll('[data-pf]')) b.setAttribute('aria-pressed', b === pb); return; }
     const eo = e.target.closest('.ev-o'); if (eo) openEvening(eo.closest('.ev').dataset.k);
   });
