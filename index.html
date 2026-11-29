@@ -261,7 +261,8 @@ html:has(dialog[open]) body{overscroll-behavior:none}
 .ach.on{box-shadow:inset 0 0 0 2px #ff6b55}
 .ach.lift{opacity:.35}
 .ach.ghost{position:fixed;left:0;top:0;z-index:9999;pointer-events:none;box-shadow:0 14px 30px rgba(0,0,0,.55),inset 0 0 0 1.5px #ff6b55;transition:none}
-.adadd input{width:100%;margin-top:8px;min-height:40px;padding:0 14px;border:0;border-radius:999px;background:rgba(255,255,255,.06);color:var(--ink);font:15px Onest,system-ui,sans-serif;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
+.adadd{display:block;width:100%;margin-top:8px;min-height:40px;padding:0 14px;border:0;border-radius:999px;background:rgba(255,255,255,.06);color:var(--sub);font:15px Onest,system-ui,sans-serif;text-align:left;cursor:pointer;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
+.adadd:hover{background:rgba(255,255,255,.1);color:var(--ink)}
 .admatches{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:10px}
 .admatch{border-radius:16px;padding:10px 12px;background:rgba(255,255,255,.05);box-shadow:inset 0 0 0 1px rgba(255,255,255,.07)}
 .amh{display:grid;grid-template-columns:22px 1fr auto 1fr;align-items:center;gap:8px;font-size:14.5px}
@@ -299,6 +300,13 @@ html:has(dialog[open]) body{overscroll-behavior:none}
 .adshh{display:flex;align-items:center;gap:10px;padding:4px 4px 10px}
 .adshh b{flex:1;display:flex;align-items:center;gap:8px;font:600 19px Oswald,"Arial Narrow",sans-serif;letter-spacing:.02em;text-transform:uppercase}
 .adshx{min-height:40px;padding:0 18px;border:0;border-radius:999px;background:var(--mint);color:#10241a;font:600 15px Onest,system-ui,sans-serif;cursor:pointer}
+.adshs{display:flex;align-items:center;gap:8px;margin:0 2px 10px;padding:0 14px;min-height:44px;border-radius:999px;background:rgba(255,255,255,.08);box-shadow:inset 0 0 0 1px rgba(255,255,255,.1)}
+.adshs[hidden]{display:none}
+.adshs svg{flex:none;width:18px;height:18px;fill:none;stroke:var(--sub);stroke-width:2;stroke-linecap:round}
+.adshs input{flex:1;min-width:0;border:0;background:transparent;color:var(--ink);font:16px Onest,system-ui,sans-serif;outline:none;-webkit-appearance:none;appearance:none}
+html #adsh .adshs input,html #adsh .adshs input:focus{min-height:40px;padding:0;border-radius:0;background:transparent;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+.adshs input::placeholder{color:rgba(255,255,255,.38)}
+.adshs:focus-within{box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.4)}
 .adshl{overflow:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:6px;padding:2px}
 .adshp{display:flex;align-items:center;gap:10px;min-height:52px;padding:6px 12px 6px 8px;border:0;border-radius:16px;background:rgba(255,255,255,.05);color:var(--ink);font:500 15.5px Onest,system-ui,sans-serif;text-align:left;cursor:pointer;transition:background .15s}
 .adshp .cav{width:36px!important;height:36px!important}
@@ -684,6 +692,8 @@ dialog .dh .s2{color:var(--csub);font-size:13px;margin-top:4px}
 .dgb h4{font:700 17px Onest,system-ui,sans-serif;margin:0 0 6px}
 .dgb ul{margin:0;padding-left:20px;max-width:760px}
 .dgb li{font-size:16px;line-height:1.5;margin:4px 0}
+/* the digest card ends where the text ends, with the same gap on the right as on the left */
+#dg-b{box-sizing:border-box;max-width:calc(780px + 40px)}
 .lb h3{margin-bottom:4px}
 .lb .rule{font-size:13px;color:var(--sub);margin:0 0 8px}
 .lb ol{list-style:none;margin:0;padding:0}
@@ -1628,14 +1638,14 @@ function drawTop(T, S, sqEl, bEl, W, gkEl) {
     <div><h3 class="bgh">Чьи команды забивают больше</h3>${trio('gf')}</div>
     <div><h3 class="bgh">Кто сыграл больше всех</h3><div class="card lb">${sw('gm', [['p', 'Игрок'], ['pair', 'Двойка'], ['tri', 'Тройка']])}<p class="rule">${mostRule[S.gm]}</p>${mostList(S.gm)}</div></div>
     ${hasGk && !gkEl ? `<div><h3 class="bgh">Вратари</h3>${gkCard}</div>` : ''}</div>`;
-  // the squad: best keeper + four outfield players by the chosen measure (five outfield players when there are no regular keepers)
+  // the squad: best keeper + five outfield players by the chosen measure, 2-1-2 (six outfield players, 2-2-2, when there are no regular keepers)
   const K = S.sq, gkIdx = new Set(T.gk.filter(r => { const pr = T.p.find(x => x[0][0] === r[0][0]); return !pr || r[1] * 2 >= pr[1]; }).map(r => r[0][0]));
   const okK = r => K !== 'ix' || r.ix != null;
   const gk = T.gk.length ? T.gk.map(row).filter(okK).sort(by[K])[0] || null : null;
-  const field = T.p.filter(r => !gkIdx.has(r[0][0])).map(row).filter(okK).sort(by[K]).slice(0, gk ? 4 : 5);
+  const field = T.p.filter(r => !gkIdx.has(r[0][0])).map(row).filter(okK).sort(by[K]).slice(0, gk ? 5 : 6);
   const all = [...field, ...(gk ? [gk] : [])], avg = k => all.reduce((a, r) => a + r[k], 0) / all.length;
   const chip = (r, glove) => `<button class="chip" type="button" data-n="${esc(r.ids[0])}"><i class="cav">${ICON_P}${AVI(PL[r.ids[0]])}</i><b>${glove ? '🧤 ' : ''}${esc(N[r.ids[0]] || '@' + r.ids[0])}</b><span>${K === 'ix' ? sgn(r.ix, 2) : K === 'm' ? r.m : dec(r[K], 2)}</span></button>`;
-  const rows = gk ? [field.slice(0, 2), field.slice(2, 4)] : [field.slice(0, 2), field.slice(2, 4), field.slice(4, 5)];
+  const rows = gk ? [field.slice(0, 2), field.slice(2, 3), field.slice(3, 5)] : [field.slice(0, 2), field.slice(2, 4), field.slice(4, 6)];
   sqEl.innerHTML = all.length < 5 ? '' : `<div class="ch"><h3>${W.sq}</h3>${sw('sq', [['pts', 'Очки'], ['gf', 'З/Г', 'Забитые голы'], ['ga', 'П/Г', 'Пропущенные голы'], ['ix', 'Индекс'], ['m', 'Матчи']])}</div>
     <div class="sqg"><div class="pitch"><div class="ln"></div><div class="cc"></div><div class="bx"></div>${rows.map(r => `<div class="prow">${r.map(x => chip(x)).join('')}</div>`).join('')}${gk ? `<div class="prow">${chip(gk, true)}</div>` : ''}</div>
     <div><div class="sqs"><div class="kpi"><strong>${dec(avg('pts'), 2)}</strong><span>очка за матч</span></div><div class="kpi"><strong>${dec(avg('gf'), 2)}</strong><span>забито за матч</span></div><div class="kpi"><strong>${dec(avg('ga'), 2)}</strong><span>пропущено за матч</span></div></div>
@@ -2143,11 +2153,9 @@ window.FFFX = {get D() { return D; }, get N() { return N; }, get PL() { return P
       ${e && e.dummy ? '<p class="adwarn">Это заготовка под ближайший игровой день: составов ещё нет. Добавь игроков в команды и поставь счёт после игры.</p>' : ''}
       ${e && e.date < COUNT_FROM ? '<p class="adwarn">Голы, передачи и позиции этого игрового дня в статистику не идут: считаем их с первой игры декабря. Вратари считаются как обычно.</p>' : ''}`;
     if (!e) { $('#adm-b').innerHTML = tabs + '<p class="sub">За крайние две недели игровых дней нет.</p>'; foot(); return; }
-    const all = new Set(st.teams.flatMap(t => t.players.map(p => p.nick)));
-    const opts = Object.keys(FX.PL).filter(n => !all.has(n)).sort((a, b) => nm(a).localeCompare(nm(b), 'ru'));
     const teams = st.teams.map((t, ti) => `<div class="adteam" style="--c:${BIB[t.color] || '#999'}"><h4>${badge(t.color)}${esc(tName(t.color))}<span class="sub">${t.players.length}</span></h4>
       ${ROLES.map(([r, label]) => { const ps = t.players.filter(p => (p.role || '') === r); return `<div class="adzone${r ? '' : ' none'}" data-t="${ti}" data-r="${r}"><span class="zl">${label}</span>${ps.map(p => chip(p.nick)).join('')}${!ps.length ? `<span class="zh">${r ? 'нажми или перетащи сюда' : 'перетащи сюда'}</span>` : ''}</div>`; }).join('')}
-      <div class="adadd"><input list="adpl" placeholder="+ Добавить игрока" data-add="${ti}" aria-label="Добавить игрока в ${esc(tName(t.color))}"></div></div>`).join('');
+      <button type="button" class="adadd" data-addp="${ti}">+ Добавить игрока</button></div>`).join('');
     const sel1 = (g, mi, gi, k) => { const t = st.teams.find(x => x.color === g.team) || {players: []}, v = g[k];
       const list = t.players.map(p => p.nick).filter(n => k === 'scorer' || n !== g.scorer);
       return `<select data-m="${mi}" data-g="${gi}" data-k="${k}" aria-label="${k === 'scorer' ? 'Кто забил' : 'Кто отдал пас'}"><option value="">${k === 'scorer' ? 'Кто забил?' : 'Без паса'}</option>${list.map(n => `<option value="${esc(n)}"${n === v ? ' selected' : ''}>${esc(who(n))}</option>`).join('')}${k === 'scorer' ? `<option value="${OG}"${v === OG ? ' selected' : ''}>Автогол соперника</option>` : ''}${v && v !== OG && !list.includes(v) ? `<option value="${esc(v)}" selected>${esc(who(v))} — не в составе</option>` : ''}</select>`; };
@@ -2158,7 +2166,7 @@ window.FFFX = {get D() { return D; }, get N() { return N; }, get PL() { return P
         ${openScore === m.n ? `<div class="sced">${step(mi, 'gh', m.gh)}<span class="sub">счёт</span>${step(mi, 'ga', m.ga)}</div>` : ''}
         ${m.goals.length ? `<div class="agl">${m.goals.map((g, gi) => `<div class="adgoal${away(g) ? ' aw' : ''}" data-gi="${gi}"><button type="button" class="hnd ghnd" aria-label="Перетащить гол ${gi + 1}"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 7h10M5 10h10M5 13h10"/></svg></button>${badge(g.team)}<div class="gs">${sel1(g, mi, gi, 'scorer')}${g.scorer === OG ? '<span class="sub og">автогол, без паса</span>' : sel1(g, mi, gi, 'assist')}</div></div>`).join('')}</div>` : '<p class="sub" style="margin:8px 0 0">Голов не было</p>'}
         ${e.dummy || m.gh + m.ga === 0 ? `<button type="button" class="admdel" data-del="${mi}">Убрать матч</button>` : ''}</div>`; }).join('') + `<button type="button" class="admadd" id="adm-addm">+ Добавить матч</button>`;
-    $('#adm-b').innerHTML = tabs + `<datalist id="adpl">${opts.map(n => `<option value="${esc(who(n))}" data-n="${esc(n)}"></option>`).join('')}</datalist>
+    $('#adm-b').innerHTML = tabs + `
       <h3 class="adh">Составы и позиции</h3><p class="adnote">Нажми на нападение, защиту или ворота и выбери игроков из списка. Ещё игрока можно перетащить в зону или в другую команду. Крестик убирает из состава.</p>
       <div class="adteams">${teams}</div>
       <h3 class="adh">Матчи, голы и передачи</h3><p class="adnote">Порядок матчей и голов меняется за значок с тремя полосками. Нажми на счёт, чтобы его изменить, строк для голов станет столько же.</p><div class="admatches" id="adm-ms">${ms}</div>`;
@@ -2199,14 +2207,32 @@ window.FFFX = {get D() { return D; }, get N() { return N; }, get PL() { return P
 
   // ---- bottom sheet: tap a zone, then tap players of that team to put them there (tap again to take them out)
   let sh = null, dropT = 0;
-  function sheet(ti, r) { sh = {ti, r}; const q = $('#adsh'); drawSheet(); if (q.hidden) { q.hidden = false; q.offsetWidth; q.classList.add('in'); } }
+  // players who came most in the last three months go first
+  let FQ = null; const freq = n => { if (!FQ) { FQ = {}; const from = addD(tday(), -90); for (const e of FX.D.evenings) if (e.date >= from) for (const t of e.teams) for (const p of t.players) FQ[p] = (FQ[p] || 0) + 1; } return FQ[n] || 0; };
+  const fold = x => (x || '').toLowerCase().replace(/ё/g, 'е').replace(/^@/, '');
+  function sheet(ti, r, add) { sh = {ti, r, add: !!add}; const q = $('#adsh'), f = $('#adsh-q'); f.value = ''; f.parentNode.hidden = !add; drawSheet(); $('#adsh-l').scrollTop = 0;
+    if (q.hidden) { q.hidden = false; q.offsetWidth; q.classList.add('in'); }
+    if (add && matchMedia('(pointer:fine)').matches) setTimeout(() => f.focus({preventScroll: true}), 60); }
   function drawSheet() { if (!sh) return; const t = st.teams[sh.ti]; if (!t) return sheetClose();
+    if (sh.add) { $('#adsh-t').innerHTML = `${badge(t.color)}${esc(tName(t.color))} · добавить`;
+      const q = fold($('#adsh-q').value.trim()), pool = new Set([...Object.keys(FX.PL), ...st.teams.flatMap(x => x.players.map(p => p.nick))]);
+      const list = [...pool].filter(n => !q || fold(FX.N[n]).includes(q) || fold(n).includes(q)).sort((a, b) => freq(b) - freq(a) || nm(a).localeCompare(nm(b), 'ru')).slice(0, 80);
+      $('#adsh-l').innerHTML = list.length ? list.map(n => { const w = where(n), on = !!w && w.t === t;
+        return `<button type="button" class="adshp" data-sp="${esc(n)}" aria-pressed="${on}"><i class="cav">${ICON_P}${AVI(FX.PL[n])}</i><b>${esc(who(n))}</b><span class="sub">${w && !on ? esc(tName(w.t.color)) : ''}</span><i class="ck" aria-hidden="true"></i></button>`; }).join('')
+        : '<p class="sub" style="padding:6px 4px">Никого не нашёл. Попробуй часть имени или ника.</p>';
+      return; }
     $('#adsh-t').innerHTML = `${badge(t.color)}${esc(tName(t.color))} · ${RN[sh.r]}`;
     $('#adsh-l').innerHTML = t.players.length ? t.players.map(p => { const on = (p.role || '') === sh.r;
       return `<button type="button" class="adshp" data-sp="${esc(p.nick)}" aria-pressed="${on}"><i class="cav">${ICON_P}${AVI(FX.PL[p.nick])}</i><b>${esc(who(p.nick))}</b><span class="sub">${on ? '' : RN[p.role || '']}</span><i class="ck" aria-hidden="true"></i></button>`; }).join('')
       : '<p class="sub">В команде пока нет игроков. Добавь их через «+ Добавить игрока».</p>'; }
   function sheetClose() { sh = null; const q = $('#adsh'); q.classList.remove('in'); setTimeout(() => { if (!sh) q.hidden = true; }, 200); }
-  function sheetTap(n) { const p = st.teams[sh.ti].players.find(x => x.nick === n); if (!p) return; p.role = (p.role || '') === sh.r ? '' : sh.r; mark(); draw(); drawSheet(); }
+  function sheetTap(n) { const t = st.teams[sh.ti];
+    if (sh.add) { const w = where(n);
+      if (w && w.t === t) { t.players = t.players.filter(x => x !== w.p); unlink(n); }
+      else if (w) { w.t.players = w.t.players.filter(x => x !== w.p); w.p.role = ''; t.players.push(w.p); unlink(n, w.t.color); }
+      else t.players.push({nick: n, role: ''});
+      mark(); draw(); drawSheet(); return; }
+    const p = t.players.find(x => x.nick === n); if (!p) return; p.role = (p.role || '') === sh.r ? '' : sh.r; mark(); draw(); drawSheet(); }
 
   // ---- edits
   const where = n => { for (const t of st.teams) { const p = t.players.find(x => x.nick === n); if (p) return {t, p}; } return null; };
@@ -2215,9 +2241,6 @@ window.FFFX = {get D() { return D; }, get N() { return N; }, get PL() { return P
     if (w.t !== to) { w.t.players = w.t.players.filter(x => x !== w.p); to.players.push(w.p); unlink(n, w.t.color); }
     w.p.role = r; sel = null; mark(); draw(); }
   function remove(n) { const w = where(n); if (!w) return; w.t.players = w.t.players.filter(x => x !== w.p); unlink(n); mark(); draw(); }
-  function add(ti, label) { const q = label.trim().toLowerCase(), os = [...$('#adpl').options];
-    const o = os.find(x => x.value.toLowerCase() === q) || os.find(x => x.dataset.n.toLowerCase() === q.replace(/^@/, ''));
-    if (!o) return false; st.teams[ti].players.push({nick: o.dataset.n, role: ''}); mark(); draw(); return true; }
   function score(mi, side, d) { const m = st.matches[mi]; m[side] = Math.max(0, Math.min(20, m[side] + d)); m.goals = goalsFor(m, m.goals); mark(); draw(); }
   async function save() {
     const b = $('#adm-save'); b.disabled = true; $('#adm-st').textContent = 'Сохраняю…';
@@ -2283,7 +2306,8 @@ window.FFFX = {get D() { return D; }, get N() { return N; }, get PL() { return P
     $('#adl-f').addEventListener('submit', doLogin);
     $('#adl-x').addEventListener('click', () => dlgClose($('#adl')));
     $('#adm-x').addEventListener('click', () => close());
-    $('#adm').insertAdjacentHTML('beforeend', '<div class="adsh" id="adsh" hidden role="dialog" aria-labelledby="adsh-t"><div class="adshb"><div class="adshh"><b id="adsh-t"></b><button type="button" class="adshx" id="adsh-x">Готово</button></div><div class="adshl" id="adsh-l"></div></div></div>');
+    $('#adm').insertAdjacentHTML('beforeend', '<div class="adsh" id="adsh" hidden role="dialog" aria-labelledby="adsh-t"><div class="adshb"><div class="adshh"><b id="adsh-t"></b><button type="button" class="adshx" id="adsh-x">Готово</button></div><label class="adshs" hidden><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="9" cy="9" r="6"/><path d="M13.5 13.5L18 18"/></svg><input type="search" id="adsh-q" placeholder="Имя или ник в телеге" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Поиск игрока"></label><div class="adshl" id="adsh-l"></div></div></div>');
+    $('#adsh-q').addEventListener('input', () => { drawSheet(); $('#adsh-l').scrollTop = 0; });
     $('#adsh').addEventListener('click', ev => { if (ev.target.id === 'adsh' || ev.target.closest('#adsh-x')) return sheetClose(); const p = ev.target.closest('[data-sp]'); if (p) sheetTap(p.dataset.sp); });
     $('#adm').addEventListener('cancel', ev => { ev.preventDefault(); if (!$('#adq').hidden) askDone(false); else if (sh) sheetClose(); else close(); });
     $('#adq-y').addEventListener('click', () => askDone(true));
@@ -2306,14 +2330,13 @@ window.FFFX = {get D() { return D; }, get N() { return N; }, get PL() { return P
       const del = ev.target.closest('[data-del]'); if (del) { st.matches.splice(+del.dataset.del, 1); mark(); return draw(); }
       if (ev.target.closest('#adm-addm')) { const cs = st.teams.map(t => t.color), k = st.matches.length, n = Math.max(0, ...st.matches.map(m => m.n), ...base.matches.map(m => m.n)) + 1;
         const [a, b] = cs.length === 3 ? ROT[k % 6] : [0, 1 % Math.max(cs.length, 1)]; st.matches.push({n, home: cs[a], away: cs[b] ?? cs[a], gh: 0, ga: 0, goals: []}); openScore = n; mark(); return draw(); }
+      const ap = ev.target.closest('[data-addp]'); if (ap) return sheet(+ap.dataset.addp, null, true);
       const z = ev.target.closest('.adzone'); if (z && !ev.target.closest('.ach')) { if (sel) return move(sel, +z.dataset.t, z.dataset.r); if (z.dataset.r && Date.now() - dropT > 400) return sheet(+z.dataset.t, z.dataset.r); }
     });
     b.addEventListener('keydown', ev => { const c = ev.target.closest('.ach'); if (c && (ev.key === 'Enter' || ev.key === ' ')) { ev.preventDefault(); sel = sel === c.dataset.n ? null : c.dataset.n; draw(); b.querySelector(`.ach[data-n="${CSS.escape(c.dataset.n)}"]`)?.focus(); } });
     b.addEventListener('change', ev => {
-      const s = ev.target.closest('select[data-m]'); if (s) { const g = st.matches[+s.dataset.m].goals[+s.dataset.g]; g[s.dataset.k] = s.value || null; if (s.dataset.k === 'scorer' && (g.assist === g.scorer || g.scorer === OG)) g.assist = null; mark(); draw(); return; }
-      const a = ev.target.closest('[data-add]'); if (a && !add(+a.dataset.add, a.value)) a.value = '';
+      const s = ev.target.closest('select[data-m]'); if (s) { const g = st.matches[+s.dataset.m].goals[+s.dataset.g]; g[s.dataset.k] = s.value || null; if (s.dataset.k === 'scorer' && (g.assist === g.scorer || g.scorer === OG)) g.assist = null; mark(); draw(); }
     });
-    b.addEventListener('input', ev => { const a = ev.target.closest('[data-add]'); if (a && [...$('#adpl').options].some(o => o.value === a.value)) add(+a.dataset.add, a.value); });
     b.addEventListener('pointerdown', dStart);
     b.addEventListener('dragstart', ev => { if (ev.target.closest('.ach')) ev.preventDefault(); });
     addEventListener('pointermove', dMove, {passive: false}); addEventListener('pointerup', dEnd);
