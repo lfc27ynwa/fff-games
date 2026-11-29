@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="fff-build" content="065727d6f3">
+<meta name="fff-build" content="21deabd58d">
 <title>FFF · Friends For Friends</title>
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#0d0d0d">
@@ -460,6 +460,10 @@ th .q.n{margin-left:6px;vertical-align:middle;text-transform:none}
 .q.i{font:italic 700 13px Georgia,"Times New Roman",serif;cursor:pointer}
 #tip.rich{max-width:320px;padding:14px 16px 16px;white-space:normal}
 #tip.rich.on{pointer-events:auto}
+#tip .nrl{list-style:none;margin:10px 0 0;padding:0;max-height:230px;overflow:auto;overscroll-behavior:contain}
+#tip .nrl li{display:flex;flex-wrap:wrap;gap:2px 8px;align-items:baseline;padding:5px 0;border-top:1px solid rgba(255,255,255,.08);font-size:13.5px}
+#tip .nrl li span{margin-left:auto;color:var(--sub);white-space:nowrap}
+.h3s{font:500 15px Onest,system-ui,sans-serif;text-transform:none;letter-spacing:0;color:var(--sub);white-space:nowrap;margin-left:6px}
 .wyh{font:600 17px Oswald,"Arial Narrow",sans-serif;text-transform:uppercase;letter-spacing:.02em;margin-bottom:10px}
 .wyh b.up,.wyt b.up{color:var(--mint)}.wyh b.dn,.wyt b.dn{color:#ff9d8d}
 .wyt{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;gap:5px 9px;align-items:baseline;font-size:14px}
@@ -1158,14 +1162,26 @@ function whyHTML(n) {
     <ul class="wyl"><li>«Ждали» — прогноз по партнёрам и соперникам, как если бы на его месте был средний игрок.</li><li>${mates}</li><li>${p.ad ?? p.days} ${plural(p.ad ?? p.days, 'игровой день', 'игровых дня', 'игровых дней')} в расчёте — ${rel}.</li></ul>
     <button class="wyb" type="button" data-n="${esc(n)}">Посмотреть профиль</button><span class="wyn">Или нажмите на иконку слева от имени.</span>`;
 }
-const TIPSEL = '[data-tip],[data-why]';
+// game days without results of a player: they add game days and matches, never the averages
+function nrInfo(n) {
+  const ana = new Set(D.evenings.filter(e => e.teams.some(t => t.players.includes(n))).map(e => e.date)), seen = new Set();
+  const list = (D.nores || []).filter(e => e.teams.some(t => t.players.includes(n)) || e.extra.includes(n)).map(e => { const day = !ana.has(e.date) && !seen.has(e.date); seen.add(e.date); return {e, day}; });
+  return {list, xd: list.filter(x => x.day).length, xm: list.length * 2};
+}
+function nrHTML(n) {
+  const {list, xd, xm} = nrInfo(n), m = `${xm} ${plural(xm, 'матч', 'матча', 'матчей')}`;
+  return `<p class="wyp" style="margin-top:0">${xd ? `${xd} ${plural(xd, 'игровой день', 'игровых дня', 'игровых дней')} и ${m}` : m} не идут в расчёт средних за игровой день и за матч: у этих игровых дней нет результатов. В числе игровых дней и матчей они учтены.</p>
+    <button class="wyb" type="button" data-nrx>Показать игровые дни · ${list.length}</button>
+    <ul class="nrl" hidden>${list.slice().reverse().map(({e, day}) => `<li><b>${fdd(e.date)}</b> ${esc(KIND[e.kind] || '')}${e.slot === 'late' ? ' · 22:45' : ''}<span>${day ? '+1 день, ' : ''}+2 матча</span></li>`).join('')}</ul>`;
+}
+const TIPSEL = '[data-tip],[data-why],[data-rich]';
 let tipHideT = 0;
 function showTip(el, all) {
   clearTimeout(tipHideT);
   const host = el.closest('dialog') || document.body; if (tip.parentElement !== host) host.appendChild(tip);
   tipEl = el; tipAt = performance.now();
-  const rich = !!el.dataset.why; tip.classList.toggle('rich', rich);
-  if (rich) tip.innerHTML = whyHTML(el.dataset.why); else tip.textContent = all && el.dataset.tipAll || el.dataset.tip;
+  const rich = !!(el.dataset.why || el.dataset.rich); tip.classList.toggle('rich', rich);
+  if (el.dataset.why) tip.innerHTML = whyHTML(el.dataset.why); else if (el.dataset.rich) tip.innerHTML = nrHTML(el.dataset.rich.slice(3)); else tip.textContent = all && el.dataset.tipAll || el.dataset.tip;
   tip.classList.add('on');
   const r = el.getBoundingClientRect(), w = tip.offsetWidth, h = tip.offsetHeight;
   let x = Math.min(Math.max(8, r.left + r.width / 2 - w / 2), innerWidth - w - 8), y = r.bottom + 10;      // under the «?», above it only when there is no room below
@@ -1181,7 +1197,7 @@ document.addEventListener('pointerover', e => { const t = e.target.closest(TIPSE
 document.addEventListener('pointerout', e => { const t = e.target.closest(TIPSEL); if (t && e.pointerType === 'mouse') { if (tip.classList.contains('rich')) { clearTimeout(tipHideT); tipHideT = setTimeout(hideTip, 250); } else hideTip(); } });
 tip.addEventListener('pointerenter', () => clearTimeout(tipHideT));
 tip.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') hideTip(); });
-tip.addEventListener('click', e => { const b = e.target.closest('[data-n]'); if (b) { hideTip(); profile(b.dataset.n); } });
+tip.addEventListener('click', e => { const x = e.target.closest('[data-nrx]'); if (x) { const l = tip.querySelector('.nrl'); l.hidden = !l.hidden; x.textContent = l.hidden ? x.textContent.replace('Скрыть', 'Показать') : x.textContent.replace('Показать', 'Скрыть'); return; } const b = e.target.closest('[data-n]'); if (b) { hideTip(); profile(b.dataset.n); } });
 document.addEventListener('focusin', e => { const t = e.target.closest(TIPSEL); if (t) showTip(t); });
 document.addEventListener('focusout', e => { if (e.target.closest(TIPSEL) && !(e.relatedTarget && tip.contains(e.relatedTarget))) hideTip(); });
 document.addEventListener('click', e => { const t = e.target.closest(TIPSEL); if (t) { e.stopPropagation(); tipEl === t && performance.now() - tipAt > 400 ? hideTip() : showTip(t, lastPT !== 'mouse'); } else if (!e.target.closest('#tip')) hideTip(); }, true);
@@ -1516,7 +1532,7 @@ const idxCell = p => {
   return `<span class="idx"><span class="num">${sgn(p.rating, 2)}</span>${p.why ? `<button class="q n i" type="button" data-why="${esc(p.nick)}" aria-label="Почему такой индекс">i</button>` : ''}<span class="t"><i style="background:${c};${p.rating >= 0 ? `left:50%;width:${w}%` : `left:${50 - w}%;width:${w}%`}"></i></span></span>`;
 };
 function players() {
-  const cols = [['nick','Игрок',0],['days','Игровых<br class="cnr"> дней',1],['matches','Матчи',1,'h1k'],['gk','На воротах',1,'h1k'],['firsts','1-е места',1,'h8'],['lasts','Последние',1,'h1k'],['ppg','Очки/матч',1,'h8'],['gdpg','± за матч',1,'h1k'],['rating','Индекс',1]];
+  const cols = [['nick','Игрок',0],['days','Игровых<br class="cnr"> дней',1],['matches','Матчи',1,'h1k'],['gk','На воротах',1,'h1k'],['firsts','1-е места',1,'h8'],['lasts','Последние',1,'h1k'],['ppg','Очки/матч',1,'h8'],['gdpg','± за матч<button class="q" type="button" data-tip="Разница мячей команды игрока за матч: сколько его команды в среднем забивали минус пропускали. Например, +0,30 значит, что с ним команды за матч забивали на 0,3 мяча больше, чем пропускали. Считаются только матчи с результатами." aria-label="Что такое ± за матч">?</button>',1,'h1k'],['rating','Индекс',1]];
   const q = $('#p-q').value.trim().toLowerCase().replace(/^@/, '');
   let ps = D.players.filter(p => !q || p.nick.toLowerCase().includes(q) || (p.name || '').toLowerCase().includes(q));
   ps.sort((a, b) => { const x = sK === 'nick' ? (a.name || a.nick) : a[sK] ?? -99, y = sK === 'nick' ? (b.name || b.nick) : b[sK] ?? -99; return (typeof x === 'string' ? x.localeCompare(y) : x - y) * sD; });
@@ -1635,7 +1651,7 @@ function profile(n) {
     ${p.note ? `<div class="recap" style="margin:10px 0 0"><div class="rl">Из итогов Серёги</div><div class="rt">${nl(p.note)}</div></div>` : ''}
     ${analytics(p) || (monthly(p) ? '<h3>Аналитика</h3>' : '')}<div id="mon-box">${monthly(p)}</div>
     <div id="pr-box">${partnerTable()}</div><div id="gk-box">${keeperBlock()}</div>
-    <h3>Все игры · ${games.length}</h3><div id="pg-box"></div>`;
+    <h3>${(() => { const x = nrInfo(n); return x.list.length ? `Все игровые дни <span class="h3s">в статистике ${p.ad} · всего ${p.days}<button class="q" type="button" data-rich="nr:${esc(n)}" aria-label="Почему не все игровые дни в статистике">?</button></span>` : `Все игровые дни <span class="h3s">${p.ad}</span>`; })()}</h3><div id="pg-box"></div>`;
   // the list sorts by date (newest first) or by position (games in goal first, then by date)
   pgDraw = () => { const rs = pgPos ? [...games].sort((a, b) => (posOf(b.t) ? 1 : 0) - (posOf(a.t) ? 1 : 0)) : games;
     const th = (k, label, cls = '') => `<th class="s${cls}" data-pgs="${k}" tabindex="0"${(k === 'pos') === pgPos ? ` aria-sort="${k === 'pos' ? 'descending' : 'descending'}"` : ''}>${label}${(k === 'pos') === pgPos ? ' ↓' : ''}</th>`;
