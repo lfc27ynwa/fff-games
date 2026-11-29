@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="fff-build" content="5e31e92d66">
+<meta name="fff-build" content="f0a5466bb3">
 <title>FFF · Friends For Friends</title>
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#0d0d0d">
@@ -54,7 +54,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
 #tbar a{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 2px 7px;border-radius:30px;color:#b9b9b9;text-decoration:none;font:600 10.5px/1.15 Onest,system-ui,sans-serif;-webkit-tap-highlight-color:transparent;transition:background .2s,color .2s}
 #tbar a[hidden]{display:none}#tbar span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 #tbar .ico{width:26px;height:26px;stroke-width:1.75}
-#tbar a[aria-current]{color:var(--mint);background:rgba(255,255,255,.1)}#tbar a:active{transform:scale(.96)}
+#tbar a[aria-current]{color:var(--mint);background:rgba(255,255,255,.1)}#tbar a:active{scale:.96}
 /* ---- header: brand row + tabs, sticks with a negative top so the brand row collapses into a thin strip;
    --p (0..1, set from the scroll) shrinks the logo and the title and fades in the dark glass under the header and the sub-tabs ---- */
 :root{--p:0;--L:60px;--rowpad:18px;--col:40px;--sL:.6;--sT:.56}
@@ -130,7 +130,8 @@ dialog.out::backdrop{animation:bdOut .2s var(--e-out) forwards}
 .card ol>li,.prow>.chip,.kpi>div{animation:fadeUp .34s var(--e-in) both}
 .card ol>li:nth-child(2),.prow>.chip:nth-child(2){animation-delay:.03s}.card ol>li:nth-child(3){animation-delay:.06s}.card ol>li:nth-child(4){animation-delay:.09s}.card ol>li:nth-child(n+5){animation-delay:.11s}
 @keyframes fadeUp{from{opacity:0;transform:translateY(8px)}}
-#tbar a:active,.schb:active,.fbtn:active,.btn:active,.tabs a:active{transform:scale(.95);transition:transform .1s}
+/* press: the separate scale property adds to an element's own transform (the header buttons are shifted down while the header is collapsed) */
+#tbar a:active,.schb:active,.fbtn:active,.btn:active,.tabs a:active{scale:.95;transition:scale .1s}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after,::backdrop{animation:none!important;transition:none!important}}
 /* ---------------- glass (iOS 26 style): frosted, a bit see-through, bright rim on top, soft rim below ---------------- */
 body .card{--card:light-dark(#efefef,#1b1b1b);--card2:light-dark(rgba(0,0,0,.05),rgba(255,255,255,.07));
@@ -208,7 +209,7 @@ html .qs input[type=search],html .qs input[type=search]:focus{background:transpa
 .prb{flex:1 1 0;display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:44px;padding:0 12px;border-radius:999px;background:rgba(255,255,255,.1);
   box-shadow:inset 0 1px 0 rgba(255,255,255,.16),inset 0 0 0 1px rgba(255,255,255,.08);color:var(--cink);font:600 15px Onest,system-ui,sans-serif;text-decoration:none;white-space:nowrap;transition:background .2s}
 .prb:hover{background:rgba(255,255,255,.17)}
-.prb:active{transform:scale(.96);transition:transform .1s}
+.prb:active{scale:.96;transition:scale .1s}
 .prb .ico{width:18px;height:18px}
 /* admin: login + editor */
 #adl{width:min(380px,92vw)}
@@ -237,7 +238,7 @@ html:has(dialog[open]) body{overscroll-behavior:none}
 .admf .fgo:disabled{opacity:.4;cursor:default}
 .adst{flex:1;font-size:14px;color:var(--sub)}
 .adst.warn{color:#ffb3a6}.adst.ok{color:#7fd39a}
-.addays{display:flex;gap:8px;overflow-x:auto;padding:2px 0 8px;scrollbar-width:none}
+.addays{display:flex;gap:8px;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;padding:2px 0 8px;scrollbar-width:none}
 .addays button{position:relative;flex:none;min-height:40px;padding:0 16px;border:0;border-radius:999px;background:rgba(255,255,255,.08);color:var(--ink);font:600 15px Onest,system-ui,sans-serif;cursor:pointer}
 .addays button[aria-selected=true]{background:#f2f2f2;color:#111}
 .addays .dot{position:absolute;top:6px;right:7px;width:7px;height:7px;border-radius:50%;background:#27a85f}
@@ -424,7 +425,7 @@ a{color:inherit}
 .sched span span{color:var(--cink)}
 /* tabs */
 .tabs{padding:4px max(4vw,16px) 12px}
-.tabs .wrap{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none}
+.tabs .wrap{display:flex;gap:8px;overflow-x:auto;overflow-y:hidden;overscroll-behavior:none;scrollbar-width:none}
 .tabs a{flex:none;color:var(--ink);background:var(--card);text-decoration:none;font:600 15px Onest,system-ui,sans-serif;padding:10px 18px;border-radius:999px;min-height:44px;display:flex;align-items:center;transition:background .15s,color .15s;box-shadow:0 1px 0 #0000000d}
 .tabs a:hover{background:var(--card2)}
 .tabs a[aria-current=page]{background:var(--act);color:var(--actInk)}
@@ -605,7 +606,7 @@ html:not(.kb) :focus,html:not(.kb) :focus-visible{outline:none!important}
 .subnav .wrap.nw{flex-wrap:nowrap;border-bottom:1px solid var(--line);padding-bottom:0}.subnav .wrap.nw .st{border-bottom:0}.subnav .wrap.nw .st a{margin-bottom:0}.subnav .wrap.nw .fbtn{width:34px;height:34px}.subnav .wrap.nw .st{min-width:0}
 @media(max-width:420px){.subnav .wrap.nw .st{gap:14px}}
 .sech{margin:30px 4px 12px}
-.subnav .st{display:flex;gap:22px;border-bottom:1px solid var(--line);flex:1 1 auto;overflow-x:auto;scrollbar-width:none}
+.subnav .st{display:flex;gap:22px;border-bottom:1px solid var(--line);flex:1 1 auto;overflow-x:auto;overflow-y:hidden;overscroll-behavior:none;scrollbar-width:none}
 .subnav .st a{flex:none;color:var(--sub);text-decoration:none;font:600 15px Onest,system-ui,sans-serif;padding:10px 2px 11px;border-bottom:3px solid transparent;margin-bottom:-1px}
 .subnav .st a:hover{color:var(--ink)}
 .subnav .st a[aria-current=page]{color:var(--ink);border-bottom-color:var(--coral)}
