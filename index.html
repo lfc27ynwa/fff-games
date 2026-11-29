@@ -148,9 +148,9 @@ body .card{--card:light-dark(#efefef,#1b1b1b);--card2:light-dark(rgba(0,0,0,.05)
 .gl.pill{box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 4px 14px rgba(0,0,0,.28)}
 html .schb,html .fbtn:not(.on){background:rgba(255,255,255,.08);-webkit-backdrop-filter:blur(10px) saturate(1.8);backdrop-filter:blur(10px) saturate(1.8);box-shadow:inset 0 1px 0 rgba(255,255,255,.16),inset 0 0 0 1px rgba(255,255,255,.07)}
 html .schb:hover,html .schb[aria-expanded=true],html .fbtn:not(.on):hover{background:rgba(255,255,255,.15)}
-html input[type=search]{background:light-dark(rgba(255,255,255,.82),rgba(255,255,255,.07));-webkit-backdrop-filter:blur(10px) saturate(1.8);backdrop-filter:blur(10px) saturate(1.8);box-shadow:inset 0 1px 0 light-dark(#fff,rgba(255,255,255,.14)),inset 0 0 0 1px light-dark(rgba(0,0,0,.06),rgba(255,255,255,.07))}
+html input[type=search]{background:rgba(255,255,255,.08);-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:inset 0 1px 0 light-dark(#fff,rgba(255,255,255,.14)),inset 0 0 0 1px light-dark(rgba(0,0,0,.06),rgba(255,255,255,.07))}
 html input[type=search]:focus{outline:none;background:rgba(255,255,255,.13);box-shadow:inset 0 1px 0 rgba(255,255,255,.22),inset 0 0 0 1px rgba(255,255,255,.28),0 0 0 4px rgba(255,255,255,.07),0 6px 20px rgba(0,0,0,.25)}
-html input[type=search]{transition:background .2s,box-shadow .25s}
+html input[type=search]{transition:none}
 html .card input[type=search]{background:var(--card2)}
 html dialog{background:light-dark(rgba(250,250,250,.84),rgba(30,30,30,.72));-webkit-backdrop-filter:blur(28px) saturate(1.8);backdrop-filter:blur(28px) saturate(1.8);
   border:1px solid light-dark(rgba(255,255,255,.8),rgba(255,255,255,.1));box-shadow:inset 0 1px 0 light-dark(#fff,rgba(255,255,255,.16)),0 24px 70px #0009}
@@ -160,9 +160,9 @@ html dialog .dh{background:rgba(14,14,14,.55);box-shadow:inset 0 -1px 0 rgba(255
 html .schp{background:#1f1f1f;-webkit-backdrop-filter:none;backdrop-filter:none}
 /* the month card with its picker sits above the next glass card */
 html .mcard{z-index:5}
-html dialog::backdrop{background:rgba(0,0,0,html .45);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
-html .x{background:rgba(255,255,255,html .12);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:inset 0 1px 0 rgba(255,255,255,.22),inset 0 0 0 1px rgba(255,255,255,.08);transition:background .2s}
-html .x:hover{background:rgba(255,255,255,.2)}
+html dialog::backdrop{background:rgba(0,0,0,.45);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+html button.x{background:rgba(255,255,255,.12);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:inset 0 1px 0 rgba(255,255,255,.22),inset 0 0 0 1px rgba(255,255,255,.08);transition:background .2s}
+html button.x:hover{background:rgba(255,255,255,.2)}
 #sat{position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:60;pointer-events:none}
 body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)}
 body{margin:0;background:none;color:var(--ink);font:16px/1.5 Onest,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
@@ -334,6 +334,8 @@ dialog thead th{top:-18px}   /* .db has 18px of top padding and the sticky edge 
 .tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:14px}
 input[type=search]{font:16px Onest,system-ui,sans-serif;min-height:46px;padding:10px 18px;border:0;border-radius:999px;background:var(--card);color:var(--ink);width:min(340px,100%)}
 input:focus{outline:none}
+*{-webkit-tap-highlight-color:transparent}
+html:not(.kb) :focus,html:not(.kb) :focus-visible{outline:none!important}
 .kb :focus-visible,.kb button:focus-visible,.kb a:focus-visible,.kb [tabindex]:focus-visible{outline:2px solid rgba(255,255,255,.6);outline-offset:2px}
 .sqg .prow .chip{flex:0 0 min(150px,42%);max-width:none;min-width:0}
 .chips{display:flex;gap:6px;flex-wrap:wrap}
@@ -1129,7 +1131,7 @@ function popShow(el, on) {
 }
 // ---- dialogs: play the closing animation, then close
 function dlgClose(d) { if (!d.open || d.classList.contains('out')) return; d.classList.add('out'); setTimeout(() => { d.classList.remove('out'); d.close(); if (!document.documentElement.classList.contains('kb')) document.activeElement?.blur?.(); }, 190); }
-function openDlg(wide) { const d = $('#dlg'); d.classList.toggle('wide', !!wide); if (!d.open) d.showModal(); $('#dlg-b').scrollTop = 0; fitScroll(); }
+function openDlg(wide) { const d = $('#dlg'); d.classList.toggle('wide', !!wide); if (!d.open) { d.showModal(); $('#dlg-x').focus({preventScroll: true}); } $('#dlg-b').scrollTop = 0; fitScroll(); }
 
 /* ---------- tables ---------- */
 // the club's team on that game day: by shared players when we know them, otherwise by the closest name («Man City» = «Manchester City»)
