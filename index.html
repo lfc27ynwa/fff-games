@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="fff-build" content="05e4ef24ce">
+<meta name="fff-build" content="2b01cf2383">
 <title>FFF · Friends For Friends</title>
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#0d0d0d">
@@ -458,9 +458,13 @@ section[hidden]{display:none}
 .kpi .q.n{background:var(--card);vertical-align:middle;margin-left:6px}
 th .q.n{margin-left:6px;vertical-align:middle;text-transform:none}
 .q.i{font:italic 700 13px Georgia,"Times New Roman",serif;cursor:pointer}
-#tip.rich{max-width:320px;padding:14px 16px 16px;white-space:normal}
+#tip.rich{max-width:320px;padding:14px 16px 16px;white-space:normal;display:flex;flex-direction:column;overflow:hidden}
+#tip.rich>*{flex:none}#tip.rich .wyb{align-self:flex-start}
+.h3s{position:relative}
+#tip.anc{position:absolute;left:auto;right:0;top:calc(100% + 8px);width:min(320px,calc(100vw - 48px));font:400 14px/1.4 Onest,system-ui,sans-serif;text-transform:none;letter-spacing:0;white-space:normal;text-align:left;color:var(--cink)}
 #tip.rich.on{pointer-events:auto}
-#tip .nrl{list-style:none;margin:10px 0 0;padding:0;max-height:230px;overflow:auto;overscroll-behavior:contain}
+#tip .nrl{list-style:none;margin:10px 0 0;padding:0;flex:1 1 auto!important;min-height:0;overflow:auto;overscroll-behavior:contain}
+#tip{overscroll-behavior:contain}
 #tip .nrl li{display:flex;flex-wrap:wrap;gap:2px 8px;align-items:baseline;padding:5px 0;border-top:1px solid rgba(255,255,255,.08);font-size:13.5px}
 #tip .nrl li span{margin-left:auto;color:var(--sub);white-space:nowrap}
 .h3s{font:500 15px Onest,system-ui,sans-serif;text-transform:none;letter-spacing:0;color:var(--sub);white-space:nowrap;margin-left:6px}
@@ -1178,18 +1182,41 @@ const TIPSEL = '[data-tip],[data-why],[data-rich]';
 let tipHideT = 0;
 function showTip(el, all) {
   clearTimeout(tipHideT);
-  const host = el.closest('dialog') || document.body; if (tip.parentElement !== host) host.appendChild(tip);
+  // a card-like tip of a heading «?» (data-rich) hangs from the «?» itself: right under it, right edges together, moving with the page;
+  // its height stops a little above the bottom of the window it is in, the list inside scrolls (no screen maths, so Safari places it the same)
+  const anc = !!el.dataset.rich, host = anc ? el.parentElement : el.closest('dialog') || document.body;
+  if (tip.parentElement !== host) host.appendChild(tip);
+  tip.classList.toggle('anc', anc); for (const k of ['left', 'top', 'right', 'maxHeight', 'overflowY']) tip.style[k] = '';
   tipEl = el; tipAt = performance.now();
   const rich = !!(el.dataset.why || el.dataset.rich); tip.classList.toggle('rich', rich);
   if (el.dataset.why) tip.innerHTML = whyHTML(el.dataset.why); else if (el.dataset.rich) tip.innerHTML = nrHTML(el.dataset.rich.slice(3)); else tip.textContent = all && el.dataset.tipAll || el.dataset.tip;
-  tip.classList.add('on');
-  const r = el.getBoundingClientRect(), w = tip.offsetWidth, h = tip.offsetHeight;
-  let x = Math.min(Math.max(8, r.left + r.width / 2 - w / 2), innerWidth - w - 8), y = r.bottom + 10;      // under the «?», above it only when there is no room below
-  if (y + h > innerHeight - 8) y = Math.max(8, r.top - h - 10);
-  // inside a dialog the tip is positioned against the dialog (its glass makes it the frame for fixed elements), not the screen
-  const o = host === document.body ? {left: 0, top: 0} : host.getBoundingClientRect(), bx = host === document.body ? 0 : host.clientLeft, by = host === document.body ? 0 : host.clientTop;
-  if (host !== document.body) x = Math.min(Math.max(x, o.left + 12), o.right - w - 12);
-  tip.style.left = (x - o.left - bx) + 'px'; tip.style.top = (y - o.top - by) + 'px';
+  tip.classList.add('on'); anc ? fitTip() : placeTip();
+}
+function fitTip() {
+  tip.style.maxHeight = ''; tip.style.right = '';
+  const d = tip.closest('dialog'), db = d ? d.getBoundingClientRect() : {left: 0, bottom: innerHeight}, t = tip.getBoundingClientRect();
+  if (t.left < db.left + 12) tip.style.right = (t.left - db.left - 12) + 'px';   // on a narrow screen it moves right just enough to stay inside
+  tip.style.maxHeight = Math.max(120, db.bottom - 16 - t.top) + 'px';
+}
+/* under the «?» with the right edges together (other tips centred under their mark); never past the bottom of the screen or of the
+   dialog it sits in: there it gets a max height and scrolls inside; above the mark only when there is too little room below */
+function placeTip(again) {
+  const el = tipEl; if (!el) return;
+  if (!again) { tip.style.left = '0px'; tip.style.top = '0px'; }   // measure the width where nothing squeezes it, then place
+  const host = el.closest('dialog'), lim = host ? host.getBoundingClientRect() : {left: 0, top: 0, right: innerWidth, bottom: innerHeight};
+  tip.style.maxHeight = ''; tip.style.overflowY = '';
+  const r = el.getBoundingClientRect(), w = tip.offsetWidth, h = tip.offsetHeight, pad = 12;
+  let x = el.classList.contains('q') ? r.right - w : r.left + r.width / 2 - w / 2;
+  x = Math.min(Math.max(lim.left + pad, x), lim.right - w - pad);
+  let y = r.bottom + 8, room = lim.bottom - pad - y;
+  if (room < Math.min(h, 220) && r.top - lim.top - pad > room) { room = r.top - 8 - lim.top - pad; y = Math.max(lim.top + pad, r.top - 8 - Math.min(h, room)); }
+  if (h > room) { tip.style.maxHeight = room + 'px'; tip.style.overflowY = 'auto'; }
+  tip.style.left = x + 'px'; tip.style.top = y + 'px';
+  // the tip may sit inside a dialog (its glass makes the dialog the frame for fixed elements, and the dialog may scroll): correct by what it really got
+  const pr = document.createElement('i'); pr.style.cssText = 'position:fixed;left:0;top:0;width:0;height:0';   // where «0, 0» of the tip's frame really is
+  tip.parentElement.appendChild(pr); const o = pr.getBoundingClientRect(); pr.remove();
+  tip.style.left = (x - o.left) + 'px'; tip.style.top = (y - o.top) + 'px';
+  if (!again && Math.abs(tip.offsetWidth - w) > 1) placeTip(true);
 }
 const hideTip = () => { clearTimeout(tipHideT); tip.classList.remove('on'); tipEl = null; };
 document.addEventListener('pointerover', e => { const t = e.target.closest(TIPSEL); if (t && e.pointerType === 'mouse') showTip(t); });
@@ -1197,7 +1224,7 @@ document.addEventListener('pointerover', e => { const t = e.target.closest(TIPSE
 document.addEventListener('pointerout', e => { const t = e.target.closest(TIPSEL); if (t && e.pointerType === 'mouse') { if (tip.classList.contains('rich')) { clearTimeout(tipHideT); tipHideT = setTimeout(hideTip, 250); } else hideTip(); } });
 tip.addEventListener('pointerenter', () => clearTimeout(tipHideT));
 tip.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') hideTip(); });
-tip.addEventListener('click', e => { const x = e.target.closest('[data-nrx]'); if (x) { const l = tip.querySelector('.nrl'); l.hidden = !l.hidden; x.textContent = l.hidden ? x.textContent.replace('Скрыть', 'Показать') : x.textContent.replace('Показать', 'Скрыть'); return; } const b = e.target.closest('[data-n]'); if (b) { hideTip(); profile(b.dataset.n); } });
+tip.addEventListener('click', e => { const x = e.target.closest('[data-nrx]'); if (x) { const l = tip.querySelector('.nrl'); l.hidden = !l.hidden; x.textContent = l.hidden ? x.textContent.replace('Скрыть', 'Показать') : x.textContent.replace('Показать', 'Скрыть'); tip.classList.contains('anc') ? fitTip() : placeTip(); return; } const b = e.target.closest('[data-n]'); if (b) { hideTip(); profile(b.dataset.n); } });
 document.addEventListener('focusin', e => { const t = e.target.closest(TIPSEL); if (t) showTip(t); });
 document.addEventListener('focusout', e => { if (e.target.closest(TIPSEL) && !(e.relatedTarget && tip.contains(e.relatedTarget))) hideTip(); });
 document.addEventListener('click', e => { const t = e.target.closest(TIPSEL); if (t) { e.stopPropagation(); tipEl === t && performance.now() - tipAt > 400 ? hideTip() : showTip(t, lastPT !== 'mouse'); } else if (!e.target.closest('#tip')) hideTip(); }, true);
