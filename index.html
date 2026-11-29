@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="fff-build" content="96925da852">
+<meta name="fff-build" content="f8369ed9c7">
 <title>FFF · Friends For Friends</title>
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#0d0d0d">
@@ -1144,13 +1144,13 @@ function whyHTML(n) {
   const cls = (act, exp) => sg && (act - exp) * sg > 0 ? (sg > 0 ? 'up' : 'dn') : '';
   const verdict = sg > 0 ? 'В сумме вышло больше, чем ждали, — поэтому индекс в плюсе.' : sg < 0 ? 'В сумме вышло меньше, чем ждали, — поэтому индекс в минусе.' : 'Вышло примерно так, как ждали, — поэтому индекс около нуля.';
   const mates = w[0] > .03 ? 'Индекс партнёров обычно выше, чем у соперников.' : w[0] < -.03 ? 'Индекс партнёров обычно ниже, чем у соперников.' : 'Индекс партнёров и соперников обычно одинаковый.';
-  const rel = p.days >= 30 ? 'оценка устойчивая' : p.days >= 10 ? 'оценка ещё уточняется' : 'мало, индекс прижат к нулю';
+  const rel = (p.ad ?? p.days) >= 30 ? 'оценка устойчивая' : (p.ad ?? p.days) >= 10 ? 'оценка ещё уточняется' : 'мало, индекс прижат к нулю';
   return `<div class="wyh">${esc(p.name || '@' + p.nick)} · индекс <b class="${r > 0 ? 'up' : r < 0 ? 'dn' : ''}">${sgn(r, 2)}</b></div>
     <div class="wyt"><span class="h">Его команды, за матч</span><span class="h v">ждали</span><span></span><span class="h v">вышло</span>
       <span>Очки</span><span class="v">${dec(w[1], 2)}</span><span class="ar">→</span><b class="v ${cls(p.ppg, w[1])}">${dec(p.ppg, 2)}</b>
       <span>Разница мячей</span><span class="v">${sgn(w[0], 2)}</span><span class="ar">→</span><b class="v ${cls(p.gdpg, w[0])}">${sgn(p.gdpg, 2)}</b></div>
     <p class="wyp">${verdict}</p>
-    <ul class="wyl"><li>«Ждали» — прогноз по партнёрам и соперникам, как если бы на его месте был средний игрок.</li><li>${mates}</li><li>${p.days} ${plural(p.days, 'игровой день', 'игровых дня', 'игровых дней')} — ${rel}.</li></ul>
+    <ul class="wyl"><li>«Ждали» — прогноз по партнёрам и соперникам, как если бы на его месте был средний игрок.</li><li>${mates}</li><li>${p.ad ?? p.days} ${plural(p.ad ?? p.days, 'игровой день', 'игровых дня', 'игровых дней')} в расчёте — ${rel}.</li></ul>
     <button class="wyb" type="button" data-n="${esc(n)}">Посмотреть профиль</button><span class="wyn">Или нажмите на иконку слева от имени.</span>`;
 }
 const TIPSEL = '[data-tip],[data-why]';
@@ -1672,8 +1672,11 @@ function drawTop(T, S, sqEl, bEl, W, gkEl) {
     const rs = X.ix ? all : all.slice(0, 3), unit = k === 'p' ? (pref ? 'индекса за месяц' : 'индекса за всё время') : 'индекса вместе';
     return rs.length ? `${X.ix ? '<div data-cap>' : ''}<ol>${rs.map((r, j) => `<li><span class="md">${j + 1}</span><span class="nm">${r.ids.map(mate).join('<br>')}<span class="s">${subIx[k](r)}</span></span><span class="v">${sgn(r.ix, 2)}<span>${unit}</span></span></li>`).join('')}</ol>${X.ix ? '</div>' : ''}${more('ix', all.length, 3)}` : none; };
   const mostRule = {p: W.most, pair: 'игровые дни / матчи в одной команде', tri: 'игровые дни / матчи в одной команде'};
+  const XL = new Map((T.xl || []).map(([i, d_, m_]) => [D.players[i].nick, [d_, m_]]));   // late slots: they add game days and matches here, never to the averages
   const mostList = k => { const top = (T.most?.[k] || []).map(row), seen = new Set(top.map(r => r.ids.join('|')));   // top three of everyone, then the rest of those who pass the minimum
-    const all = [...top, ...T[k].map(row).filter(r => !seen.has(r.ids.join('|'))).sort((a, b) => b.g - a.g || b.m - a.m || b.pts - a.pts)], rs = X.gm ? all : all.slice(0, 3);
+    let all = [...top, ...T[k].map(row).filter(r => !seen.has(r.ids.join('|')))];
+    if (k === 'p') for (const r of all) { const x = XL.get(r.ids[0]); if (x) { r.g += x[0]; r.m += x[1]; } }
+    all.sort((a, b) => b.g - a.g || b.m - a.m || b.pts - a.pts); const rs = X.gm ? all : all.slice(0, 3);
     return rs.length ? `${X.gm ? '<div data-cap>' : ''}<ol>${rs.map((r, j) => `<li><span class="md">${j + 1}</span><span class="nm">${r.ids.map(mate).join('<br>')}<span class="s">${r.m} ${plural(r.m, 'матч', 'матча', 'матчей')} · ${dec(r.pts, 2)} очка за матч</span></span><span class="v">${r.g} / ${r.m}<span>${plural(r.g, 'игровой день', 'игровых дня', 'игровых дней')} / ${plural(r.m, 'матч', 'матча', 'матчей')}</span></span></li>`).join('')}</ol>${X.gm ? '</div>' : ''}${more('gm', all.length, 3)}` : none; };
   const gkCard = hasGk ? `<div class="card lb">${sw('gk', [['ga', 'Пропущено'], ['cs', 'Сухие матчи'], ['csp', '% сухих']])}<p class="rule">стояли на воротах от ${days(mn.gk)}</p>${list('gk', S.gk, 4, 'gk')}</div>` : '';
   if (gkEl) { gkEl.innerHTML = gkCard; gkEl.parentElement.hidden = !gkCard; }
