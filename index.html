@@ -6,6 +6,7 @@
 <title>FFF · Friends For Friends</title>
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#0d0d0d">
+<meta name="color-scheme" content="dark">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -27,7 +28,7 @@
    TYPE Oswald (uppercase headings), Onest (text, tabular figures)
    LAYOUT black header with schedule strip, sticky pill tabs, one tab at a time in a 1240px column
    TOKENS are scoped: :root holds the set for the black page, surfaces (.card, dialog, .fbox) redefine the same names, so one rule works in both places */
-:root{color-scheme:light dark;
+:root{color-scheme:dark;
 --bg:#0d0d0d;--char:#171717;--char2:#242424;--cink:#f5f5f5;--csub:#a8a8a8;
 --coral:#ff6b55;--peri:#8f9cff;--mustard:#f3c23f;--mint:#79dcb0;
 --win:light-dark(#e2f4e8,#16301f);--winInk:light-dark(#11663a,#8fe3ad);--loss:light-dark(#fbe4e0,#36201c);--lossInk:light-dark(#9b2a22,#f3a7a0);
@@ -153,6 +154,10 @@ html dialog{background:light-dark(rgba(250,250,250,.84),rgba(30,30,30,.72));-web
   border:1px solid light-dark(rgba(255,255,255,.8),rgba(255,255,255,.1));box-shadow:inset 0 1px 0 light-dark(#fff,rgba(255,255,255,.16)),0 24px 70px #0009}
 html dialog{--card:light-dark(#f1f1f1,#1f1f1f);--card2:light-dark(rgba(0,0,0,.05),rgba(255,255,255,.07))}
 html dialog .dh{background:rgba(14,14,14,.55);box-shadow:inset 0 -1px 0 rgba(255,255,255,.06)}
+/* a popover inside the glass header cannot blur the page (nested blur sees only the header), so it is solid */
+html .schp{background:#1f1f1f;-webkit-backdrop-filter:none;backdrop-filter:none}
+/* the month card with its picker sits above the next glass card */
+html .mcard{z-index:5}
 html dialog::backdrop{background:rgba(0,0,0,html .45);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
 html .x{background:rgba(255,255,255,html .12);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:inset 0 1px 0 rgba(255,255,255,.22),inset 0 0 0 1px rgba(255,255,255,.08);transition:background .2s}
 html .x:hover{background:rgba(255,255,255,.2)}
@@ -777,7 +782,7 @@ tr.go:hover td{background:var(--card2)}
 </section>
 
 <section id="v-players" hidden>
- <div class="card"><div class="tools" style="margin:0"><input type="search" id="p-q" placeholder="Ник или имя" aria-label="Поиск игрока" style="background:var(--card2)"><span class="sub" id="p-n"></span></div></div>
+ <div class="tools"><input type="search" id="p-q" placeholder="Ник или имя" aria-label="Поиск игрока"><span class="sub" id="p-n"></span></div>
  <div id="s-ptop">
   <div class="card sq" id="ta-sq"></div>
   <div id="ta-b"></div>
