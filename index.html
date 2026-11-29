@@ -431,6 +431,8 @@ html:not(.kb) :focus,html:not(.kb) :focus-visible{outline:none!important}
 .an{margin-top:10px}
 .mch{display:flex;align-items:center;justify-content:space-between;gap:4px 16px;flex-wrap:wrap;margin:18px 0 12px}
 .mch h4{font:600 16px Oswald,"Arial Narrow",sans-serif;text-transform:uppercase;letter-spacing:.02em;margin:0}
+@media (max-width:480px){.ch>.sw{gap:4px 14px}}
+@media (max-width:380px){.ch>.sw{gap:4px 10px}.ch>.sw button{font-size:16px}}
 .mch .sw{gap:4px 16px}.mch .sw button{font-size:15px;min-height:38px}
 .mc{display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 8px}
 .gc{margin-bottom:14px}.gc:empty{display:none}
@@ -1393,7 +1395,7 @@ function drawTop(T, S, sqEl, bEl, W, gkEl) {
   const val = {pts: r => [dec(r.pts, 2), 'очка за матч'], gf: r => [dec(r.gf, 2), 'забито за матч'], ga: r => [dec(r.ga, 2), 'пропущено за матч'], cs: r => [r.cs, plural(r.cs, 'сухой матч', 'сухих матча', 'сухих матчей')], csp: r => [Math.round(r.csp * 100) + '%', 'сухих матчей']};
   const sub = {p: r => `${games(r.g)} · мячи команды ${r.GF}:${r.GA}`, pair: r => `${games(r.g)} вместе · мячи ${r.GF}:${r.GA}`, tri: r => `${games(r.g)} вместе · мячи ${r.GF}:${r.GA}`,
                gk: r => `${days(r.g)} в воротах · пропущено ${r.GA} · сухих ${r.cs} из ${r.csm}`};
-  const sw = (key, opts) => `<div class="sw" role="group" data-sw="${key}">${opts.map(o => `<button type="button" data-v="${o[0]}" aria-pressed="${S[key] === o[0]}">${o[1]}</button>`).join('')}</div>`;
+  const sw = (key, opts) => `<div class="sw" role="group" data-sw="${key}">${opts.map(o => `<button type="button" data-v="${o[0]}" aria-pressed="${S[key] === o[0]}"${o[2] ? ` title="${o[2]}" aria-label="${o[2]}"` : ''}>${o[1]}</button>`).join('')}</div>`;
   const none = `<p class="sub" style="margin:10px 0 0">${W.none}</p>`;
   const list = (k, s_, n, key) => { let rs = T[k].map(row); if (s_ === 'cs' || s_ === 'csp') rs = rs.filter(r => r.csm); rs.sort(by[s_]); const tot = rs.length; if (!X[key]) rs = rs.slice(0, n);
     return tot ? `<ol>${rs.map((r, j) => { const [v, u] = val[s_](r); return `<li><span class="md">${j + 1}</span><span class="nm">${r.ids.map(mate).join('<br>')}<span class="s">${sub[k](r)}</span></span><span class="v">${v}<span>${u}</span></span></li>`; }).join('')}</ol>${more(key, tot, n)}` : none; };
@@ -1419,7 +1421,7 @@ function drawTop(T, S, sqEl, bEl, W, gkEl) {
   const all = [...field, ...(gk ? [gk] : [])], avg = k => all.reduce((a, r) => a + r[k], 0) / all.length;
   const chip = (r, glove) => `<button class="chip" type="button" data-n="${esc(r.ids[0])}"><i class="cav">${ICON_P}${AVI(PL[r.ids[0]])}</i><b>${glove ? '🧤 ' : ''}${esc(N[r.ids[0]] || '@' + r.ids[0])}</b><span>${K === 'ix' ? sgn(r.ix, 2) : K === 'm' ? r.m : dec(r[K], 2)}</span></button>`;
   const rows = gk ? [field.slice(0, 2), field.slice(2, 4)] : [field.slice(0, 2), field.slice(2, 4), field.slice(4, 5)];
-  sqEl.innerHTML = all.length < 5 ? '' : `<div class="ch"><h3>${W.sq}</h3>${sw('sq', [['pts', 'Очки'], ['gf', 'Забитые'], ['ga', 'Пропущенные'], ['ix', 'Индекс'], ['m', 'Матчи']])}</div>
+  sqEl.innerHTML = all.length < 5 ? '' : `<div class="ch"><h3>${W.sq}</h3>${sw('sq', [['pts', 'Очки'], ['gf', 'З/Г', 'Забитые голы'], ['ga', 'П/Г', 'Пропущенные голы'], ['ix', 'Индекс'], ['m', 'Матчи']])}</div>
     <div class="sqg"><div class="pitch"><div class="ln"></div><div class="cc"></div><div class="bx"></div>${rows.map(r => `<div class="prow">${r.map(x => chip(x)).join('')}</div>`).join('')}${gk ? `<div class="prow">${chip(gk, true)}</div>` : ''}</div>
     <div><div class="sqs"><div class="kpi"><strong>${dec(avg('pts'), 2)}</strong><span>очка за матч</span></div><div class="kpi"><strong>${dec(avg('gf'), 2)}</strong><span>забито за матч</span></div><div class="kpi"><strong>${dec(avg('ga'), 2)}</strong><span>пропущено за матч</span></div></div>
     <p class="rule" style="margin:10px 2px 0;font-size:13px;color:var(--sub)">Средние по сборной. На плашке — ${K === 'ix' ? W.ixNote : K === 'm' ? 'сколько матчей сыграл игрок, у вратаря — матчей в воротах' : `${K === 'pts' ? 'очки' : K === 'gf' ? 'забитые' : 'пропущенные'} команды игрока за матч${K === 'ga' ? ', чем меньше, тем лучше' : ''}`}. В сборной игроки от ${games(mn.p)}${W.per}, вратари от ${days(mn.gk)} в воротах.</p></div></div>`;
