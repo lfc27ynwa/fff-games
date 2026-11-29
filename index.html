@@ -160,6 +160,11 @@ html dialog .dh{background:rgba(14,14,14,.55);box-shadow:inset 0 -1px 0 rgba(255
 html .schp{background:#1f1f1f;-webkit-backdrop-filter:none;backdrop-filter:none}
 /* the month card with its picker sits above the next glass card */
 html .mcard{z-index:5}
+/* table heads: no grey band; when they stick and rows slide under them, the rows are frosted (glass) */
+html thead th{background:transparent;box-shadow:inset 0 -1px 0 var(--line);transition:background .2s}
+html thead.stuck th{background:rgba(24,24,24,.82);-webkit-backdrop-filter:blur(20px) saturate(1.6);backdrop-filter:blur(20px) saturate(1.6)}
+/* a section title and its table: 16px apart (Material spacing), not glued */
+h2+table,h3+table,h2+.scroll,h3+.scroll,h3+.sw+table,.db h3+table{margin-top:14px}
 html dialog::backdrop{background:rgba(0,0,0,.45);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
 html button.x{background:rgba(255,255,255,.12);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:inset 0 1px 0 rgba(255,255,255,.22),inset 0 0 0 1px rgba(255,255,255,.08);transition:background .2s}
 html button.x:hover{background:rgba(255,255,255,.2)}
@@ -683,7 +688,7 @@ dialog button.x{background:#ffffff1f;color:#fff;border:0;border-radius:50%;width
 .kpi span{display:block;font-size:12px;line-height:1.35;color:var(--sub);margin-top:2px}
 tr.go{cursor:pointer}td.dt{white-space:nowrap}
 .kf{white-space:nowrap}.kf b{display:block;font-variant-numeric:tabular-nums}.kf i{display:block;font-style:normal;font-size:12px;font-weight:600;color:var(--sub);font-variant-numeric:tabular-nums}.kf i.p{color:light-dark(#1d7a46,#5fd08f)}.kf i.m{color:light-dark(#b3261e,#ff8a7a)}
-dialog table.pg thead th{position:static}
+
 table.pg td:nth-child(2){width:99%}@media(max-width:600px){table.pg th,table.pg td{padding-left:4px;padding-right:4px}table.pg th:first-child,table.pg td:first-child{padding-left:0}table.pg th:last-child,table.pg td:last-child{padding-right:0}dialog .db table.pg td.dt{font-size:12px}dialog .db table.pg th{letter-spacing:0;font-size:11px}}table.pg .team{overflow-wrap:normal;word-break:normal}.ph{display:none}
 @media(max-width:600px){td.dt{font-size:13px;color:var(--sub)}.ph{display:inline}}
 @media(max-width:380px){.wdx{display:none}}
@@ -1102,6 +1107,11 @@ document.addEventListener('click', e => {      // every <details>: slide open an
   if (!d.open || d.classList.contains('closing')) { d.classList.remove('closing'); d.open = true; hAnim(d, h0, d.offsetHeight, true); }
   else { d.classList.add('closing'); hAnim(d, h0, shut, false, () => { if (d.classList.contains('closing')) { d.open = false; d.classList.remove('closing'); } }); }
 });
+// ---- table heads get their frosted fill only while they are stuck and rows pass under them
+let thRaf = 0;
+function thStuck() { thRaf = 0; for (const h of document.querySelectorAll('thead')) { const t = h.parentElement, r = t.getBoundingClientRect(); if (r.bottom < 0 || r.top > innerHeight || !t.offsetParent) continue;
+  const th = [...h.querySelectorAll('th')].find(x => x.offsetWidth); if (th) h.classList.toggle('stuck', th.getBoundingClientRect().top - r.top > 1); } }
+document.addEventListener('scroll', () => { if (!thRaf) thRaf = requestAnimationFrame(thStuck); }, {capture: true, passive: true});
 // ---- sliding selection: one moving piece per switch group; it remembers where it was, so it slides even when the group is redrawn
 const GLIDE = [['.tabs .wrap', 'a[aria-current=page]', 'pill'], ['#tbar', 'a[aria-current]', 'bar'], ['.subnav .st', 'a[aria-current=page]', 'line'],
                ['.sw', 'button[aria-pressed=true]', 'line'], ['.vt', 'a[aria-current=true],button[aria-pressed=true]', 'pill']];
