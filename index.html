@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="fff-build" content="5e31e92d66">
 <title>FFF · Friends For Friends</title>
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#0d0d0d">
@@ -1994,7 +1995,33 @@ function boot(d) {
   addEventListener('hashchange', route); route();
   document.fonts?.ready.then(() => { setStk(); fitScroll(); });
 }
-fetch('data.json').then(r => r.json()).then(boot).catch(err => { console.error('boot', err && err.stack || err); document.querySelector('main').insertAdjacentHTML('afterbegin', '<div class="card">Не удалось загрузить данные страницы.</div>'); });
+/* ---------- fresh version: the deploy writes its id into this page and into version.json. The page asks for version.json on start,
+   when it comes back on screen and every minute; a newer id reloads it (by a new address, so no cache can serve the old page), unless a dialog is open
+   or someone is in the middle of something. The scroll position comes back after the reload. ---------- */
+const BUILD = (document.querySelector('meta[name=fff-build]') || {}).content || '', LIVE = BUILD && !BUILD.startsWith('__');
+let lastAct = 0, upBusy = false;
+for (const t of ['pointerdown', 'keydown', 'wheel', 'touchmove']) addEventListener(t, () => { lastAct = Date.now(); }, {passive: true});
+addEventListener('scroll', () => { lastAct = Date.now(); }, {passive: true});
+async function upCheck(soon) {
+  if (!LIVE || upBusy || !navigator.onLine) return; upBusy = true;
+  try {
+    const j = await (await fetch('version.json?t=' + Date.now(), {cache: 'no-store'})).json();
+    if (!j.b || j.b === BUILD) return;
+    let tried = null; try { tried = sessionStorage.getItem('fffTried'); } catch (e) {}
+    if (tried === j.b) return;   // already reloaded for this version once: never loop
+    const busy = document.querySelector('dialog[open]') || document.querySelector('.pop.in') || document.activeElement?.matches?.('input,textarea,select');
+    if (busy || (!soon && Date.now() - lastAct < 20e3)) return;   // try again at the next check
+    try { sessionStorage.setItem('fffTried', j.b); } catch (e) {}
+    try { sessionStorage.setItem('fffY', JSON.stringify({y: scrollY, h: location.hash, t: Date.now()})); } catch (e) {}
+    const u = new URL(location.href); u.searchParams.set('v', j.b); location.replace(u.href);
+  } catch (e) {} finally { upBusy = false; }
+}
+function upRestore() { let s = null; try { s = JSON.parse(sessionStorage.getItem('fffY') || 'null'); sessionStorage.removeItem('fffY'); } catch (e) {}
+  if (s && Date.now() - s.t < 60e3 && s.h === location.hash) requestAnimationFrame(() => requestAnimationFrame(() => scrollTo(0, s.y))); }
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') upCheck(true); });
+addEventListener('pageshow', ev => { if (ev.persisted) upCheck(true); });
+setInterval(() => { if (document.visibilityState === 'visible') upCheck(false); }, 60e3);
+fetch('data.json' + (LIVE ? '?v=' + BUILD : ''), {cache: LIVE ? 'default' : 'no-cache'}).then(r => r.json()).then(d => { boot(d); upRestore(); upCheck(true); }).catch(err => { console.error('boot', err && err.stack || err); document.querySelector('main').insertAdjacentHTML('afterbegin', '<div class="card">Не удалось загрузить данные страницы.</div>'); });
 // helpers for the admin script (it lives in its own <script>)
 window.FFFX = {get D() { return D; }, get N() { return N; }, get PL() { return PL; }, $, esc, badge, AVI, ICON_P, BIB, fdd, evKey, dlgClose};
 }
