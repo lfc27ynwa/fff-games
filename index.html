@@ -1128,9 +1128,20 @@ function dlgClose(d) { if (!d.open || d.classList.contains('out')) return; d.cla
 function openDlg(wide) { const d = $('#dlg'); d.classList.toggle('wide', !!wide); if (!d.open) d.showModal(); $('#dlg-b').scrollTop = 0; fitScroll(); }
 
 /* ---------- tables ---------- */
-const lineupRow = (cols, club, kind) => {
-  const x = D.club_ev[club]?.[kind];
-  const e = x && D.evenings.find(v => v.date === x.date && v.teams.some(t => t.name === club)), t = e?.teams.find(t => t.name === club);
+// the club's team on that game day: by shared players when we know them, otherwise by the closest name («Man City» = «Manchester City»)
+const clubNorm = n => n.toLowerCase().replace(/manchester/g, 'man').replace(/united|utd/g, 'utd').replace(/\b(fc|cp|real|as|ac|sc|cf|baku)\b/g, '').replace(/[^a-zа-я0-9]/g, '');
+const simil = (a, b) => { a = clubNorm(a); b = clubNorm(b); if (!a || !b) return 0; if (a === b) return 9; if (a.includes(b) || b.includes(a)) return 5; let k = 0; while (k < a.length && a[k] === b[k]) k++; return k / Math.max(a.length, b.length) * 4; };
+function clubTeam(club, date, players) {
+  let best = null, bs = -1;
+  for (const e of D.evenings) if (e.date === date) for (const t of e.teams) {
+    const sc = (players ? players.filter(p => t.players.includes(p)).length * 10 : 0) + simil(club, t.name);
+    if (sc > bs) { bs = sc; best = {e, t}; }
+  }
+  return bs > 0.5 ? best : null;
+}
+const lineupRow = (cols, club, kind, date) => {
+  const x = D.club_ev[club]?.[kind] || (date ? {date, players: null, gk: [], guests: 0} : null);
+  const ct = x && clubTeam(club, x.date, x.players), e = ct?.e, t = ct?.t;
   if (t && t.players.length) return `<tr class="lu"><td colspan="${cols}"><div class="lub"><div class="cap" style="margin-bottom:8px">${cap1(wdl(x.date))}, ${fd(x.date)}</div>${LGD}<div class="dpg one">${teamPitch(e, t)}</div></div></td></tr>`;
   return `<tr class="lu"><td colspan="${cols}"><div class="lub">${x ? `<div class="cap" style="margin-bottom:6px">${cap1(wdl(x.date))}, ${fd(x.date)}</div><div class="chipsP">${[...x.players].sort((a, b) => x.gk.includes(b) - x.gk.includes(a)).map(p => `<span>${esc(nm(p) || (isUser(p) ? '@' + p : p))}${x.gk.includes(p) ? ' ' + GLOVE : ''}</span>`).join('')}${x.guests ? `<span class="sub">+ ${x.guests} без Telegram</span>` : ''}</div>` : 'Состав не найден'}</div></td></tr>`;
 };
@@ -1139,7 +1150,7 @@ function toggleRow(table, cols, kind) {
   const h = e => { if (e.target.closest('[data-tip]')) return; const ch = e.type === 'click' && e.target.closest('.lu .chip[data-n]'); if (ch) { profile(ch.dataset.n); return; } const tr = e.target.closest('tr.club'); if (!tr) return; if (e.type === 'keydown' && e.key !== 'Enter' && e.key !== ' ') return; e.preventDefault?.();
     const nx = tr.nextElementSibling;
     if (nx && nx.classList.contains('lu')) { if (nx.classList.contains('closing')) return; nx.classList.add('closing'); const b = nx.querySelector('.lub'); hAnim(b, b.offsetHeight, 0, false, () => nx.remove()); }
-    else { tr.insertAdjacentHTML('afterend', lineupRow(cols, tr.dataset.club, kind)); const b = tr.nextElementSibling.querySelector('.lub'); hAnim(b, 0, b.offsetHeight, true); } };
+    else { tr.insertAdjacentHTML('afterend', lineupRow(cols, tr.dataset.club, kind, tr.dataset.date)); const b = tr.nextElementSibling.querySelector('.lub'); hAnim(b, 0, b.offsetHeight, true); } };
   table.addEventListener('click', h); table.addEventListener('keydown', h);
 }
 function league() {
@@ -1160,8 +1171,11 @@ function playoff() {
     const cl = g.res ? [...g.clubs].filter(c => g.res[c]).sort((a, b) => rk(g.res[b]) - rk(g.res[a])) : g.clubs;
     return `<div class="card grp"><div class="gh"><h3>Группа ${g.g}</h3><span class="pill${g.status === 'today' ? ' today' : ''}">${lab}</span></div>
       <table class="gt">${g.res ? '<thead><tr><th>Клуб</th><th class="r">Мячи</th><th class="r">Очки</th></tr></thead>' : ''}<tbody>${cl.map(c => { const r = g.res?.[c];
-        return `<tr><td><span class="team">${badge(clubColor(c))}<span>${esc(c)}</span>${muQ(c)}</span></td>${r ? `<td class="r">${r[3]}:${r[4]}</td><td class="r"><b>${r[5]}</b></td>` : ''}</tr>`; }).join('')}</tbody></table></div>`;
+        return `<tr${r ? ` class="club" data-club="${esc(c)}" data-date="${g.date}" tabindex="0"` : ''}><td><span class="team">${badge(clubColor(c))}<span>${esc(c)}</span>${muQ(c)}</span></td>${r ? `<td class="r">${r[3]}:${r[4]}</td><td class="r"><b>${r[5]}</b></td>` : ''}</tr>`; }).join('')}</tbody></table></div>`;
   }).join('');
+  // a 1/8 group is one game day: a club opens that evening with all three line-ups on pitches
+  $('#r16').onclick = $('#r16').onkeydown = ev => { const tr = ev.target.closest('tr.club'); if (!tr || (ev.type === 'keydown' && ev.key !== 'Enter' && ev.key !== ' ')) return;
+    const ct = clubTeam(tr.dataset.club, tr.dataset.date, null); if (ct) { ev.preventDefault(); openEvening(evKey(ct.e)); } };
 }
 
 /* ---------- bracket ---------- */
