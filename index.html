@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="fff-build" content="5e5c1366a2">
+<meta name="fff-build" content="2bb66d114d">
 <title>FFF · Friends For Friends</title>
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#0d0d0d">
@@ -1623,8 +1623,8 @@ function profile(n) {
 const MONN = ['Январь','Февраль','Март','Апрель','Май','Июнь','Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь'];
 let topM = null;
 const topS = {sq: 'ix', sqa: 'avg', pts: 'p', gf: 'p', gm: 'p', ix: 'p', gk: 'ga'}, allS = {sq: 'ix', sqa: 'avg', pts: 'p', gf: 'p', gm: 'p', ix: 'p', gk: 'ga'};
-const TOPW = {month: {sq: 'Сборная месяца', per: ' в месяце', most: 'игровые дни за месяц', none: 'В этом месяце таких нет.'},
-              all: {sq: 'Сборная за всё время', per: ' за всё время', most: 'игровые дни за всё время', none: 'Таких пока нет.'}};
+const TOPW = {month: {sq: 'Сборная месяца', per: ' в месяце', most: 'игровые дни / матчи за месяц', none: 'В этом месяце таких нет.'},
+              all: {sq: 'Сборная за всё время', per: ' за всё время', most: 'игровые дни / матчи за всё время', none: 'Таких пока нет.'}};
 // index for the squad: in a month — how much the player gained in his game days of that month, for all time — his index now
 const ixGain = (p, m) => { rtOf(p, ''); const M = RTX[p]; if (!M) return null; let g = 0, n = 0; for (const [k, [, d]] of M) if (k.startsWith(m)) { g += d; n++; } return n ? g : null; };
 TOPW.month.ix = p => ixGain(p, topM); TOPW.all.ix = p => PL[p]?.rating ?? null;
@@ -1662,10 +1662,10 @@ function drawTop(T, S, sqEl, bEl, W, gkEl) {
     const all = T[k].map(row).map(r => { if (k !== 'p') { const q = r.ids.join('|'); r.ix = q in C ? C[q] : (C[q] = grpIx(r.ids, pref)); } return r; }).filter(r => r.ix != null).sort(by.ix);
     const rs = X.ix ? all : all.slice(0, 3), unit = k === 'p' ? (pref ? 'индекса за месяц' : 'индекса за всё время') : 'индекса вместе';
     return rs.length ? `${X.ix ? '<div data-cap>' : ''}<ol>${rs.map((r, j) => `<li><span class="md">${j + 1}</span><span class="nm">${r.ids.map(mate).join('<br>')}<span class="s">${subIx[k](r)}</span></span><span class="v">${sgn(r.ix, 2)}<span>${unit}</span></span></li>`).join('')}</ol>${X.ix ? '</div>' : ''}${more('ix', all.length, 3)}` : none; };
-  const mostRule = {p: W.most, pair: 'игровые дни в одной команде', tri: 'игровые дни в одной команде'};
+  const mostRule = {p: W.most, pair: 'игровые дни / матчи в одной команде', tri: 'игровые дни / матчи в одной команде'};
   const mostList = k => { const top = (T.most?.[k] || []).map(row), seen = new Set(top.map(r => r.ids.join('|')));   // top three of everyone, then the rest of those who pass the minimum
     const all = [...top, ...T[k].map(row).filter(r => !seen.has(r.ids.join('|'))).sort((a, b) => b.g - a.g || b.m - a.m || b.pts - a.pts)], rs = X.gm ? all : all.slice(0, 3);
-    return rs.length ? `${X.gm ? '<div data-cap>' : ''}<ol>${rs.map((r, j) => `<li><span class="md">${j + 1}</span><span class="nm">${r.ids.map(mate).join('<br>')}<span class="s">${r.m} ${plural(r.m, 'матч', 'матча', 'матчей')} · ${dec(r.pts, 2)} очка за матч</span></span><span class="v">${r.g}<span>${plural(r.g, 'игровой день', 'игровых дня', 'игровых дней')}</span></span></li>`).join('')}</ol>${X.gm ? '</div>' : ''}${more('gm', all.length, 3)}` : none; };
+    return rs.length ? `${X.gm ? '<div data-cap>' : ''}<ol>${rs.map((r, j) => `<li><span class="md">${j + 1}</span><span class="nm">${r.ids.map(mate).join('<br>')}<span class="s">${r.m} ${plural(r.m, 'матч', 'матча', 'матчей')} · ${dec(r.pts, 2)} очка за матч</span></span><span class="v">${r.g} / ${r.m}<span>${plural(r.g, 'игровой день', 'игровых дня', 'игровых дней')} / ${plural(r.m, 'матч', 'матча', 'матчей')}</span></span></li>`).join('')}</ol>${X.gm ? '</div>' : ''}${more('gm', all.length, 3)}` : none; };
   const gkCard = hasGk ? `<div class="card lb">${sw('gk', [['ga', 'Пропущено'], ['cs', 'Сухие матчи'], ['csp', '% сухих']])}<p class="rule">стояли на воротах от ${days(mn.gk)}</p>${list('gk', S.gk, 4, 'gk')}</div>` : '';
   if (gkEl) { gkEl.innerHTML = gkCard; gkEl.parentElement.hidden = !gkCard; }
   bEl.innerHTML = `<div class="tops3">
@@ -1690,9 +1690,8 @@ function drawTop(T, S, sqEl, bEl, W, gkEl) {
   const rows = gk ? [field.slice(0, 2), field.slice(2, 3), field.slice(3, 5)] : [field.slice(0, 2), field.slice(2, 4), field.slice(4, 6)];
   sqEl.innerHTML = all.length < 5 ? '' : `<div class="ch"><h3>${W.sq}</h3><div class="sqtabs">${sw('sq', [['ix', 'Индекс'], ['pts', 'Очки'], ['gf', 'З/Г', 'Забитые голы'], ['ga', 'П/Г', 'Пропущенные голы']])}${K !== 'ix' ? `<div class="vt" role="group" aria-label="Как считать" data-sw="sqa">${[['avg', 'За матч'], ['sum', 'Всего']].map(([v, t]) => `<button type="button" data-v="${v}" aria-pressed="${S.sqa === v}">${t}</button>`).join('')}</div>` : ''}</div></div>
     <div class="sqg"><div class="pitch"><div class="ln"></div><div class="cc"></div><div class="bx"></div>${rows.map(r => `<div class="prow">${r.map(x => chip(x)).join('')}</div>`).join('')}${gk ? `<div class="prow">${chip(gk, true)}</div>` : ''}</div>
-    <div><div class="sqs">${TOT ? `<div class="kpi"><strong>${Math.round(avg('PTS'))}</strong><span>очков на игрока</span></div><div class="kpi"><strong>${Math.round(avg('GF'))}</strong><span>забито на игрока</span></div><div class="kpi"><strong>${Math.round(avg('GA'))}</strong><span>пропущено на игрока</span></div>`
-      : `<div class="kpi"><strong>${dec(avg('pts'), 2)}</strong><span>очка за матч</span></div><div class="kpi"><strong>${dec(avg('gf'), 2)}</strong><span>забито за матч</span></div><div class="kpi"><strong>${dec(avg('ga'), 2)}</strong><span>пропущено за матч</span></div>`}</div>
-    <p class="rule" style="margin:10px 2px 0;font-size:13px;color:var(--sub)">${TOT ? 'Средние по сборной на игрока' : 'Средние по сборной'}. На плашке — ${K === 'ix' ? W.ixNote : `${K === 'pts' ? 'очки' : K === 'gf' ? 'забитые' : 'пропущенные'} команды игрока ${TOT ? `всего за его игровые дни${W.per}` : 'за матч'}${K === 'ga' ? ', чем меньше, тем лучше' : ''}`}. В сборной игроки от ${games(mn.p)}${W.per}, вратари от ${days(mn.gk)} в воротах.</p></div></div>`;
+    <div><div class="sqs"><div class="kpi"><strong>${dec(avg('pts'), 2)}</strong><span>очка за матч</span></div><div class="kpi"><strong>${dec(avg('gf'), 2)}</strong><span>забито за матч</span></div><div class="kpi"><strong>${dec(avg('ga'), 2)}</strong><span>пропущено за матч</span></div></div>
+    <p class="rule" style="margin:10px 2px 0;font-size:13px;color:var(--sub)">Средние по сборной за матч. На плашке — ${K === 'ix' ? W.ixNote : `${K === 'pts' ? 'очки' : K === 'gf' ? 'забитые' : 'пропущенные'} команды игрока ${TOT ? `всего за его игровые дни${W.per}` : 'за матч'}${K === 'ga' ? ', чем меньше, тем лучше' : ''}`}. В сборной игроки от ${games(mn.p)}${W.per}, вратари от ${days(mn.gk)} в воротах.</p></div></div>`;
   sqEl.hidden = all.length < 5;
   sqAlign(sqEl);
   capAll(bEl); capAll(gkEl);
