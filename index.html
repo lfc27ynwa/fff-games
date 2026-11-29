@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="fff-build" content="9058f84cfe">
+<meta name="fff-build" content="cc5cdc5997">
 <title>FFF · Friends For Friends</title>
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#0d0d0d">
@@ -1629,7 +1629,7 @@ TOPW.month.ixNote = 'сколько индекса игрок прибавил �
 function drawTop(T, S, sqEl, bEl, W, gkEl) {
   const mn = T.mins, X = S.x || (S.x = {});                    // X[board] = the whole list is open
   const more = (key, total, n) => total > n ? `<div class="more"><button class="btn plain" type="button" data-more="${key}">${X[key] ? 'Свернуть' : `Показать ещё · всего ${total}`}</button></div>` : '';
-  const row = r => { const ids = r[0].map(k => D.players[k].nick); return {ids, g: r[1], m: r[2], pts: r[3] / r[2], gf: r[4] / r[2], ga: r[5] / r[2], GF: r[4], GA: r[5], cs: r[6] ?? null, csm: r[7] ?? 0, fs: r[6] ?? 0, csp: r[7] ? r[6] / r[7] : null, ix: ids.length === 1 ? W.ix(ids[0]) : null}; };
+  const row = r => { const ids = r[0].map(k => D.players[k].nick); return {ids, g: r[1], m: r[2], pts: r[3] / r[2], gf: r[4] / r[2], ga: r[5] / r[2], GF: r[4], GA: r[5], PTS: r[3], cs: r[6] ?? null, csm: r[7] ?? 0, fs: r[6] ?? 0, csp: r[7] ? r[6] / r[7] : null, ix: ids.length === 1 ? W.ix(ids[0]) : null}; };
   const by = {pts: (a, b) => b.pts - a.pts || (b.gf - b.ga) - (a.gf - a.ga) || b.g - a.g, gf: (a, b) => b.gf - a.gf || b.pts - a.pts || b.g - a.g,
               ga: (a, b) => a.ga - b.ga || b.pts - a.pts || b.g - a.g, cs: (a, b) => b.cs - a.cs || (b.cs / b.csm) - (a.cs / a.csm) || a.ga - b.ga,
               csp: (a, b) => b.csp - a.csp || b.cs - a.cs || a.ga - b.ga, ix: (a, b) => (b.ix ?? -99) - (a.ix ?? -99) || b.pts - a.pts, m: (a, b) => b.m - a.m || b.g - a.g || b.pts - a.pts};
@@ -1637,6 +1637,8 @@ function drawTop(T, S, sqEl, bEl, W, gkEl) {
   const val = {pts: r => [dec(r.pts, 2), 'очка за матч'], gf: r => [dec(r.gf, 2), 'забито за матч'], ga: r => [dec(r.ga, 2), 'пропущено за матч'], cs: r => [r.cs, plural(r.cs, 'сухой матч', 'сухих матча', 'сухих матчей')], csp: r => [Math.round(r.csp * 100) + '%', 'сухих матчей']};
   const firstT = n => `${n} ${plural(n, 'раз', 'раза', 'раз')} на первом месте`;
   const subPts = {p: r => `${games(r.g)} · ${firstT(r.fs)}`, pair: r => `${games(r.g)} вместе · ${firstT(r.fs)}`, tri: r => `${games(r.g)} вместе · ${firstT(r.fs)}`};
+  const got = r => `набрано ${r.PTS} ${plural(r.PTS, 'очко', 'очка', 'очков')}`;   // all points of his teams on his game days
+  const subIx = {p: r => `${games(r.g)} · ${got(r)}`, pair: r => `${games(r.g)} вместе · ${got(r)}`, tri: r => `${games(r.g)} вместе · ${got(r)}`};
   const sub = {p: r => `${games(r.g)} · мячи команды ${r.GF}:${r.GA}`, pair: r => `${games(r.g)} вместе · мячи ${r.GF}:${r.GA}`, tri: r => `${games(r.g)} вместе · мячи ${r.GF}:${r.GA}`,
                gk: r => `${days(r.g)} в воротах · пропущено ${r.GA} · сухих ${r.cs} из ${r.csm}`};
   const sw = (key, opts) => `<div class="sw" role="group" data-sw="${key}">${opts.map(o => `<button type="button" data-v="${o[0]}" aria-pressed="${S[key] === o[0]}"${o[2] ? ` title="${o[2]}" aria-label="${o[2]}"` : ''}>${o[1]}</button>`).join('')}</div>`;
@@ -1651,7 +1653,7 @@ function drawTop(T, S, sqEl, bEl, W, gkEl) {
   const ixList = k => { const C = T._ixc || (T._ixc = {}), pref = W.pref();
     const all = T[k].map(row).map(r => { if (k !== 'p') { const q = r.ids.join('|'); r.ix = q in C ? C[q] : (C[q] = grpIx(r.ids, pref)); } return r; }).filter(r => r.ix != null).sort(by.ix);
     const rs = X.ix ? all : all.slice(0, 3), unit = k === 'p' ? (pref ? 'индекса за месяц' : 'индекса за всё время') : 'индекса вместе';
-    return rs.length ? `${X.ix ? '<div data-cap>' : ''}<ol>${rs.map((r, j) => `<li><span class="md">${j + 1}</span><span class="nm">${r.ids.map(mate).join('<br>')}<span class="s">${sub[k](r)}</span></span><span class="v">${sgn(r.ix, 2)}<span>${unit}</span></span></li>`).join('')}</ol>${X.ix ? '</div>' : ''}${more('ix', all.length, 3)}` : none; };
+    return rs.length ? `${X.ix ? '<div data-cap>' : ''}<ol>${rs.map((r, j) => `<li><span class="md">${j + 1}</span><span class="nm">${r.ids.map(mate).join('<br>')}<span class="s">${subIx[k](r)}</span></span><span class="v">${sgn(r.ix, 2)}<span>${unit}</span></span></li>`).join('')}</ol>${X.ix ? '</div>' : ''}${more('ix', all.length, 3)}` : none; };
   const mostRule = {p: W.most, pair: 'игровые дни в одной команде', tri: 'игровые дни в одной команде'};
   const mostList = k => { const top = (T.most?.[k] || []).map(row), seen = new Set(top.map(r => r.ids.join('|')));   // top three of everyone, then the rest of those who pass the minimum
     const all = [...top, ...T[k].map(row).filter(r => !seen.has(r.ids.join('|'))).sort((a, b) => b.g - a.g || b.m - a.m || b.pts - a.pts)], rs = X.gm ? all : all.slice(0, 3);
