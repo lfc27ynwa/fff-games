@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="fff-build" content="22ad0987a9">
+<meta name="fff-build" content="2a54a39eb8">
 <title>FFF · Friends For Friends</title>
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#0d0d0d">
@@ -1614,12 +1614,16 @@ function profile(n) {
 /* ---------- monthly tops ---------- */
 const MONN = ['Январь','Февраль','Март','Апрель','Май','Июнь','Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь'];
 let topM = null;
-const topS = {sq: 'pts', pts: 'p', gf: 'p', gm: 'p', gk: 'ga'}, allS = {sq: 'pts', pts: 'p', gf: 'p', gm: 'p', gk: 'ga'};
+const topS = {sq: 'pts', pts: 'p', gf: 'p', gm: 'p', ix: 'p', gk: 'ga'}, allS = {sq: 'pts', pts: 'p', gf: 'p', gm: 'p', ix: 'p', gk: 'ga'};
 const TOPW = {month: {sq: 'Сборная месяца', per: ' в месяце', most: 'игровые дни за месяц', none: 'В этом месяце таких нет.'},
               all: {sq: 'Сборная за всё время', per: ' за всё время', most: 'игровые дни за всё время', none: 'Таких пока нет.'}};
 // index for the squad: in a month — how much the player gained in his game days of that month, for all time — his index now
 const ixGain = (p, m) => { rtOf(p, ''); const M = RTX[p]; if (!M) return null; let g = 0, n = 0; for (const [k, [, d]] of M) if (k.startsWith(m)) { g += d; n++; } return n ? g : null; };
 TOPW.month.ix = p => ixGain(p, topM); TOPW.all.ix = p => PL[p]?.rating ?? null;
+TOPW.month.pref = () => topM; TOPW.all.pref = () => '';
+// a pair or a trio: how much index its players gained together on the game days they were in one team (month prefix or '' for all time)
+const grpIx = (ids, pref) => { let g = 0, n = 0; for (const e of D.evenings) { if (pref && !e.date.startsWith(pref)) continue; if (!e.teams.some(t => ids.every(i => t.players.includes(i)))) continue;
+  const k = evKey(e); for (const i of ids) { const d = rtOf(i, k); if (d) g += d[1]; } n++; } return n ? g : null; };
 TOPW.month.ixNote = 'сколько индекса игрок прибавил за месяц'; TOPW.all.ixNote = 'индекс игрока';
 /* boards «чьи команды…», most games, keepers and the squad on the pitch for one set of results: T = D.tops[month] or D.top_all, S = its switches */
 function drawTop(T, S, sqEl, bEl, W, gkEl) {
@@ -1640,6 +1644,12 @@ function drawTop(T, S, sqEl, bEl, W, gkEl) {
   const rule = {p: `от ${games(mn.p)}${W.per}`, pair: `от ${games(mn.pair)} вместе`, tri: `от ${games(mn.tri)} вместе`};
   const trio = key => `<div class="card lb">${sw(key, [['p', 'Игрок'], ['pair', 'Двойка'], ['tri', 'Тройка']])}<p class="rule">${rule[S[key]]}</p>${list(S[key], key, 3, key)}</div>`;
   const hasGk = T.gk.length >= 2;
+  // biggest index gain: a player by his own gain, a pair or a trio by what its players gained together on their days in one team
+  const ixRule = {p: `от ${games(mn.p)}${W.per}`, pair: `от ${games(mn.pair)} вместе · прирост обоих за игровые дни в одной команде`, tri: `от ${games(mn.tri)} вместе · прирост всех троих за игровые дни в одной команде`};
+  const ixList = k => { const C = T._ixc || (T._ixc = {}), pref = W.pref();
+    const all = T[k].map(row).map(r => { if (k !== 'p') { const q = r.ids.join('|'); r.ix = q in C ? C[q] : (C[q] = grpIx(r.ids, pref)); } return r; }).filter(r => r.ix != null).sort(by.ix);
+    const rs = X.ix ? all : all.slice(0, 3), unit = k === 'p' ? (pref ? 'индекса за месяц' : 'индекса за всё время') : 'индекса вместе';
+    return rs.length ? `${X.ix ? '<div data-cap>' : ''}<ol>${rs.map((r, j) => `<li><span class="md">${j + 1}</span><span class="nm">${r.ids.map(mate).join('<br>')}<span class="s">${sub[k](r)}</span></span><span class="v">${sgn(r.ix, 2)}<span>${unit}</span></span></li>`).join('')}</ol>${X.ix ? '</div>' : ''}${more('ix', all.length, 3)}` : none; };
   const mostRule = {p: W.most, pair: 'игровые дни в одной команде', tri: 'игровые дни в одной команде'};
   const mostList = k => { const top = (T.most?.[k] || []).map(row), seen = new Set(top.map(r => r.ids.join('|')));   // top three of everyone, then the rest of those who pass the minimum
     const all = [...top, ...T[k].map(row).filter(r => !seen.has(r.ids.join('|'))).sort((a, b) => b.g - a.g || b.m - a.m || b.pts - a.pts)], rs = X.gm ? all : all.slice(0, 3);
@@ -1650,6 +1660,7 @@ function drawTop(T, S, sqEl, bEl, W, gkEl) {
     <div><h3 class="bgh">Чьи команды набирают больше очков</h3>${trio('pts')}</div>
     <div><h3 class="bgh">Чьи команды забивают больше</h3>${trio('gf')}</div>
     <div><h3 class="bgh">Кто сыграл больше всех</h3><div class="card lb">${sw('gm', [['p', 'Игрок'], ['pair', 'Двойка'], ['tri', 'Тройка']])}<p class="rule">${mostRule[S.gm]}</p>${mostList(S.gm)}</div></div>
+    <div><h3 class="bgh">Самый большой прирост индекса</h3><div class="card lb">${sw('ix', [['p', 'Игрок'], ['pair', 'Двойка'], ['tri', 'Тройка']])}<p class="rule">${ixRule[S.ix]}</p>${ixList(S.ix)}</div></div>
     ${hasGk && !gkEl ? `<div><h3 class="bgh">Вратари</h3>${gkCard}</div>` : ''}</div>`;
   // the squad: best keeper + five outfield players by the chosen measure, 2-1-2 (six outfield players, 2-2-2, when there are no regular keepers)
   const K = S.sq, gkIdx = new Set(T.gk.filter(r => { const pr = T.p.find(x => x[0][0] === r[0][0]); return !pr || r[1] * 2 >= pr[1]; }).map(r => r[0][0]));
