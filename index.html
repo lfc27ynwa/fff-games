@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="fff-build" content="2a54a39eb8">
+<meta name="fff-build" content="9058f84cfe">
 <title>FFF · Friends For Friends</title>
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#0d0d0d">
@@ -1508,8 +1508,8 @@ function partnerTable() {
   const rows = D.pp.filter(r => r[0] === i || r[1] === i).map(r => { const m = r[3]; return {o: D.players[r[0] === i ? r[1] : r[0]].nick, n: r[2], pts: r[4] / m, gf: r[5] / m, ga: r[6] / m, gd: (r[5] - r[6]) / m}; });
   if (!rows.length) return '';
   rows.sort((a, b) => prS.d * (a[prS.k] - b[prS.k]) || b.n - a.n);
-  const cols = [['', 'Партнёр'], ['n', 'Игр'], ['pts', 'Очки'], ['gf', 'Забито'], ['ga', 'Пропущено', 'hm'], ['gd', '±', 'hm']];
-  return `<h3>Связки</h3><p class="ex" style="margin:0 0 6px;font-size:13px">От 3 игр в одной команде · средние за матч · столбцы сортируются</p>
+  const cols = [['', 'Партнёр'], ['n', 'Дней'], ['pts', 'Очки'], ['gf', 'Забито'], ['ga', 'Пропущено', 'hm'], ['gd', '±', 'hm']];
+  return `<h3>Связки</h3><p class="ex" style="margin:0 0 6px;font-size:13px">От 3 игровых дней в одной команде · средние за матч · столбцы сортируются</p>
     <div class="prt"${prS.lim === Infinity ? ' data-capt' : ''}><table>${thS(cols, prS, 'pk')}<tbody>${rows.slice(0, prS.lim).map(x => `<tr><td>${mate(x.o)}</td><td class="r">${x.n}</td><td class="r">${dec(x.pts, 2)}</td><td class="r">${dec(x.gf, 2)}</td><td class="r hm">${dec(x.ga, 2)}</td><td class="r hm">${sgn(x.gd, 2)}</td></tr>`).join('')}</tbody></table>
     ${rows.length > 8 ? `<div class="more"><button class="btn plain" type="button" id="pr-more">${prS.lim === Infinity ? 'Свернуть' : `Показать ещё · всего ${rows.length}`}</button></div>` : ''}`;
 }
@@ -1519,9 +1519,9 @@ function keeperBlock() {
   const i = PIX[prN];
   const rows = D.gkp.filter(r => r[0] === i).map(r => ({o: D.players[r[1]].nick, n: r[2], ga: r[4] / r[3], gf: r[5] / r[3]}));
   rows.sort((a, b) => gkS.d * (a[gkS.k] - b[gkS.k]) || b.n - a.n);
-  const cols = [['', 'Игрок'], ['n', 'Игр'], ['ga', 'Пропущено'], ['gf', 'Забито']];
+  const cols = [['', 'Игрок'], ['n', 'Дней'], ['ga', 'Пропущено'], ['gf', 'Забито']];
   return `<h3>В воротах</h3><div class="kpis"><div class="kpi"><strong>${g.d}</strong><span>${plural(g.d, 'день', 'дня', 'дней')} на воротах</span></div><div class="kpi"><strong>${dec(g.ga / g.m, 2)}</strong><span>пропущено за матч</span></div><div class="kpi"><strong>${dec(g.avg, 2)}</strong><span>среднее по этим дням</span></div><div class="kpi"><strong>${g.csm ? g.cs : '—'}</strong><span>${g.csm ? `сухих матчей из ${g.csm}` : 'сухих матчей'}</span></div></div>
-    <p class="ex" style="margin:0 0 6px;font-size:13px">Дни, когда стоял на воротах все матчи${rows.length ? ' · ниже партнёры от 2 игр вместе, средние за матч' : ''}</p>
+    <p class="ex" style="margin:0 0 6px;font-size:13px">Дни, когда стоял на воротах все матчи${rows.length ? ' · ниже партнёры от 2 игровых дней вместе, средние за матч' : ''}</p>
     ${rows.length ? `<table>${thS(cols, gkS, 'gk')}<tbody>${rows.map(x => `<tr><td>${mate(x.o)}</td><td class="r">${x.n}</td><td class="r">${dec(x.ga, 2)}</td><td class="r">${dec(x.gf, 2)}</td></tr>`).join('')}</tbody></table>` : ''}`;
 }
 /* totals of the player's teams by month as bars; the switch picks what is counted */
@@ -1629,18 +1629,20 @@ TOPW.month.ixNote = 'сколько индекса игрок прибавил �
 function drawTop(T, S, sqEl, bEl, W, gkEl) {
   const mn = T.mins, X = S.x || (S.x = {});                    // X[board] = the whole list is open
   const more = (key, total, n) => total > n ? `<div class="more"><button class="btn plain" type="button" data-more="${key}">${X[key] ? 'Свернуть' : `Показать ещё · всего ${total}`}</button></div>` : '';
-  const row = r => { const ids = r[0].map(k => D.players[k].nick); return {ids, g: r[1], m: r[2], pts: r[3] / r[2], gf: r[4] / r[2], ga: r[5] / r[2], GF: r[4], GA: r[5], cs: r[6] ?? null, csm: r[7] ?? 0, csp: r[7] ? r[6] / r[7] : null, ix: ids.length === 1 ? W.ix(ids[0]) : null}; };
+  const row = r => { const ids = r[0].map(k => D.players[k].nick); return {ids, g: r[1], m: r[2], pts: r[3] / r[2], gf: r[4] / r[2], ga: r[5] / r[2], GF: r[4], GA: r[5], cs: r[6] ?? null, csm: r[7] ?? 0, fs: r[6] ?? 0, csp: r[7] ? r[6] / r[7] : null, ix: ids.length === 1 ? W.ix(ids[0]) : null}; };
   const by = {pts: (a, b) => b.pts - a.pts || (b.gf - b.ga) - (a.gf - a.ga) || b.g - a.g, gf: (a, b) => b.gf - a.gf || b.pts - a.pts || b.g - a.g,
               ga: (a, b) => a.ga - b.ga || b.pts - a.pts || b.g - a.g, cs: (a, b) => b.cs - a.cs || (b.cs / b.csm) - (a.cs / a.csm) || a.ga - b.ga,
               csp: (a, b) => b.csp - a.csp || b.cs - a.cs || a.ga - b.ga, ix: (a, b) => (b.ix ?? -99) - (a.ix ?? -99) || b.pts - a.pts, m: (a, b) => b.m - a.m || b.g - a.g || b.pts - a.pts};
   const games = n => `${n} ${plural(n, 'игровой день', 'игровых дня', 'игровых дней')}`, days = n => `${n} ${plural(n, 'день', 'дня', 'дней')}`;
   const val = {pts: r => [dec(r.pts, 2), 'очка за матч'], gf: r => [dec(r.gf, 2), 'забито за матч'], ga: r => [dec(r.ga, 2), 'пропущено за матч'], cs: r => [r.cs, plural(r.cs, 'сухой матч', 'сухих матча', 'сухих матчей')], csp: r => [Math.round(r.csp * 100) + '%', 'сухих матчей']};
+  const firstT = n => `${n} ${plural(n, 'раз', 'раза', 'раз')} на первом месте`;
+  const subPts = {p: r => `${games(r.g)} · ${firstT(r.fs)}`, pair: r => `${games(r.g)} вместе · ${firstT(r.fs)}`, tri: r => `${games(r.g)} вместе · ${firstT(r.fs)}`};
   const sub = {p: r => `${games(r.g)} · мячи команды ${r.GF}:${r.GA}`, pair: r => `${games(r.g)} вместе · мячи ${r.GF}:${r.GA}`, tri: r => `${games(r.g)} вместе · мячи ${r.GF}:${r.GA}`,
                gk: r => `${days(r.g)} в воротах · пропущено ${r.GA} · сухих ${r.cs} из ${r.csm}`};
   const sw = (key, opts) => `<div class="sw" role="group" data-sw="${key}">${opts.map(o => `<button type="button" data-v="${o[0]}" aria-pressed="${S[key] === o[0]}"${o[2] ? ` title="${o[2]}" aria-label="${o[2]}"` : ''}>${o[1]}</button>`).join('')}</div>`;
   const none = `<p class="sub" style="margin:10px 0 0">${W.none}</p>`;
   const list = (k, s_, n, key) => { let rs = T[k].map(row); if (s_ === 'cs' || s_ === 'csp') rs = rs.filter(r => r.csm); rs.sort(by[s_]); const tot = rs.length; if (!X[key]) rs = rs.slice(0, n);
-    return tot ? `${X[key] ? '<div data-cap>' : ''}<ol>${rs.map((r, j) => { const [v, u] = val[s_](r); return `<li><span class="md">${j + 1}</span><span class="nm">${r.ids.map(mate).join('<br>')}<span class="s">${sub[k](r)}</span></span><span class="v">${v}<span>${u}</span></span></li>`; }).join('')}</ol>${X[key] ? '</div>' : ''}${more(key, tot, n)}` : none; };
+    return tot ? `${X[key] ? '<div data-cap>' : ''}<ol>${rs.map((r, j) => { const [v, u] = val[s_](r); return `<li><span class="md">${j + 1}</span><span class="nm">${r.ids.map(mate).join('<br>')}<span class="s">${(key === 'pts' ? subPts : sub)[k](r)}</span></span><span class="v">${v}<span>${u}</span></span></li>`; }).join('')}</ol>${X[key] ? '</div>' : ''}${more(key, tot, n)}` : none; };
   const rule = {p: `от ${games(mn.p)}${W.per}`, pair: `от ${games(mn.pair)} вместе`, tri: `от ${games(mn.tri)} вместе`};
   const trio = key => `<div class="card lb">${sw(key, [['p', 'Игрок'], ['pair', 'Двойка'], ['tri', 'Тройка']])}<p class="rule">${rule[S[key]]}</p>${list(S[key], key, 3, key)}</div>`;
   const hasGk = T.gk.length >= 2;
