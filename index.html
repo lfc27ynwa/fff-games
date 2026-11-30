@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="fff-build" content="1c6d15c999">
+<meta name="fff-build" content="5a1f94a111">
 <title>FFF · Friends For Friends</title>
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#0d0d0d">
@@ -237,7 +237,8 @@ html:has(dialog[open]) body{overscroll-behavior:none}
 .admf .fgo{padding:0 26px}
 .admf .fgo:disabled{opacity:.4;cursor:default}
 .adst{flex:1;font-size:14px;color:var(--sub)}
-.adst.warn{color:#ffb3a6}.adst.ok{color:#7fd39a}
+.adst.warn{color:#ffb3a6}.adst.ok{color:#7fd39a}.adst.pend{color:#f4c430}
+#adb{position:relative}#adb.pend::after{content:"";position:absolute;top:6px;right:6px;width:9px;height:9px;border-radius:50%;background:#ff6b55;box-shadow:0 0 0 2px var(--bg,#0c0c0c)}
 .addays{display:flex;gap:8px;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;padding:2px 0 8px;scrollbar-width:none}
 .addays button{position:relative;flex:none;min-height:40px;padding:0 16px;border:0;border-radius:999px;background:rgba(255,255,255,.08);color:var(--ink);font:600 15px Onest,system-ui,sans-serif;cursor:pointer}
 .addays button[aria-selected=true]{background:#f2f2f2;color:#111}
@@ -2283,6 +2284,8 @@ function upRestore() { let s = null; try { s = JSON.parse(sessionStorage.getItem
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') upCheck(true); });
 addEventListener('pageshow', ev => { if (ev.persisted) upCheck(true); });
 setInterval(() => { if (document.visibilityState === 'visible') upCheck(false); }, 60e3);
+/* offline: sw.js keeps the page, data, avatars and fonts on the device (only on the real site, not in previews) */
+if ('serviceWorker' in navigator && (LIVE || /[?&]sw\b/.test(location.search))) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
 fetch('data.json' + (LIVE ? '?v=' + BUILD : ''), {cache: LIVE ? 'default' : 'no-cache'}).then(r => r.json()).then(d => { boot(d); upRestore(); upCheck(true); }).catch(err => { console.error('boot', err && err.stack || err); document.querySelector('main').insertAdjacentHTML('afterbegin', '<div class="card">Не удалось загрузить данные страницы.</div>'); });
 // helpers for the admin script (it lives in its own <script>)
 window.FFFX = {get D() { return D; }, get N() { return N; }, get PL() { return PL; }, $, esc, badge, AVI, ICON_P, BIB, fdd, evKey, dlgClose};
@@ -2315,6 +2318,10 @@ window.FFFX = {get D() { return D; }, get N() { return N; }, get PL() { return P
   const OG = '__og';
   const ls = {get: k => { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (e) {} }};
   let tok = null, srv = {}, today = null, cur = null, st = null, base = null, dirty = false, sel = null, openScore = null, showDiff = false, ask = null, view = 'm', logM = null, logD = null, logOpen = new Set(), pickOn = false;
+  const QKEY = 'fffAdmQueue', DKEY = 'fffAdmDays';
+  const jget = k => { try { return JSON.parse(ls.get(k) || 'null'); } catch (e) { return null; } };
+  const qGet = () => jget(QKEY) || {}, qSet = q => ls.set(QKEY, Object.keys(q).length ? JSON.stringify(q) : null);
+  let off = false, needLogin = false, flushing = false;
   const tokOk = () => { const t = ls.get('fffAdm'), x = +ls.get('fffAdmExp'); return t && x * 1000 > Date.now() + 60e3 ? t : null; };
   const call = async (m, p, body) => {
     const r = await fetch(API + p, {method: m, headers: {'Content-Type': 'application/json', ...(tok ? {Authorization: 'Bearer ' + tok} : {})}, body: body ? JSON.stringify(body) : undefined});
@@ -2367,7 +2374,7 @@ window.FFFX = {get D() { return D; }, get N() { return N; }, get PL() { return P
     ev.preventDefault(); const b = $('#adl-go'); b.disabled = true; $('#adl-err').textContent = '';
     try {
       const {s, j} = await call('POST', '/api/login', {password: $('#adl-pw').value});
-      if (s === 200) { tok = j.token; ls.set('fffAdm', tok); ls.set('fffAdmExp', j.exp); dlgClose($('#adl')); open(); }
+      if (s === 200) { tok = j.token; needLogin = false; ls.set('fffAdm', tok); ls.set('fffAdmExp', j.exp); dlgClose($('#adl')); open(); }
       else if (s === 429) $('#adl-err').textContent = `Слишком много попыток. Попробуй через ${Math.ceil(j.wait / 60)} мин.`;
       else if (s === 401) { $('#adl-err').textContent = j.left ? `Неверный пароль. Осталось попыток: ${j.left}` : 'Неверный пароль'; $('#adl-pw').select(); $('#adl .adbox').animate([{transform: 'translateX(0)'}, {transform: 'translateX(-8px)'}, {transform: 'translateX(8px)'}, {transform: 'translateX(0)'}], {duration: 260}); }
       else $('#adl-err').textContent = 'Сервер не ответил, попробуй ещё раз';
@@ -2379,8 +2386,13 @@ window.FFFX = {get D() { return D; }, get N() { return N; }, get PL() { return P
   async function open() {
     const d = $('#adm'); keepY(() => { if (!d.open) d.showModal(); });
     $('#adm-b').innerHTML = '<p class="sub" style="padding:24px 4px">Загружаю…</p>';
-    try { const {s, j} = await call('GET', '/api/days'); if (s !== 200) { dlgClose(d); return login(); } srv = j.days || {}; today = j.today; }
-    catch (e) { $('#adm-b').innerHTML = '<p class="sub" style="padding:24px 4px">Нет связи с сервером</p>'; return; }
+    off = false;
+    try { if (!navigator.onLine) throw new Error('offline');
+      const {s, j} = await call('GET', '/api/days'); if (s !== 200) { dlgClose(d); return login(); } srv = j.days || {}; today = j.today; ls.set(DKEY, JSON.stringify({days: srv, today})); }
+    catch (e) { const c = jget(DKEY); if (!c) { $('#adm-b').innerHTML = '<p class="sub" style="padding:24px 4px">Нет связи с сервером. Без интернета админка откроется, если хотя бы раз зайти в неё с интернетом на этом устройстве.</p>'; return; }
+      srv = c.days || {}; today = c.today; off = true; }
+    const q = qGet(); for (const k in q) srv[k] = {data: q[k].data, updated: q[k].at, pending: true};
+    if (!off) flush();
     logM = null; logD = null; const ds = days(); pick(cur && ds.some(e => evKey(e) === cur) ? cur : ds[0] && evKey(ds[0]), true);
   }
   function pick(key, force) {
@@ -2431,8 +2443,8 @@ window.FFFX = {get D() { return D; }, get N() { return N; }, get PL() { return P
   }
   function foot() {
     const ch = changes(); dirty = ch.length > 0;
-    $('#adm-st').innerHTML = dirty ? `<span>Есть несохранённые изменения: ${ch.length}</span><button type="button" class="adstb" id="adm-show" aria-expanded="${showDiff}">${showDiff ? 'Скрыть' : 'Посмотреть'}<svg viewBox="0 0 12 8" aria-hidden="true"><path d="${showDiff ? 'M1 1.5l5 5 5-5' : 'M1 6.5l5-5 5 5'}"/></svg></button>` : (srv[cur] ? `Сохранено ${new Date(srv[cur].updated * 1000).toLocaleString('ru', {day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit'})}` : 'Пока не сохранено');
-    $('#adm-st').className = 'adst' + (dirty ? ' warn' : '');
+    $('#adm-st').innerHTML = dirty ? `<span>Есть несохранённые изменения: ${ch.length}</span><button type="button" class="adstb" id="adm-show" aria-expanded="${showDiff}">${showDiff ? 'Скрыть' : 'Посмотреть'}<svg viewBox="0 0 12 8" aria-hidden="true"><path d="${showDiff ? 'M1 1.5l5 5 5-5' : 'M1 6.5l5-5 5 5'}"/></svg></button>` : (srv[cur] ? (srv[cur].pending ? `Сохранено на устройстве ${new Date(srv[cur].updated * 1000).toLocaleString('ru', {day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit'})}. ${needLogin ? 'Чтобы отправить, войди заново' : 'Отправится, когда появится интернет'}` : `Сохранено ${new Date(srv[cur].updated * 1000).toLocaleString('ru', {day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit'})}`) : 'Пока не сохранено');
+    $('#adm-st').className = 'adst' + (dirty ? ' warn' : srv[cur]?.pending ? ' pend' : '');
     $('#adm-save').disabled = !dirty;
     const box = $('#adm-diff'), on = dirty && showDiff && view === 'm'; box.hidden = !on; box.style.display = on ? '' : 'none';
     box.innerHTML = dirty && showDiff ? `<div class="admdh"><b>Несохранённые изменения · ${ch.length}</b><button type="button" class="admdx" id="adm-hide" aria-label="Скрыть список">×</button></div><ul>${ch.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : '';
@@ -2444,6 +2456,7 @@ window.FFFX = {get D() { return D; }, get N() { return N; }, get PL() { return P
     if (view === 'log') return drawLog();
     const ds = days(), e = EVT;
     const tabs = `<div class="addays" role="tablist">${ds.map(x => `<button type="button" role="tab" data-day="${esc(evKey(x))}" aria-selected="${evKey(x) === cur}">${fdd(x.date)}${x.slot === 'late' ? ' · 2-я' : ''}${x.dummy ? (x.lineup ? ' · составы' : ' · скоро') : ''}${srv[evKey(x)] ? '<i class="dot" title="Есть сохранённые данные"></i>' : ''}</button>`).join('')}</div>
+      ${off ? '<p class="adwarn">Нет интернета. Тут данные с крайнего подключения. Всё, что сохранишь, останется на этом устройстве и отправится само, когда появится интернет.</p>' : ''}
       <p class="adnote">Менять можно игровые дни за крайние ${WINDOW} дней и ближайший игровой день. Позиции ставятся на весь игровой день.</p>
       ${e && e.dummy ? (e.lineup ? '<p class="adwarn">Составы взяты из поста на сегодня, вратари с перчаткой уже в воротах. Поставь позиции, а после игры счёт и голы.</p>' : '<p class="adwarn">Это заготовка под ближайший игровой день: составов ещё нет. Добавь игроков в команды и поставь счёт после игры.</p>') : ''}
       ${e && e.date < COUNT_FROM ? '<p class="adwarn">Голы, передачи и позиции этого игрового дня в статистику не идут: считаем их с первой игры декабря. Вратари считаются как обычно.</p>' : ''}`;
@@ -2537,14 +2550,39 @@ window.FFFX = {get D() { return D; }, get N() { return N; }, get PL() { return P
   function score(mi, side, d) { const m = st.matches[mi]; m[side] = Math.max(0, Math.min(20, m[side] + d)); m.goals = goalsFor(m, m.goals); mark(); draw(); }
   async function save() {
     const b = $('#adm-save'); b.disabled = true; $('#adm-st').textContent = 'Сохраняю…';
+    const prev = qGet()[cur], ch = [...(prev ? prev.changes : []), ...changes()];
+    const keep = () => { const q = qGet(), at = Math.floor(Date.now() / 1000); q[cur] = {data: clone(st), changes: ch, at}; qSet(q);
+      srv[cur] = {data: clone(st), updated: at, pending: true}; base = clone(st); showDiff = false; draw(); pendMark(); };
+    if (!navigator.onLine || off) return keep();
     try {
-      const {s, j} = await call('PUT', '/api/days/' + encodeURIComponent(cur), {data: st, changes: changes()});
-      if (s === 200) { srv[cur] = {data: clone(st), updated: j.updated}; base = clone(st); showDiff = false; draw(); $('#adm-st').classList.add('ok'); return; }
-      if (s === 401) { dlgClose($('#adm')); return login(); }
+      const {s, j} = await call('PUT', '/api/days/' + encodeURIComponent(cur), {data: st, changes: ch});
+      if (s === 200) { const q = qGet(); delete q[cur]; qSet(q); srv[cur] = {data: clone(st), updated: j.updated}; base = clone(st); showDiff = false; draw(); $('#adm-st').classList.add('ok'); pendMark(); return; }
+      if (s === 401) { needLogin = true; keep(); dlgClose($('#adm')); return login(); }
       $('#adm-st').textContent = j.error === 'too old' ? 'Этот день старше двух недель, менять уже нельзя' : 'Не сохранилось, попробуй ещё раз';
-    } catch (e) { $('#adm-st').textContent = 'Нет связи с сервером'; }
+    } catch (e) { return keep(); }
     $('#adm-st').className = 'adst warn'; b.disabled = false;
   }
+  // saves made without internet go to the server by themselves: when the internet is back, when the page comes on screen and every 30 seconds
+  async function flush() {
+    const q = qGet(), keys = Object.keys(q); pendMark();
+    if (!keys.length || flushing || !navigator.onLine) return;
+    const t = tok || tokOk(); if (!t) { needLogin = true; pendMark(); return; }
+    tok = t; flushing = true; let sent = false;
+    try {
+      for (const k of keys) { const it = q[k];
+        const {s, j} = await call('PUT', '/api/days/' + encodeURIComponent(k), {data: it.data, changes: it.changes});
+        if (s === 401) { needLogin = true; break; }
+        if (s !== 200 && !j.error) break;
+        const q2 = qGet(); if (q2[k] && q2[k].at === it.at) delete q2[k]; qSet(q2); sent = true;
+        if (s === 200 && srv[k]?.pending && srv[k].updated === it.at) srv[k] = {data: it.data, updated: j.updated};
+        if (s !== 200) { const lost = jget('fffAdmLost') || []; lost.push({k, at: it.at, error: j.error}); ls.set('fffAdmLost', JSON.stringify(lost.slice(-20))); }
+      }
+      if (sent) { needLogin = false; off = false; }
+    } catch (e) {} finally { flushing = false; pendMark(); if (sent && $('#adm').open && !MM) foot(); }
+  }
+  // a coral dot on the admin button while something waits to be sent
+  function pendMark() { const n = Object.keys(qGet()).length, b = $('#adb'); if (!b) return; b.classList.toggle('pend', n > 0);
+    b.setAttribute('aria-label', n ? `Админка: не отправлено игровых дней ${n}` : 'Админка'); }
 
   // ---- live match screen: timer 0 → 8:00 (more is extra time), + goal → who scored → who assisted, goals in the order they came
   const LEN = 8 * 60e3, TKEY = 'fffMatchTimer';
@@ -2761,7 +2799,9 @@ window.FFFX = {get D() { return D; }, get N() { return N; }, get PL() { return P
 
   // ---- wiring
   addEventListener('DOMContentLoaded', () => {
-    $('#adb').addEventListener('click', () => { tok = tokOk(); tok ? open() : login(); });
+    $('#adb').addEventListener('click', () => { tok = tokOk(); if (!tok && !navigator.onLine && ls.get('fffAdm') && jget(DKEY)) tok = ls.get('fffAdm'); tok ? open() : login(); });
+    addEventListener('online', flush); document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') flush(); });
+    setInterval(flush, 30e3); setTimeout(flush, 1500);
     $('#adl-f').addEventListener('submit', doLogin);
     $('#adl-x').addEventListener('click', () => dlgClose($('#adl')));
     $('#adm-x').addEventListener('click', () => close());
