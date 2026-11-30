@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="fff-build" content="7154c79942">
+<meta name="fff-build" content="2eb1fb97fa">
 <title>FFF · Friends For Friends</title>
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#0d0d0d">
@@ -401,6 +401,14 @@ h1,h2,h3,h4,.plh{text-wrap:balance}
 .amgo::before{content:"";width:0;height:0;border-left:7px solid currentColor;border-top:4.5px solid transparent;border-bottom:4.5px solid transparent}
 .amgo:hover{color:var(--ink);background:rgba(255,255,255,.12)}
 .admatches.fold .amact{display:none}
+/* the table of the day in the admin */
+.adtab{overflow-x:auto;margin:0 0 18px;border-radius:14px;background:rgba(255,255,255,.04)}
+.adtab table{width:100%;border-collapse:collapse;font-size:15px;font-variant-numeric:tabular-nums}
+.adtab th{padding:10px 12px;text-align:center;font:600 12.5px Onest,system-ui,sans-serif;color:var(--sub);white-space:nowrap}
+.adtab td{padding:10px 12px;text-align:center;border-top:1px solid rgba(255,255,255,.06);white-space:nowrap}
+.adtab th:first-child,.adtab td:first-child{text-align:left}.adtab .tm{display:flex;align-items:center;gap:8px}
+.adtab td:last-child b{font-size:17px}
+@media (max-width:600px){.adtab table{font-size:14px}.adtab th,.adtab td{padding:9px 6px}.adtab th:nth-child(5),.adtab td:nth-child(5){display:none}.adtab .tm>span{max-width:110px;overflow:hidden;text-overflow:ellipsis}}
 /* matches as a table: one row per match */
 .admatches,.admatches.fold{display:flex;flex-direction:column;gap:6px}
 .admatch,.admatches.fold .admatch{display:grid;grid-template-columns:32px 24px minmax(0,200px) 64px minmax(0,200px) 1fr auto;grid-template-areas:"hd nm th sc ta . ic";align-items:center;column-gap:10px;padding:6px 8px 6px 6px;border-radius:14px;font-size:15px}
@@ -2092,7 +2100,9 @@ function balance() {
 /* ---------- routing ---------- */
 // the day tab: «Сегодня» on the game date, «DD.MM» after it until the next game day's line-ups (user 27.11 / 30.11)
 const tbilisiToday = () => new Date(Date.now() + 4 * 36e5).toISOString().slice(0, 10);
-function dayTab() { const T = D.today, on = !!T, lab = on ? (T.date === tbilisiToday() ? 'Сегодня' : fdd(T.date).slice(0, 5)) : '';
+// the day tab lives until the game day is over (Tbilisi date): the next morning it is gone
+const dayOn = () => !!D.today && D.today.date >= tbilisiToday();
+function dayTab() { const T = D.today, on = dayOn(), lab = on ? (T.date === tbilisiToday() ? 'Сегодня' : fdd(T.date).slice(0, 5)) : '';
   for (const id of ['#tab-today', '#tb-today']) { const a = $(id); if (a) a.hidden = !on; }
   if (on) { $('#tab-today').textContent = lab; $('#tb-today-l').textContent = lab; } }
 const VIEWS = ['today','digest','players','matches','balance','table','playoff','bracket'];
@@ -2142,7 +2152,7 @@ function openCheck(on) {
 }
 function route() {
   const h0 = location.hash.slice(1), first0 = curView === null;
-  const tdOn = !!D.today;
+  const tdOn = dayOn();
   let h = (VIEWS.includes(h0) || ALIAS[h0]) && (h0 !== 'today' || tdOn) ? h0 : (first0 && tdOn && D.today.date === tbilisiToday() ? 'today' : 'top');
   const v = ALIAS[h] || h, first = curView === null, changed = v !== curView, g = GROUP[v];
   for (const x of VIEWS) $('#v-' + x).hidden = x !== v;
@@ -2471,13 +2481,27 @@ window.FFFX = {get D() { return D; }, get N() { return N; }, get PL() { return P
       const list = t.players.map(p => p.nick).filter(n => k === 'scorer' || n !== g.scorer);
       return `<select data-m="${mi}" data-g="${gi}" data-k="${k}" aria-label="${k === 'scorer' ? 'Кто забил' : 'Кто отдал пас'}"><option value="">${k === 'scorer' ? 'Кто забил?' : 'Без паса'}</option>${list.map(n => `<option value="${esc(n)}"${n === v ? ' selected' : ''}>${esc(who(n))}</option>`).join('')}${k === 'scorer' ? `<option value="${OG}"${v === OG ? ' selected' : ''}>Автогол соперника</option>` : ''}${v && v !== OG && !list.includes(v) ? `<option value="${esc(v)}" selected>${esc(who(v))} — не в составе</option>` : ''}</select>`; };
     const step = (mi, side, v) => `<span class="stp"><button type="button" data-sc="${mi}" data-side="${side}" data-d="-1" aria-label="Минус гол"${v ? '' : ' disabled'}>−</button><b>${v}</b><button type="button" data-sc="${mi}" data-side="${side}" data-d="1" aria-label="Плюс гол">+</button></span>`;
-    // one row per match: handle, number, teams and score, then «play» (whistle), «about the match» and «remove»; the score changes only inside the match
+    // the table of the day as results come in: played matches only (a score, a timer or a saved line-up); a day from the site counts all its matches
+  const played = m => !EVT.dummy || m.gh + m.ga > 0 || m.dur > 0 || !!m.on;
+  function standings() {
+    const T = {}; for (const t of st.teams) T[t.color] = {c: t.color, n: 0, w: 0, d: 0, l: 0, f: 0, a: 0, cs: 0};
+    let n = 0;
+    for (const m of st.matches) { if (!played(m) || m.home === m.away || !T[m.home] || !T[m.away]) continue; n++;
+      for (const [x, gf, ga] of [[T[m.home], m.gh, m.ga], [T[m.away], m.ga, m.gh]]) { x.n++; x.f += gf; x.a += ga; if (!ga) x.cs++; gf > ga ? x.w++ : gf === ga ? x.d++ : x.l++; } }
+    const rows = Object.values(T).map(x => ({...x, p: 3 * x.w + x.d})).sort((a, b) => b.p - a.p || (b.f - b.a) - (a.f - a.a) || b.f - a.f);
+    const sg = v => v > 0 ? '+' + v : v < 0 ? '−' + -v : '0';
+    return `<h3 class="adh">Таблица дня</h3><p class="adnote">${n ? `Сыграно матчей: ${n} из ${st.matches.length}. Таблица меняется сразу, как сохраняешь матч.` : 'Пока ни одного сыгранного матча. Таблица появится после первого сохранённого результата.'}</p>
+      <div class="adtab"><table><thead><tr><th>Команда</th><th title="Матчи">И</th><th title="Выигрыши, ничьи, поражения">В-Н-П</th><th>Мячи</th><th title="Разница мячей">±</th><th title="Сухие матчи">Сухие</th><th>Очки</th></tr></thead><tbody>
+      ${rows.map(x => `<tr><td><span class="tm">${badge(x.c)}<span>${esc(tName(x.c))}</span></span></td><td>${x.n}</td><td>${x.w}-${x.d}-${x.l}</td><td>${x.f}:${x.a}</td><td>${sg(x.f - x.a)}</td><td>${x.cs}</td><td><b>${x.p}</b></td></tr>`).join('')}</tbody></table></div>`;
+  }
+  // one row per match: handle, number, teams and score, then «play» (whistle), «about the match» and «remove»; the score changes only inside the match
     const ms = st.matches.map((m, mi) => `<div class="admatch" data-mi="${mi}"><button type="button" class="hnd" data-h="${mi}" aria-label="Перетащить матч ${mi + 1}"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 6h12M4 10h12M4 14h12"/></svg></button><b class="amn">${mi + 1}</b>
         <span class="tm">${badge(m.home)}<span>${esc(tName(m.home))}</span></span><b class="scv"><i>${m.gh}</i><span>:</span><i>${m.ga}</i></b><span class="tm r"><span>${esc(tName(m.away))}</span>${badge(m.away)}</span>
         <span class="amic"><button type="button" class="aic go" data-go="${mi}" title="Играть матч" aria-label="Играть матч ${mi + 1}">${WHISTLE}</button><button type="button" class="aic" data-go="${mi}" title="О матче" aria-label="О матче ${mi + 1}"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.5M12 7.6v.3"/></svg></button><button type="button" class="aic del" data-del="${mi}" title="Убрать матч" aria-label="Убрать матч ${mi + 1}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 7h15M9.5 7V4.8h5V7M6.8 7l.9 12.2h8.6l.9-12.2M10.2 10.8v5M13.8 10.8v5"/></svg></button></span></div>`).join('') + `<button type="button" class="admadd" id="adm-addm">+ Добавить матч</button>`;
     $('#adm-b').innerHTML = tabs + `
       <h3 class="adh">Составы и позиции</h3><p class="adnote">Нажми на нападение, защиту или ворота и выбери игроков из списка. Ещё игрока можно перетащить в зону или в другую команду. Крестик убирает из состава.</p>
       <div class="adteams">${teams}</div>
+      ${standings()}
       <h3 class="adh">Матчи, голы и передачи</h3><p class="adnote">Порядок матчей меняется за три полоски. Счёт, голы и передачи ставятся внутри матча: нажми на свисток или на «о&nbsp;матче».</p><div class="admatches" id="adm-ms">${ms}</div>`;
     foot();
   }
