@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="fff-build" content="15c4175f47">
+<meta name="fff-build" content="0365a5af30">
 <title>FFF · Friends For Friends</title>
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#0d0d0d">
@@ -254,9 +254,9 @@ html:has(dialog[open]) body{overscroll-behavior:none}
 .adzone .zh{font-size:13px;color:rgba(255,255,255,.25);padding:4px 2px}
 .adzone.hov{background:rgba(255,107,85,.14);box-shadow:inset 0 0 0 1.5px #ff6b55}
 .ach{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:3px 4px 3px 3px;border-radius:999px;background:#2b2b2b;box-shadow:inset 0 1px 0 rgba(255,255,255,.1);font-size:14px;cursor:grab;user-select:none;-webkit-user-select:none;touch-action:manipulation;-webkit-touch-callout:none}
-#adm .ach .cav,#adm .adshp .cav,#adm .mmp .cav{position:relative;left:auto;top:auto;margin:0;width:28px;height:28px;border-radius:50%;overflow:hidden;display:grid;place-items:center;background:#3a3a3a;color:#8a8a8a;box-shadow:none;flex:none}
+#adm .ach .cav,#adm .adshp .cav,#adm .mmp .cav,#adm .pp .cav{position:relative;left:auto;top:auto;margin:0;width:28px;height:28px;border-radius:50%;overflow:hidden;display:grid;place-items:center;background:#3a3a3a;color:#8a8a8a;box-shadow:none;flex:none}
 #adm .ach .cav svg,#adm .adshp .cav svg{width:15px;height:15px}
-.ach .cav img,.adshp .cav img,.mmp .cav img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;-webkit-user-drag:none;pointer-events:none}
+.ach .cav img,.adshp .cav img,.mmp .cav img,.pp .cav img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;-webkit-user-drag:none;pointer-events:none}
 .ach b{font-weight:600;white-space:nowrap}
 .ach .ax{width:26px;height:26px;border:0;border-radius:50%;background:transparent;color:var(--sub);font-size:18px;line-height:1;cursor:pointer}
 .ach .ax:hover{background:rgba(255,255,255,.1);color:var(--ink)}
@@ -444,6 +444,28 @@ h1,h2,h3,h4,.plh{text-wrap:balance}
 .mmmini{display:flex;align-items:baseline;gap:10px;padding:2px 2px 6px}.mmmini b{font:600 32px/1 Oswald,"Arial Narrow",sans-serif;font-variant-numeric:tabular-nums}.mmmini b.over{color:var(--coral)}
 .mmmini span{font:500 13px Onest,system-ui,sans-serif;color:var(--sub)}.mmmini .mmms{margin-left:auto;font:600 32px/1 Oswald,"Arial Narrow",sans-serif;color:var(--ink);font-variant-numeric:tabular-nums}
 .mmhint{margin:4px 2px 10px}
+.mmfield{display:grid;grid-template-columns:1fr 1fr;grid-template-areas:"h a" "p p";gap:8px 12px}
+.mmtl{display:flex;align-items:center;gap:8px;font:600 15px Onest,system-ui,sans-serif;grid-area:h}.mmtl.a{grid-area:a;justify-content:flex-end}
+.mmpitch{grid-area:p;position:relative;aspect-ratio:160/70;border-radius:18px;overflow:hidden;background:repeating-linear-gradient(90deg,#1f6b3f 0 10%,#22764a 10% 20%)}
+.pv{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke:rgba(255,255,255,.45);stroke-width:.6;vector-effect:non-scaling-stroke}.pv *{vector-effect:non-scaling-stroke}.pv.v{display:none}
+.pp{position:absolute;left:var(--a);top:var(--b);transform:translate(-50%,-38%);display:flex;flex-direction:column;align-items:center;gap:4px;border:0;background:none;padding:0;color:#fff;cursor:pointer;width:96px}
+.ppa{position:relative}
+#adm .pp .cav{width:46px;height:46px;box-shadow:0 0 0 3px var(--c),0 4px 10px rgba(0,0,0,.35)}
+.ppn{max-width:96px;padding:2px 7px;border-radius:8px;background:rgba(0,0,0,.45);font:600 12.5px Onest,system-ui,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pp:active .cav{transform:scale(.94)}
+.ppe{position:absolute;left:calc(100% - 6px);top:-8px;display:flex;align-items:center;gap:1px;padding:2px 4px;border-radius:999px;background:rgba(10,10,10,.82);white-space:nowrap}
+.mmp .ppe{position:static;margin-left:auto}
+.ppe b{font:700 11px Onest,system-ui,sans-serif;color:#fff;margin:0 2px 0 1px}
+.eb{display:grid;place-items:center;width:16px;height:16px;font:700 13px/1 Onest,system-ui,sans-serif;font-style:normal}.eb svg{width:15px;height:15px}
+.eb.in{color:var(--mint)}.eb.out{color:var(--coral)}
+.mmbh{margin-top:18px}
+.mmroles{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}
+.mmroles button{min-height:40px;padding:0 14px;border:0;border-radius:999px;background:rgba(255,255,255,.08);color:var(--ink);font:600 14px Onest,system-ui,sans-serif;cursor:pointer}
+.mmroles button[aria-pressed="true"]{background:var(--mint);color:#10241a}
+.mmsh.mmask{align-items:center;padding:20px}.mmask .adqb{transform:none}
+@media (max-width:700px){.mmfield{grid-template-columns:1fr;grid-template-areas:"a" "p" "h"}.mmtl.a{justify-content:flex-start}
+  .mmpitch{aspect-ratio:70/120;background:repeating-linear-gradient(180deg,#1f6b3f 0 10%,#22764a 10% 20%)}.pv.h{display:none}.pv.v{display:block}
+  .pp{left:var(--b);top:calc(100% - var(--a));width:84px}.ppn{max-width:84px}#adm .pp .cav{width:40px;height:40px}}
 .mmlines{display:grid;grid-template-columns:1fr 1fr;gap:16px}
 @media (max-width:600px){.mmlines{grid-template-columns:1fr}}
 .mmlc h4{display:flex;align-items:center;gap:8px;margin:6px 2px 10px;font:600 16px Onest,system-ui,sans-serif}
@@ -2407,7 +2429,7 @@ window.FFFX = {get D() { return D; }, get N() { return N; }, get PL() { return P
         <span class="tm">${badge(m.home)}${esc(tName(m.home))}</span><button type="button" class="scb${openScore === m.n ? ' on' : ''}" data-open="${m.n}" aria-label="Изменить счёт">${m.gh}:${m.ga}</button><span class="tm r">${esc(tName(m.away))}${badge(m.away)}</span></div>
         ${openScore === m.n ? `<div class="sced">${step(mi, 'gh', m.gh)}<span class="sub">счёт</span>${step(mi, 'ga', m.ga)}</div>` : ''}
         ${m.goals.length ? `<div class="agl">${m.goals.map((g, gi) => `<div class="adgoal${away(g) ? ' aw' : ''}" data-gi="${gi}"><button type="button" class="hnd ghnd" aria-label="Перетащить гол ${gi + 1}"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 7h10M5 10h10M5 13h10"/></svg></button>${badge(g.team)}<div class="gs">${sel1(g, mi, gi, 'scorer')}${g.scorer === OG ? '<span class="sub og">автогол, без паса</span>' : sel1(g, mi, gi, 'assist')}</div></div>`).join('')}</div>` : '<p class="sub" style="margin:8px 0 0">Голов не было</p>'}
-        <div class="amact"><button type="button" class="amgo" data-go="${mi}">${m.dur ? 'Открыть матч' : 'Начать матч'}</button>${e.dummy || m.gh + m.ga === 0 ? `<button type="button" class="admdel" data-del="${mi}">Убрать матч</button>` : ''}</div></div>`; }).join('') + `<button type="button" class="admadd" id="adm-addm">+ Добавить матч</button>`;
+        <div class="amact"><button type="button" class="amgo" data-go="${mi}">${m.dur ? 'Открыть матч' : 'Играть матч'}</button>${e.dummy || m.gh + m.ga === 0 ? `<button type="button" class="admdel" data-del="${mi}">Убрать матч</button>` : ''}</div></div>`; }).join('') + `<button type="button" class="admadd" id="adm-addm">+ Добавить матч</button>`;
     $('#adm-b').innerHTML = tabs + `
       <h3 class="adh">Составы и позиции</h3><p class="adnote">Нажми на нападение, защиту или ворота и выбери игроков из списка. Ещё игрока можно перетащить в зону или в другую команду. Крестик убирает из состава.</p>
       <div class="adteams">${teams}</div>
@@ -2506,16 +2528,25 @@ window.FFFX = {get D() { return D; }, get N() { return N; }, get PL() { return P
   const wakeOff = () => { try { wake?.release(); } catch (e) {} wake = null; };
   function mmOpen(mi) {
     const m = st.matches[mi], k = cur + '#' + m.n;
-    MM = {mi, m: clone(m), pick: null};
+    MM = {mi, m: clone(m), pick: null, roles: {}};
+    for (const t of [m.home, m.away]) for (const p of team(t).players) MM.roles[p.nick] = p.role || '';
     tmr = tLoad(); if (!tmr || tmr.k !== k) tmr = {k, acc: (m.dur || 0) * 1000, t0: Date.now(), run: false, done: !!m.dur, started: !!m.dur}; if (tmr.started == null) tmr.started = true; tSave();
-    MM.tab = 'score'; MM.sel = null; MM.m.subs = MM.m.subs || []; MM.m.on = MM.m.on || {};
+    MM.tmr0 = clone(tmr); MM.tab = 'score'; MM.m.subs = MM.m.subs || []; MM.m.on = MM.m.on || {};
     for (const t of [m.home, m.away]) MM.m.on[t] = fitOn(t, MM.m.on[t] || prevOn(mi, t));
     const o = $('#admm'); o.hidden = false; o.offsetWidth; o.classList.add('in');
+    MM.m0 = JSON.stringify([MM.m, MM.roles]);
     mmDraw(); clearInterval(tick); tick = setInterval(mmTime, 250); wakeOn();
+  }
+  // «Отменить и выйти»: nothing is kept, the timer goes back to where it was when the match was opened, so an unsaved match waits for the starting whistle again
+  function mmLeave(force) {
+    const changed = JSON.stringify([MM.m, MM.roles]) !== MM.m0, moved = JSON.stringify(tmr) !== JSON.stringify(MM.tmr0), live = tmr && tmr.run;
+    if (!force && (changed || moved || live)) { MM.pick = {ask: live ? 'Матч ещё идёт, и результаты не сохранены. Точно выйти?' : 'Результаты не сохранены. Точно выйти?'}; return mmDraw(); }
+    tmr = MM.tmr0.started ? MM.tmr0 : null; tSave(); mmClose();
   }
   // who is on the pitch: 6 players (keeper, defence, attack first), the rest wait on the bench; a match starts with the line-up the previous match of that team ended with
   const ORD = ['gk', 'def', 'att', ''], team = t => st.teams.find(x => x.color === t) || {players: []};
-  const roster = t => [...team(t).players].sort((a, b) => ORD.indexOf(a.role || '') - ORD.indexOf(b.role || '')).map(p => p.nick);
+  const roleOf = n => MM && MM.roles && n in MM.roles ? MM.roles[n] : '';
+  const roster = t => [...team(t).players].sort((a, b) => ORD.indexOf(roleOf(a.nick)) - ORD.indexOf(roleOf(b.nick))).map(p => p.nick);
   const prevOn = (mi, t) => { for (let j = mi - 1; j >= 0; j--) { const o = st.matches[j].on; if (o && o[t]) return o[t]; } return null; };
   function fitOn(t, on) { const all = roster(t), n = Math.min(6, all.length); on = (on || []).filter(x => all.includes(x)).slice(0, n); for (const x of all) if (on.length < n && !on.includes(x)) on.push(x); return on; }
   const bench = t => roster(t).filter(x => !MM.m.on[t].includes(x));
@@ -2526,6 +2557,16 @@ window.FFFX = {get D() { return D; }, get N() { return N; }, get PL() { return P
     $('#mm-left').textContent = tmr.done ? 'матч завершён' : !tmr.started ? 'ждём стартовый свисток' : over ? `доп. время +${mmss(el - LEN)}` : `осталось ${mmss(LEN - el)}`;
     const bar = $('#mm-bar'); if (bar) bar.style.width = Math.min(100, el / LEN * 100) + '%';
   }
+  // on the pitch: keeper, then 2-1-2 (2-2-2 without a keeper); players with no position fill the free places
+  function layout(t) { const by = {gk: [], def: [], mid: [], att: []}, none = [];
+    for (const n of MM.m.on[t]) { const r = roleOf(n); (by[r] || none).push(n); }
+    const want = {def: 2, mid: by.gk.length ? 1 : 2, att: 2};
+    for (const k of ['def', 'att', 'mid']) while (none.length && by[k].length < want[k]) by[k].push(none.shift());
+    by.mid.push(...none); return by; }
+  const BALL = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#fff" stroke="#111" stroke-width="1.4"/><path d="M12 7.2l4.2 3-1.6 4.9H9.4L7.8 10.2z" fill="#111"/><path d="M12 7.2V2.3M16.2 10.2l4.6-1.5M14.6 15.1l2.9 4M9.4 15.1l-2.9 4M7.8 10.2L3.2 8.7" stroke="#111" stroke-width="1.3"/></svg>';
+  const BOOT = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 13.2c0-1.1.9-2 2-2h4.8l1.6 1.8 4.6.8c3.1.6 5.8 1.9 6.4 3.7.2.6-.2 1.1-.8 1.1H3.2c-.4 0-.7-.3-.7-.7z" fill="#fff"/><path d="M11.2 13.1l1-1.6M13.4 13.6l1-1.6" stroke="#111" stroke-width="1" stroke-linecap="round"/><path d="M5 18v2M9.5 18v2M14 18v2M18.5 18v2" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/></svg>';
+  const PITCH = '<svg class="pv h" viewBox="0 0 160 70" preserveAspectRatio="none" aria-hidden="true"><rect x="2" y="2" width="156" height="66"/><path d="M80 2v66"/><circle cx="80" cy="35" r="9"/><rect x="2" y="17" width="20" height="36"/><rect x="138" y="17" width="20" height="36"/><rect x="2" y="27" width="7" height="16"/><rect x="151" y="27" width="7" height="16"/></svg>'
+    + '<svg class="pv v" viewBox="0 0 70 120" preserveAspectRatio="none" aria-hidden="true"><rect x="2" y="2" width="66" height="116"/><path d="M2 60h66"/><circle cx="35" cy="60" r="9"/><rect x="15" y="2" width="40" height="18"/><rect x="15" y="100" width="40" height="18"/><rect x="25" y="2" width="20" height="7"/><rect x="25" y="111" width="20" height="7"/></svg>';
   const PLUS = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>';
   function mmDraw() {
     const {m} = MM, side = t => t === m.home ? 'l' : 'r', cnt = t => m.goals.filter(g => g.team === t).length;
@@ -2537,16 +2578,25 @@ window.FFFX = {get D() { return D; }, get N() { return N; }, get PL() { return P
       : `<button type="button" class="mmbtn" data-mm="${tmr.run ? 'pause' : 'run'}">${tmr.run ? 'Пауза' : 'Продолжить'}</button><button type="button" class="mmbtn end" data-mm="end">Финальный свисток</button>`;
     const score = `<div class="mmscore"><span class="mmn l">${badge(m.home)}${esc(tName(m.home))}</span><button type="button" class="mmplus pl" data-mm-plus="${m.home}" aria-label="Гол, ${esc(tName(m.home))}">${PLUS}</button><div class="mmsc">${m.gh}<span>:</span>${m.ga}</div><button type="button" class="mmplus pr" data-mm-plus="${m.away}" aria-label="Гол, ${esc(tName(m.away))}">${PLUS}</button><span class="mmn r">${esc(tName(m.away))}${badge(m.away)}</span></div>`;
     if (MM.tab === 'line') {
-      const row = (t, n, b) => { const gk = (team(t).players.find(p => p.nick === n) || {}).role === 'gk', on = MM.sel && MM.sel.t === t && MM.sel.n === n;
-        return `<button type="button" class="mmp${b ? ' b' : ''}" data-mm-p="${esc(t)}|${esc(n)}" aria-pressed="${on}"><i class="cav">${ICON_P}${AVI(FX.PL[n])}</i><b>${esc(who(n))}</b>${gk ? '<span class="mmgk" title="Вратарь">🧤</span>' : ''}</button>`; };
-      const col = t => { const bn = bench(t), sb = m.subs.map((x, i) => [x, i]).filter(([x]) => x.team === t);
-        return `<div class="mmlc"><h4>${badge(t)}${esc(tName(t))}</h4><div class="mmpl">${m.on[t].map(n => row(t, n)).join('')}</div>
-          ${bn.length ? `<p class="mmlh">Запасные</p><div class="mmpl">${bn.map(n => row(t, n, 1)).join('')}</div>` : '<p class="sub mmlh">Запасных нет</p>'}
+      const ev = (t, n) => { const g = m.goals.filter(x => x.team === t && x.scorer === n).length, as = m.goals.filter(x => x.team === t && x.assist === n && x.scorer !== OG).length,
+          sin = m.subs.some(x => x.team === t && x.in === n && m.on[t].includes(n)), sout = m.subs.some(x => x.team === t && x.out === n && !m.on[t].includes(n));
+        let h = g > 3 ? `<i class="eb">${BALL}</i><b>×${g}</b>` : `<i class="eb">${BALL}</i>`.repeat(g);
+        if (as) h += `<i class="eb bt">${BOOT}</i>${as > 1 ? `<b>×${as}</b>` : ''}`;
+        if (sin) h += '<i class="eb in" title="Вышел на замену">↑</i>'; if (sout) h += '<i class="eb out" title="Заменён">↓</i>';
+        return h ? `<span class="ppe">${h}</span>` : ''; };
+      const pp = (t, n, a, b) => `<button type="button" class="pp" style="--a:${a}%;--b:${b}%;--c:${BIB[t] || '#999'}" data-mm-pp="${esc(t)}|${esc(n)}"><span class="ppa"><i class="cav">${ICON_P}${AVI(FX.PL[n])}</i>${ev(t, n)}</span><span class="ppn">${esc(nm(n))}</span></button>`;
+      const half = (t, home) => { const by = layout(t), col = {gk: 6, def: 19, mid: 31, att: 43}; let h = '';
+        for (const k of ['gk', 'def', 'mid', 'att']) by[k].forEach((n, i) => { h += pp(t, n, home ? col[k] : 100 - col[k], (i + 1) / (by[k].length + 1) * 100); });
+        return h; };
+      const lab = (t, c) => `<div class="mmtl ${c}">${badge(t)}${esc(tName(t))}</div>`;
+      const brow = (t, n) => `<button type="button" class="mmp b" data-mm-pp="${esc(t)}|${esc(n)}"><i class="cav">${ICON_P}${AVI(FX.PL[n])}</i><b>${esc(who(n))}</b>${ev(t, n)}</button>`;
+      const bcol = t => { const bn = bench(t), sb = m.subs.map((x, i) => [x, i]).filter(([x]) => x.team === t);
+        return `<div class="mmlc"><h4>${badge(t)}${esc(tName(t))}</h4>${bn.length ? `<div class="mmpl">${bn.map(n => brow(t, n)).join('')}</div>` : '<p class="sub mmlh">Запасных нет</p>'}
           ${sb.length ? `<p class="mmlh">Замены</p><ul class="mmsub">${sb.map(([x, i]) => `<li><span class="mmat">${mmss(x.at * 1000)}</span><span><b>${esc(nm(x.in))}</b> вместо ${esc(nm(x.out))}</span><button type="button" class="mmx" data-mm-unsub="${i}" aria-label="Отменить замену">×</button></li>`).join('')}</ul>` : ''}</div>`; };
-      const any = bench(m.home).length || bench(m.away).length;
       $('#admm-b').innerHTML = `<div class="mmmini"><b id="mm-t">00:00</b><span id="mm-left"></span><span class="mmms">${m.gh}:${m.ga}</span></div>
-        ${any ? `<p class="sub mmhint">${MM.sel ? 'Теперь нажми, кого поставить вместо него' : 'Для замены нажми на игрока на поле, потом на запасного'}</p>` : ''}
-        <div class="mmlines">${col(m.home)}${col(m.away)}</div>`;
+        <p class="sub mmhint">Нажми на игрока, чтобы поменять позицию или сделать замену</p>
+        <div class="mmfield">${lab(m.home, 'h')}${lab(m.away, 'a')}<div class="mmpitch">${PITCH}${half(m.home, 1)}${half(m.away, 0)}</div></div>
+        <p class="mmlh mmbh">Запасные</p><div class="mmlines">${bcol(m.home)}${bcol(m.away)}</div>`;
     } else $('#admm-b').innerHTML = `
       <div class="mmtime"><div class="mmclock"><b id="mm-t">00:00</b><span id="mm-left"></span></div><div class="mmline"><i id="mm-bar"></i></div><div class="mmtb">${btns}</div></div>
       ${score}
@@ -2557,6 +2607,12 @@ window.FFFX = {get D() { return D; }, get N() { return N; }, get PL() { return P
     mmTime();
   }
   function mmPick() {
+    if (MM.pick.ask) return `<div class="mmsh mmask"><div class="adqb"><p>${MM.pick.ask}</p><div class="adqa"><button type="button" class="adqy" data-mm-q="y">Выйти без сохранения</button><button type="button" class="adqn" data-mm-q="n">Остаться</button></div></div></div>`;
+    if (MM.pick.pl) { const {t, n} = MM.pick.pl, on = MM.m.on[t].includes(n), r = roleOf(n), others = on ? bench(t) : MM.m.on[t];
+      const ro = ROLES.map(([k, l]) => `<button type="button" data-mm-role="${k}" aria-pressed="${r === k}">${l}</button>`).join('');
+      return `<div class="mmsh"><div class="adshb"><div class="adshh"><b>${badge(t)}${esc(nm(n))}</b><button type="button" class="adshx" data-mm-x>Готово</button></div>
+        <div class="adshl"><p class="mmlh">Позиция</p><div class="mmroles">${ro}</div>
+        ${others.length ? `<p class="mmlh">${on ? 'Заменить на' : 'Выпустить вместо'}</p>${others.map(x => `<button type="button" class="adshp" data-mm-swap="${esc(x)}"><i class="cav">${ICON_P}${AVI(FX.PL[x])}</i><b>${esc(who(x))}</b><span class="sub">${RN[roleOf(x)]}</span></button>`).join('')}` : on ? '<p class="sub mmlh">Запасных нет</p>' : ''}</div></div></div>`; }
     const {gi, step} = MM.pick, g = MM.m.goals[gi], t = st.teams.find(x => x.color === g.team) || {players: []};
     const on = MM.m.on[g.team] || [], ps = [...on, ...roster(g.team).filter(n => !on.includes(n))].filter(n => step === 'scorer' || n !== g.scorer);
     const opt = (v, label, on) => `<button type="button" class="adshp" data-mm-pick="${esc(v)}" aria-pressed="${!!on}"><b>${label}</b><i class="ck" aria-hidden="true"></i></button>`;
@@ -2574,13 +2630,15 @@ window.FFFX = {get D() { return D; }, get N() { return N; }, get PL() { return P
     const q = s => ev.target.closest(s);
     let x;
     if ((x = q('[data-mm-pick]'))) return mmPickTap(x.dataset.mmPick);
-    if (q('.mmsh') && !q('.adshb')) { MM.pick = null; return mmDraw(); }
+    if ((x = q('[data-mm-q]'))) { if (x.dataset.mmQ === 'y') return mmLeave(true); MM.pick = null; return mmDraw(); }
+    if ((x = q('[data-mm-role]'))) { MM.roles[MM.pick.pl.n] = x.dataset.mmRole; return mmDraw(); }
+    if ((x = q('[data-mm-swap]'))) { const {t, n} = MM.pick.pl, on = MM.m.on[t], o = x.dataset.mmSwap, out = on.includes(n) ? n : o, inn = out === n ? o : n;
+      on[on.indexOf(out)] = inn; MM.m.subs.push({team: t, out, in: inn, at: Math.round(elapsed() / 1000)}); MM.pick = null; return mmDraw(); }
+    if ((x = q('[data-mm-x]'))) { MM.pick = null; return mmDraw(); }
+    if ((x = q('[data-mm-pp]'))) { const [t, n] = x.dataset.mmPp.split('|'); MM.pick = {pl: {t, n}}; return mmDraw(); }
+    if (q('.mmsh') && !q('.adshb') && !q('.adqb')) { MM.pick = null; return mmDraw(); }
     if ((x = q('[data-mm-plus]'))) { MM.m.goals.push({team: x.dataset.mmPlus, scorer: null, assist: null, at: Math.round(elapsed() / 1000)}); MM.pick = {gi: MM.m.goals.length - 1, step: 'scorer'}; return mmDraw(); }
-    if ((x = q('[data-mm-tab]'))) { MM.tab = x.dataset.mmTab; MM.sel = null; return mmDraw(); }
-    if ((x = q('[data-mm-p]'))) { const [t, n] = x.dataset.mmP.split('|'), on = MM.m.on[t], s0 = MM.sel;
-      if (!s0 || s0.t !== t || s0.n === n || on.includes(s0.n) === on.includes(n)) MM.sel = s0 && s0.t === t && s0.n === n ? null : {t, n};
-      else { const out = on.includes(n) ? n : s0.n, inn = out === n ? s0.n : n; on[on.indexOf(out)] = inn; MM.m.subs.push({team: t, out, in: inn, at: Math.round(elapsed() / 1000)}); MM.sel = null; }
-      return mmDraw(); }
+    if ((x = q('[data-mm-tab]'))) { MM.tab = x.dataset.mmTab; return mmDraw(); }
     if ((x = q('[data-mm-unsub]'))) { const i = +x.dataset.mmUnsub, sb = MM.m.subs[i], on = MM.m.on[sb.team];
       if (on.includes(sb.in) && !on.includes(sb.out)) on[on.indexOf(sb.in)] = sb.out; MM.m.subs.splice(i, 1); return mmDraw(); }
     if ((x = q('[data-mm-del]'))) { MM.m.goals.splice(+x.dataset.mmDel, 1); return mmDraw(); }
@@ -2590,8 +2648,9 @@ window.FFFX = {get D() { return D; }, get N() { return N; }, get PL() { return P
       else if (a === 'run' || a === 'resume') { tmr.t0 = now; tmr.run = true; tmr.done = false; tmr.started = true; wakeOn(); }
       else if (a === 'end') { if (tmr.run) tmr.acc += now - tmr.t0; tmr.run = false; tmr.done = true; wakeOff(); }
       tSave(); return mmDraw(); }
-    if (q('#admm-cancel')) return mmClose();
-    if (q('#admm-save')) { const m = st.matches[MM.mi]; Object.assign(m, MM.m); if (tmr.done || !tmr.run) m.dur = Math.round(elapsed() / 1000);
+    if (q('#admm-cancel')) return mmLeave();
+    if (q('#admm-save')) { const m = st.matches[MM.mi]; Object.assign(m, MM.m);
+      for (const tc of [m.home, m.away]) for (const p of team(tc).players) if (p.nick in MM.roles) p.role = MM.roles[p.nick]; if (tmr.done || !tmr.run) m.dur = Math.round(elapsed() / 1000);
       if (tmr.done) { tmr = null; tSave(); } mark(); mmClose(); draw(); return save(); }
   }
 
@@ -2675,7 +2734,7 @@ window.FFFX = {get D() { return D; }, get N() { return N; }, get PL() { return P
     document.addEventListener('visibilitychange', () => { if (MM && document.visibilityState === 'visible') { mmTime(); wakeOn(); } });
     $('#adsh-q').addEventListener('input', () => { drawSheet(); $('#adsh-l').scrollTop = 0; });
     $('#adsh').addEventListener('click', ev => { if (ev.target.id === 'adsh' || ev.target.closest('#adsh-x')) return sheetClose(); const p = ev.target.closest('[data-sp]'); if (p) sheetTap(p.dataset.sp); });
-    $('#adm').addEventListener('cancel', ev => { ev.preventDefault(); if (!$('#adq').hidden) askDone(false); else if (MM) { if (MM.pick) { MM.pick = null; mmDraw(); } else mmClose(); } else if (sh) sheetClose(); else close(); });
+    $('#adm').addEventListener('cancel', ev => { ev.preventDefault(); if (!$('#adq').hidden) askDone(false); else if (MM) { if (MM.pick) { MM.pick = null; mmDraw(); } else mmLeave(); } else if (sh) sheetClose(); else close(); });
     $('#adq-y').addEventListener('click', () => askDone(true));
     $('#adq-n').addEventListener('click', () => askDone(false));
     $('#adm-save').addEventListener('click', save);
