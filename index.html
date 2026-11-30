@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="fff-build" content="05db4236af">
+<meta name="fff-build" content="1c6d15c999">
 <title>FFF · Friends For Friends</title>
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#0d0d0d">
@@ -400,6 +400,27 @@ h1,h2,h3,h4,.plh{text-wrap:balance}
 .amgo::before{content:"";width:0;height:0;border-left:7px solid currentColor;border-top:4.5px solid transparent;border-bottom:4.5px solid transparent}
 .amgo:hover{color:var(--ink);background:rgba(255,255,255,.12)}
 .admatches.fold .amact{display:none}
+/* matches as a table: one row per match */
+.admatches,.admatches.fold{display:flex;flex-direction:column;gap:6px}
+.admatch,.admatches.fold .admatch{display:grid;grid-template-columns:32px 24px minmax(0,200px) 64px minmax(0,200px) 1fr auto;grid-template-areas:"hd nm th sc ta . ic";align-items:center;column-gap:10px;padding:6px 8px 6px 6px;border-radius:14px;font-size:15px}
+.admatch .hnd{margin:0;grid-area:hd}
+.amn{grid-area:nm;color:var(--sub);font-weight:600;text-align:center}
+.admatch .tm{grid-area:th;display:flex;align-items:center;justify-content:flex-end;gap:7px;min-width:0;white-space:nowrap}.admatch .tm>span{overflow:hidden;text-overflow:ellipsis}
+.admatch .tm.r{grid-area:ta;justify-content:flex-start}
+.scv{grid-area:sc;display:flex;justify-content:center;gap:3px;font:700 17px Onest,system-ui,sans-serif;font-variant-numeric:tabular-nums}.scv i{font-style:normal}.scv span{color:var(--sub)}
+.amic{grid-area:ic;display:flex;gap:6px}
+.aic{width:40px;height:40px;border:0;border-radius:50%;display:grid;place-items:center;cursor:pointer;background:rgba(255,255,255,.08);color:var(--ink);padding:0}
+.aic svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.aic svg.wh{fill:currentColor;stroke:none;width:22px;height:22px}
+.aic.go{background:var(--mint);color:#10241a}.aic.del{background:rgba(255,107,85,.14);color:#ff9d8f}
+.aic:hover{filter:brightness(1.12)}.aic:active{transform:scale(.94)}
+.admatches.fold .amic{visibility:hidden}
+.admatches .admadd{margin-top:4px}
+@media (max-width:600px){.admatch,.admatches.fold .admatch{grid-template-columns:26px 18px minmax(0,1fr) 22px auto;grid-template-areas:"hd nm th sc ic" "hd nm ta sc ic";column-gap:8px;row-gap:3px;font-size:14.5px;padding:8px 8px 8px 4px}
+  .admatch .hnd{width:26px}.admatch .tm{justify-content:flex-start}.admatch .tm.r{flex-direction:row-reverse;justify-content:flex-end}
+  .scv{flex-direction:column;align-items:center;gap:3px;line-height:1.25;font-size:16px}.scv span{display:none}
+  .amic{gap:5px}.aic{width:36px;height:36px}.aic svg{width:18px;height:18px}.aic svg.wh{width:20px;height:20px}
+  .admatches.fold .admatch{padding:3px 8px 3px 4px}}
 /* the live match screen over the whole admin window */
 .admm{position:absolute;inset:0;z-index:7;display:flex;flex-direction:column;background:#151515;border-radius:inherit;opacity:0;transform:translateY(12px);transition:opacity .2s var(--e-std),transform .25s var(--e-in)}
 .admm.in{opacity:1;transform:none}
@@ -2376,12 +2397,13 @@ window.FFFX = {get D() { return D; }, get N() { return N; }, get PL() { return P
     dirty = false; showDiff = false; if (sh) sheetClose(); dlgClose($('#adm'));
   }
   // our own question sheet (the built-in browser of the Claude app does not show the browser's confirm)
-  function confirmAsk(text, yes, onYes) {
-    ask = onYes; $('#adq-t').textContent = text; $('#adq-y').textContent = yes;
+  let askNo = null;
+  function confirmAsk(text, yes, onYes, no, onNo) {
+    ask = onYes; askNo = onNo || null; $('#adq-t').textContent = text; $('#adq-y').textContent = yes; $('#adq-n').textContent = no || 'Нет, посмотреть какие';
     const q = $('#adq'); q.hidden = false; q.offsetWidth; q.classList.add('in'); $('#adq-n').focus({preventScroll: true});
   }
-  function askDone(ok) { const q = $('#adq'); q.classList.remove('in'); setTimeout(() => { q.hidden = true; }, 180); const f = ask; ask = null;
-    if (ok) f && f(); else { showDiff = true; foot(); } }
+  function askDone(ok) { const q = $('#adq'); q.classList.remove('in'); setTimeout(() => { q.hidden = true; }, 180); const f = ask, n = askNo; ask = null; askNo = null;
+    if (ok) f && f(); else if (n) n(); else { showDiff = true; foot(); } }
 
   // ---- what is not saved yet, in words
   function changes() {
@@ -2433,16 +2455,14 @@ window.FFFX = {get D() { return D; }, get N() { return N; }, get PL() { return P
       const list = t.players.map(p => p.nick).filter(n => k === 'scorer' || n !== g.scorer);
       return `<select data-m="${mi}" data-g="${gi}" data-k="${k}" aria-label="${k === 'scorer' ? 'Кто забил' : 'Кто отдал пас'}"><option value="">${k === 'scorer' ? 'Кто забил?' : 'Без паса'}</option>${list.map(n => `<option value="${esc(n)}"${n === v ? ' selected' : ''}>${esc(who(n))}</option>`).join('')}${k === 'scorer' ? `<option value="${OG}"${v === OG ? ' selected' : ''}>Автогол соперника</option>` : ''}${v && v !== OG && !list.includes(v) ? `<option value="${esc(v)}" selected>${esc(who(v))} — не в составе</option>` : ''}</select>`; };
     const step = (mi, side, v) => `<span class="stp"><button type="button" data-sc="${mi}" data-side="${side}" data-d="-1" aria-label="Минус гол"${v ? '' : ' disabled'}>−</button><b>${v}</b><button type="button" data-sc="${mi}" data-side="${side}" data-d="1" aria-label="Плюс гол">+</button></span>`;
-    const ms = st.matches.map((m, mi) => { const away = g => g.team === m.away && m.home !== m.away;
-      return `<div class="admatch" data-mi="${mi}"><div class="amh"><button type="button" class="hnd" data-h="${mi}" aria-label="Перетащить матч ${mi + 1}"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 6h12M4 10h12M4 14h12"/></svg></button><b>${mi + 1}</b>
-        <span class="tm">${badge(m.home)}${esc(tName(m.home))}</span><button type="button" class="scb${openScore === m.n ? ' on' : ''}" data-open="${m.n}" aria-label="Изменить счёт">${m.gh}:${m.ga}</button><span class="tm r">${esc(tName(m.away))}${badge(m.away)}</span></div>
-        ${openScore === m.n ? `<div class="sced">${step(mi, 'gh', m.gh)}<span class="sub">счёт</span>${step(mi, 'ga', m.ga)}</div>` : ''}
-        ${m.goals.length ? `<div class="agl">${m.goals.map((g, gi) => `<div class="adgoal${away(g) ? ' aw' : ''}" data-gi="${gi}"><button type="button" class="hnd ghnd" aria-label="Перетащить гол ${gi + 1}"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 7h10M5 10h10M5 13h10"/></svg></button>${badge(g.team)}<div class="gs">${sel1(g, mi, gi, 'scorer')}${g.scorer === OG ? '<span class="sub og">автогол, без паса</span>' : sel1(g, mi, gi, 'assist')}</div></div>`).join('')}</div>` : '<p class="sub" style="margin:8px 0 0">Голов не было</p>'}
-        <div class="amact"><button type="button" class="amgo" data-go="${mi}">${m.dur ? 'Открыть матч' : 'Играть матч'}</button>${e.dummy || m.gh + m.ga === 0 ? `<button type="button" class="admdel" data-del="${mi}">Убрать матч</button>` : ''}</div></div>`; }).join('') + `<button type="button" class="admadd" id="adm-addm">+ Добавить матч</button>`;
+    // one row per match: handle, number, teams and score, then «play» (whistle), «about the match» and «remove»; the score changes only inside the match
+    const ms = st.matches.map((m, mi) => `<div class="admatch" data-mi="${mi}"><button type="button" class="hnd" data-h="${mi}" aria-label="Перетащить матч ${mi + 1}"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 6h12M4 10h12M4 14h12"/></svg></button><b class="amn">${mi + 1}</b>
+        <span class="tm">${badge(m.home)}<span>${esc(tName(m.home))}</span></span><b class="scv"><i>${m.gh}</i><span>:</span><i>${m.ga}</i></b><span class="tm r"><span>${esc(tName(m.away))}</span>${badge(m.away)}</span>
+        <span class="amic"><button type="button" class="aic go" data-go="${mi}" title="Играть матч" aria-label="Играть матч ${mi + 1}">${WHISTLE}</button><button type="button" class="aic" data-go="${mi}" title="О матче" aria-label="О матче ${mi + 1}"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.5M12 7.6v.3"/></svg></button><button type="button" class="aic del" data-del="${mi}" title="Убрать матч" aria-label="Убрать матч ${mi + 1}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 7h15M9.5 7V4.8h5V7M6.8 7l.9 12.2h8.6l.9-12.2M10.2 10.8v5M13.8 10.8v5"/></svg></button></span></div>`).join('') + `<button type="button" class="admadd" id="adm-addm">+ Добавить матч</button>`;
     $('#adm-b').innerHTML = tabs + `
       <h3 class="adh">Составы и позиции</h3><p class="adnote">Нажми на нападение, защиту или ворота и выбери игроков из списка. Ещё игрока можно перетащить в зону или в другую команду. Крестик убирает из состава.</p>
       <div class="adteams">${teams}</div>
-      <h3 class="adh">Матчи, голы и передачи</h3><p class="adnote">Порядок матчей и голов меняется за значок с тремя полосками. Нажми на счёт, чтобы его изменить, строк для голов станет столько же.</p><div class="admatches" id="adm-ms">${ms}</div>`;
+      <h3 class="adh">Матчи, голы и передачи</h3><p class="adnote">Порядок матчей меняется за три полоски. Счёт, голы и передачи ставятся внутри матча: нажми на свисток или на «о&nbsp;матче».</p><div class="admatches" id="adm-ms">${ms}</div>`;
     foot();
   }
 
@@ -2528,6 +2548,7 @@ window.FFFX = {get D() { return D; }, get N() { return N; }, get PL() { return P
 
   // ---- live match screen: timer 0 → 8:00 (more is extra time), + goal → who scored → who assisted, goals in the order they came
   const LEN = 8 * 60e3, TKEY = 'fffMatchTimer';
+  const WHISTLE = '<svg class="wh" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="14.5" r="6.2"/><rect x="9" y="8.3" width="12.5" height="4.8" rx="1.2"/><circle cx="9" cy="14.5" r="2.1" style="fill:var(--mint)"/><path d="M5.2 9.6L3.6 5.6" style="fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round"/></svg>';
   let MM = null, tmr = null, tick = null, wake = null;
   const tLoad = () => { try { return JSON.parse(localStorage.getItem(TKEY) || 'null'); } catch (e) { return null; } };
   const tSave = () => { try { tmr ? localStorage.setItem(TKEY, JSON.stringify(tmr)) : localStorage.removeItem(TKEY); } catch (e) {} };
@@ -2770,9 +2791,10 @@ window.FFFX = {get D() { return D; }, get N() { return N; }, get PL() { return P
       const op = ev.target.closest('[data-open]'); if (op) { openScore = openScore === +op.dataset.open ? null : +op.dataset.open; return draw(); }
       const sc = ev.target.closest('[data-sc]'); if (sc) return score(+sc.dataset.sc, sc.dataset.side, +sc.dataset.d);
       const go = ev.target.closest('[data-go]'); if (go) return mmOpen(+go.dataset.go);
-      const del = ev.target.closest('[data-del]'); if (del) { st.matches.splice(+del.dataset.del, 1); mark(); return draw(); }
+      const del = ev.target.closest('[data-del]'); if (del) { const i = +del.dataset.del, m = st.matches[i], rm = () => { st.matches.splice(i, 1); mark(); draw(); };
+        return m.goals.length || m.gh + m.ga || m.dur ? confirmAsk(`Убрать матч ${i + 1} (${tName(m.home)} — ${tName(m.away)}, ${m.gh}:${m.ga})? Голы этого матча тоже уберутся.`, 'Да, убрать', rm, 'Нет, оставить', () => {}) : rm(); }
       if (ev.target.closest('#adm-addm')) { const cs = st.teams.map(t => t.color), k = st.matches.length, n = Math.max(0, ...st.matches.map(m => m.n), ...base.matches.map(m => m.n)) + 1;
-        const [a, b] = cs.length === 3 ? ROT[k % 6] : [0, 1 % Math.max(cs.length, 1)]; st.matches.push({n, home: cs[a], away: cs[b] ?? cs[a], gh: 0, ga: 0, goals: []}); openScore = n; mark(); return draw(); }
+        const [a, b] = cs.length === 3 ? ROT[k % 6] : [0, 1 % Math.max(cs.length, 1)]; st.matches.push({n, home: cs[a], away: cs[b] ?? cs[a], gh: 0, ga: 0, goals: []}); mark(); return draw(); }
       const ap = ev.target.closest('[data-addp]'); if (ap) return sheet(+ap.dataset.addp, null, true);
       const z = ev.target.closest('.adzone'); if (z && !ev.target.closest('.ach')) { if (sel) return move(sel, +z.dataset.t, z.dataset.r); if (z.dataset.r && Date.now() - dropT > 400) return sheet(+z.dataset.t, z.dataset.r); }
     });
