@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="fff-build" content="33608cf63f">
+<meta name="fff-build" content="85f2a20710">
 <title>FFF · Friends For Friends</title>
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#0d0d0d">
@@ -442,6 +442,11 @@ h1,h2,h3,h4,.plh{text-wrap:balance}
 .mmnone{margin:14px 2px}
 .mmsh{position:absolute;inset:0;z-index:2;display:flex;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.5)}
 .mmsh .adshb{transform:none;max-height:85%}
+/* on a tablet or a computer the pickers are cards in the middle, so they never sit on the window's edge or on its buttons */
+@media (min-width:701px){.adsh,.mmsh{align-items:center;padding:24px}
+  .adshb,.mmsh .adshb{border-radius:24px;max-height:min(640px,82%);padding-bottom:14px;box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 24px 60px rgba(0,0,0,.55)}
+  .adshb::before{display:none}.adshh{padding-top:8px}
+  .adshb{transform:translateY(16px) scale(.97)}}
 @media (max-width:600px){.mmscore{grid-template-columns:1fr auto auto auto 1fr;grid-template-areas:"nl nl nl nr nr" ". pl sc pr .";row-gap:12px}}
 @media (max-width:520px){.mmclock b{font-size:46px}.mmsc{font-size:50px}.mmsw button{padding:0 12px}}
 .mmmini{display:flex;align-items:baseline;gap:10px;padding:2px 2px 6px}.mmmini b{font:600 32px/1 Oswald,"Arial Narrow",sans-serif;font-variant-numeric:tabular-nums}.mmmini b.over{color:var(--coral)}
