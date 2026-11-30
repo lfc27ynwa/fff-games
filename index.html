@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="fff-build" content="5a1f94a111">
+<meta name="fff-build" content="7154c79942">
 <title>FFF · Friends For Friends</title>
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#0d0d0d">
@@ -2339,12 +2339,13 @@ window.FFFX = {get D() { return D; }, get N() { return N; }, get PL() { return P
   const COUNT_FROM = '2026-12-01';   // goals, assists and positions go into the stats from the first game day of December 2026
   // the next regular game day (Mon, Wed, Fri) that has no post yet: an empty template with three teams and the usual 12 matches
   const ROT = [[0, 2], [1, 2], [1, 0], [2, 0], [2, 1], [0, 1]];
+  // the line-ups of a game day are out (data.today): the template takes those teams, keepers and the usual match order
+  const fromToday = T => { const tm = T.current.teams.map(x => ({color: x.color, name: x.name, players: [...x.players], gk: [...(x.gk || [])]}));
+    const order = (T.current.pred?.matches || []).map(m => [m.a, m.b]), rot = order.length === 12 ? order : [...ROT, ...ROT];
+    return {date: T.date, slot: 'main', kind: 'regular', dummy: true, lineup: true, teams: tm, matches: rot.map(([a, b]) => [tm[a].color, tm[b].color, 0, 0])}; };
   const upcoming = () => { const t = tday(), have = new Set(FX.D.evenings.map(e => e.date));
-    // the line-ups of the coming game day are out (data.today): the template takes those teams, keepers and the usual match order
     const T = FX.D.today;
-    if (T && T.date >= t && !have.has(T.date)) { const tm = T.current.teams.map(x => ({color: x.color, name: x.name, players: [...x.players], gk: [...(x.gk || [])]}));
-      const order = (T.current.pred?.matches || []).map(m => [m.a, m.b]), rot = order.length === 12 ? order : [...ROT, ...ROT];
-      return {date: T.date, slot: 'main', kind: 'regular', dummy: true, lineup: true, teams: tm, matches: rot.map(([a, b]) => [tm[a].color, tm[b].color, 0, 0])}; }
+    if (T && T.date >= t && !have.has(T.date)) return fromToday(T);
     for (let k = 0; k <= 7; k++) { const d = addD(t, k), wd = new Date(d + 'T12:00:00Z').getUTCDay(); if ([1, 3, 5].includes(wd) && !have.has(d) && !(k === 0 && false)) {
       const teams = [['red', 'Красные'], ['blue', 'Синие'], ['white', 'Белые']].map(([color, name]) => ({color, name, players: [], gk: []}));
       return {date: d, slot: 'main', kind: 'regular', dummy: true, teams, matches: [...ROT, ...ROT].map(([a, b]) => [teams[a].color, teams[b].color, 0, 0])}; } }
@@ -2354,7 +2355,9 @@ window.FFFX = {get D() { return D; }, get N() { return N; }, get PL() { return P
     const t = tday(), from = addD(t, -WINDOW);
     if (!UP || UP.date < t) UP = upcoming();
     const played = FX.D.evenings.filter(e => e.date >= from && e.date <= t && e.teams.length && (e.matches || []).length);
-    return [...(UP ? [UP] : []), ...played].sort((a, b) => (b.date + b.slot).localeCompare(a.date + a.slot));
+    // a day already played but not yet on the site (its table is not in yet) stays in the admin with its line-ups and whatever was saved
+    const T = FX.D.today, past = T && T.date < t && T.date >= from && !played.some(e => e.date === T.date) ? [fromToday(T)] : [];
+    return [...(UP ? [UP] : []), ...past, ...played].sort((a, b) => (b.date + b.slot).localeCompare(a.date + a.slot));
   };
   // goal rows follow the score but keep the order they were put in (a lower score drops that team's last goals)
   const goalsFor = (m, old) => { const need = {[m.home]: m.gh, [m.away]: (m.home === m.away ? m.gh : 0) + m.ga}, cnt = {}, out = [];
