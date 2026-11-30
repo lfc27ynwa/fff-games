@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="fff-build" content="0365a5af30">
+<meta name="fff-build" content="33608cf63f">
 <title>FFF · Friends For Friends</title>
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#0d0d0d">
@@ -410,6 +410,9 @@ h1,h2,h3,h4,.plh{text-wrap:balance}
 .admmb{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;padding:4px 20px 20px;position:relative}
 .admmf{display:flex;justify-content:space-between;gap:12px;padding:10px 20px 10px;border-top:1px solid rgba(255,255,255,.08)}
 @media (max-width:700px){.admmf{padding-bottom:calc(10px + env(safe-area-inset-bottom,0px))}}
+.mmfl{display:flex;gap:8px;min-width:0}#adm .mmrst{background:rgba(255,107,85,.16);color:#ff9d8f;box-shadow:none}
+@media (max-width:440px){.admmf{gap:8px;padding-left:12px;padding-right:12px}.admmf .admx,.admmf .fgo{padding:0 12px;font-size:14px}}
+.admmf button{white-space:nowrap}@media (max-width:380px){.admmf{gap:6px;padding-left:10px;padding-right:10px}.mmfl{gap:6px}.admmf .admx,.admmf .fgo{padding:0 9px;font-size:13px}}
 @media (min-width:701px){.admf{padding-bottom:10px;padding-top:10px}}
 .mmtime{border-radius:20px;background:rgba(255,255,255,.05);padding:14px 16px 16px}
 .mmclock{display:flex;align-items:baseline;gap:10px}
@@ -2540,8 +2543,15 @@ window.FFFX = {get D() { return D; }, get N() { return N; }, get PL() { return P
   // «Отменить и выйти»: nothing is kept, the timer goes back to where it was when the match was opened, so an unsaved match waits for the starting whistle again
   function mmLeave(force) {
     const changed = JSON.stringify([MM.m, MM.roles]) !== MM.m0, moved = JSON.stringify(tmr) !== JSON.stringify(MM.tmr0), live = tmr && tmr.run;
-    if (!force && (changed || moved || live)) { MM.pick = {ask: live ? 'Матч ещё идёт, и результаты не сохранены. Точно выйти?' : 'Результаты не сохранены. Точно выйти?'}; return mmDraw(); }
+    if (!force && (changed || moved || live)) { MM.pick = {ask: live ? 'Матч ещё идёт, и результаты не сохранены. Точно выйти?' : 'Результаты не сохранены. Точно выйти?', yes: 'Выйти без сохранения', no: 'Остаться', act: 'leave'}; return mmDraw(); }
     tmr = MM.tmr0.started ? MM.tmr0 : null; tSave(); mmClose();
+  }
+  // «Сбросить»: the match starts over — the timer back to 00:00 before the whistle, no goals, no substitutions, the starting line-up; kept after «Сохранить»
+  function mmReset() {
+    const m = st.matches[MM.mi];
+    tmr = {k: cur + '#' + m.n, acc: 0, t0: Date.now(), run: false, done: false, started: false}; MM.tmr0 = clone(tmr); tSave(); wakeOff();
+    MM.m.goals = []; MM.m.subs = []; for (const t of [m.home, m.away]) MM.m.on[t] = fitOn(t, prevOn(MM.mi, t));
+    MM.pick = null; mmDraw();
   }
   // who is on the pitch: 6 players (keeper, defence, attack first), the rest wait on the bench; a match starts with the line-up the previous match of that team ended with
   const ORD = ['gk', 'def', 'att', ''], team = t => st.teams.find(x => x.color === t) || {players: []};
@@ -2607,7 +2617,7 @@ window.FFFX = {get D() { return D; }, get N() { return N; }, get PL() { return P
     mmTime();
   }
   function mmPick() {
-    if (MM.pick.ask) return `<div class="mmsh mmask"><div class="adqb"><p>${MM.pick.ask}</p><div class="adqa"><button type="button" class="adqy" data-mm-q="y">Выйти без сохранения</button><button type="button" class="adqn" data-mm-q="n">Остаться</button></div></div></div>`;
+    if (MM.pick.ask) return `<div class="mmsh mmask"><div class="adqb"><p>${MM.pick.ask}</p><div class="adqa"><button type="button" class="adqy" data-mm-q="y">${MM.pick.yes}</button><button type="button" class="adqn" data-mm-q="n">${MM.pick.no}</button></div></div></div>`;
     if (MM.pick.pl) { const {t, n} = MM.pick.pl, on = MM.m.on[t].includes(n), r = roleOf(n), others = on ? bench(t) : MM.m.on[t];
       const ro = ROLES.map(([k, l]) => `<button type="button" data-mm-role="${k}" aria-pressed="${r === k}">${l}</button>`).join('');
       return `<div class="mmsh"><div class="adshb"><div class="adshh"><b>${badge(t)}${esc(nm(n))}</b><button type="button" class="adshx" data-mm-x>Готово</button></div>
@@ -2630,7 +2640,7 @@ window.FFFX = {get D() { return D; }, get N() { return N; }, get PL() { return P
     const q = s => ev.target.closest(s);
     let x;
     if ((x = q('[data-mm-pick]'))) return mmPickTap(x.dataset.mmPick);
-    if ((x = q('[data-mm-q]'))) { if (x.dataset.mmQ === 'y') return mmLeave(true); MM.pick = null; return mmDraw(); }
+    if ((x = q('[data-mm-q]'))) { if (x.dataset.mmQ === 'y') return MM.pick.act === 'reset' ? mmReset() : mmLeave(true); MM.pick = null; return mmDraw(); }
     if ((x = q('[data-mm-role]'))) { MM.roles[MM.pick.pl.n] = x.dataset.mmRole; return mmDraw(); }
     if ((x = q('[data-mm-swap]'))) { const {t, n} = MM.pick.pl, on = MM.m.on[t], o = x.dataset.mmSwap, out = on.includes(n) ? n : o, inn = out === n ? o : n;
       on[on.indexOf(out)] = inn; MM.m.subs.push({team: t, out, in: inn, at: Math.round(elapsed() / 1000)}); MM.pick = null; return mmDraw(); }
@@ -2649,6 +2659,7 @@ window.FFFX = {get D() { return D; }, get N() { return N; }, get PL() { return P
       else if (a === 'end') { if (tmr.run) tmr.acc += now - tmr.t0; tmr.run = false; tmr.done = true; wakeOff(); }
       tSave(); return mmDraw(); }
     if (q('#admm-cancel')) return mmLeave();
+    if (q('#admm-reset')) { MM.pick = {ask: 'Сбросить матч? Время станет 00:00, голы и замены этого матча удалятся.', yes: 'Сбросить', no: 'Не сбрасывать', act: 'reset'}; return mmDraw(); }
     if (q('#admm-save')) { const m = st.matches[MM.mi]; Object.assign(m, MM.m);
       for (const tc of [m.home, m.away]) for (const p of team(tc).players) if (p.nick in MM.roles) p.role = MM.roles[p.nick]; if (tmr.done || !tmr.run) m.dur = Math.round(elapsed() / 1000);
       if (tmr.done) { tmr = null; tSave(); } mark(); mmClose(); draw(); return save(); }
@@ -2728,7 +2739,7 @@ window.FFFX = {get D() { return D; }, get N() { return N; }, get PL() { return P
     $('#adl-x').addEventListener('click', () => dlgClose($('#adl')));
     $('#adm-x').addEventListener('click', () => close());
     $('#adm').insertAdjacentHTML('beforeend', '<div class="adsh" id="adsh" hidden role="dialog" aria-labelledby="adsh-t"><div class="adshb"><div class="adshh"><b id="adsh-t"></b><button type="button" class="adshx" id="adsh-x">Готово</button></div><label class="adshs" hidden><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="9" cy="9" r="6"/><path d="M13.5 13.5L18 18"/></svg><input type="search" id="adsh-q" placeholder="Имя или ник в телеге" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Поиск игрока"></label><div class="adshl" id="adsh-l"></div></div></div>');
-    $('#adm').insertAdjacentHTML('beforeend', '<div class="admm" id="admm" hidden role="dialog" aria-labelledby="admm-t"><div class="admmh"><b id="admm-t">Матч</b><div class="mmsw" id="admm-sw" role="group" aria-label="Что показать"></div></div><div class="admmb" id="admm-b"></div><div id="admm-p"></div><div class="admmf"><button type="button" class="admx" id="admm-cancel">Отменить и выйти</button><button type="button" class="fgo" id="admm-save">Сохранить</button></div></div>');
+    $('#adm').insertAdjacentHTML('beforeend', '<div class="admm" id="admm" hidden role="dialog" aria-labelledby="admm-t"><div class="admmh"><b id="admm-t">Матч</b><div class="mmsw" id="admm-sw" role="group" aria-label="Что показать"></div></div><div class="admmb" id="admm-b"></div><div id="admm-p"></div><div class="admmf"><div class="mmfl"><button type="button" class="admx mmrst" id="admm-reset">Сбросить</button><button type="button" class="admx" id="admm-cancel">Отменить и выйти</button></div><button type="button" class="fgo" id="admm-save">Сохранить</button></div></div>');
     $('#admm').addEventListener('click', mmTap);
     $('#admm').addEventListener('pointerdown', gdStart); addEventListener('pointermove', gdMove, {passive: false}); addEventListener('pointerup', gdEnd); addEventListener('pointercancel', gdEnd);
     document.addEventListener('visibilitychange', () => { if (MM && document.visibilityState === 'visible') { mmTime(); wakeOn(); } });
