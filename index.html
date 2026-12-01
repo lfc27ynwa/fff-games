@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="fff-build" content="2eb1fb97fa">
+<meta name="fff-build" content="9275229297">
 <title>FFF · Friends For Friends</title>
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#0d0d0d">
@@ -358,7 +358,7 @@ h1,h2,h3,h4,.plh{text-wrap:balance}
 /* admin v3: tabs, changes panel with header, action log */
 .admh{flex-wrap:wrap;row-gap:10px}
 .admtab{display:flex;gap:4px;padding:4px;border-radius:999px;background:rgba(255,255,255,.06);margin-right:auto;margin-left:14px}
-.admtab button{min-height:36px;padding:0 14px;border:0;border-radius:999px;background:transparent;color:var(--sub);font:600 14.5px Onest,system-ui,sans-serif;cursor:pointer}
+.admtab button{white-space:nowrap;flex:none;min-height:36px;padding:0 14px;border:0;border-radius:999px;background:transparent;color:var(--sub);font:600 14.5px Onest,system-ui,sans-serif;cursor:pointer}
 .admtab button[aria-pressed=true]{background:#f2f2f2;color:#111}
 .admh h2{flex:none}
 @media (max-width:560px){.admtab{order:3;margin:0;width:100%}.admtab button{flex:1}}
@@ -401,6 +401,21 @@ h1,h2,h3,h4,.plh{text-wrap:balance}
 .amgo::before{content:"";width:0;height:0;border-left:7px solid currentColor;border-top:4.5px solid transparent;border-bottom:4.5px solid transparent}
 .amgo:hover{color:var(--ink);background:rgba(255,255,255,.12)}
 .admatches.fold .amact{display:none}
+/* admin: visits and wishes */
+@media (max-width:700px){.admtab{overflow-x:auto;scrollbar-width:none;max-width:100%;order:3;margin:0;width:100%;box-sizing:border-box}.admh .admx{margin-left:auto}#adm-tabs>button{flex:0 0 auto!important}.admtab::-webkit-scrollbar{display:none}}
+.vskp{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0 18px}.vskp div{padding:12px 14px;border-radius:14px;background:rgba(255,255,255,.05)}
+.vskp b{display:block;font:800 24px Onest,system-ui,sans-serif}.vskp span{display:block;margin-top:2px;font:500 12px/1.3 Onest,system-ui,sans-serif;color:var(--sub)}
+@media (max-width:600px){.vskp{grid-template-columns:1fr 1fr}}
+.vsown{display:inline-flex;align-items:center;gap:8px;margin:2px 0 4px;font:500 14px Onest,system-ui,sans-serif;color:var(--sub);cursor:pointer}.vsown input{width:18px;height:18px;accent-color:var(--mint)}
+.fbl{display:flex;flex-direction:column;gap:6px}
+.fbi{border-radius:14px;background:rgba(255,255,255,.04)}.fbi.on{background:rgba(255,255,255,.07)}
+.fbr{display:grid;grid-template-columns:auto auto minmax(0,1fr) 14px;align-items:center;gap:12px;width:100%;padding:12px 14px;border:0;background:none;color:var(--ink);text-align:left;cursor:pointer;font:500 14.5px Onest,system-ui,sans-serif}
+.fbd{color:var(--sub);font-variant-numeric:tabular-nums;white-space:nowrap}.fbw{font-weight:600;white-space:nowrap;max-width:140px;overflow:hidden;text-overflow:ellipsis}
+.fbtx{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#d6d6d3}
+.fbr svg{width:12px;height:8px;fill:none;stroke:var(--sub);stroke-width:1.8;stroke-linecap:round;transition:transform .2s}.fbi.on .fbr svg{transform:rotate(180deg)}
+.fbi.on .fbtx{display:none}.fbm{padding:0 14px 14px}.fbm p{margin:0 0 12px;font:500 15px/1.5 Onest,system-ui,sans-serif;white-space:normal}
+.fbm dl{display:grid;grid-template-columns:auto 1fr;gap:5px 14px;margin:0;font:500 13px Onest,system-ui,sans-serif}.fbm dt{color:var(--sub)}.fbm dd{margin:0}
+@media (max-width:600px){.fbr{grid-template-columns:minmax(0,1fr) 14px;row-gap:3px}.fbd{grid-column:1;font-size:12.5px}.fbw{grid-column:1}.fbtx{grid-column:1}.fbr svg{grid-row:1/4;grid-column:2}}
 /* the table of the day in the admin */
 .adtab{overflow-x:auto;margin:0 0 18px;border-radius:14px;background:rgba(255,255,255,.04)}
 .adtab table{width:100%;border-collapse:collapse;font-size:15px;font-variant-numeric:tabular-nums}
@@ -408,7 +423,7 @@ h1,h2,h3,h4,.plh{text-wrap:balance}
 .adtab td{padding:10px 12px;text-align:center;border-top:1px solid rgba(255,255,255,.06);white-space:nowrap}
 .adtab th:first-child,.adtab td:first-child{text-align:left}.adtab .tm{display:flex;align-items:center;gap:8px}
 .adtab td:last-child b{font-size:17px}
-@media (max-width:600px){.adtab table{font-size:14px}.adtab th,.adtab td{padding:9px 6px}.adtab th:nth-child(5),.adtab td:nth-child(5){display:none}.adtab .tm>span{max-width:110px;overflow:hidden;text-overflow:ellipsis}}
+@media (max-width:600px){.adtab table{font-size:14px}.adtab th,.adtab td{padding:9px 6px}.adtab.std th:nth-child(5),.adtab.std td:nth-child(5){display:none}.adtab .tm>span{max-width:110px;overflow:hidden;text-overflow:ellipsis}}
 /* matches as a table: one row per match */
 .admatches,.admatches.fold{display:flex;flex-direction:column;gap:6px}
 .admatch,.admatches.fold .admatch{display:grid;grid-template-columns:32px 24px minmax(0,200px) 64px minmax(0,200px) 1fr auto;grid-template-areas:"hd nm th sc ta . ic";align-items:center;column-gap:10px;padding:6px 8px 6px 6px;border-radius:14px;font-size:15px}
@@ -589,6 +604,23 @@ th .q.n{margin-left:6px;vertical-align:middle;text-transform:none}
 #tip.rich.on{pointer-events:auto}
 #tip .nrl{list-style:none;margin:10px 0 0;padding:0;flex:1 1 auto!important;min-height:0;overflow:auto;overscroll-behavior:contain}
 #tip{overscroll-behavior:contain}
+/* the «?» for wishes: grey glass circle on the right edge, moves up and down with a finger */
+#fbk{position:fixed;z-index:45;right:14px;bottom:calc(24px + env(safe-area-inset-bottom,0px));width:52px;height:52px;border:0;border-radius:50%;display:grid;place-items:center;padding:0;cursor:grab;touch-action:none;
+  font:700 24px/1 Onest,system-ui,sans-serif;color:#d2d2cf;background:rgba(70,70,70,.5);backdrop-filter:blur(14px) saturate(1.6);-webkit-backdrop-filter:blur(14px) saturate(1.6);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.22),inset 0 0 0 1px rgba(255,255,255,.14),0 8px 22px rgba(0,0,0,.45);-webkit-tap-highlight-color:transparent;transition:transform .15s}
+#fbk:hover{color:#fff}#fbk:active,#fbk.drag{transform:scale(1.06)}#fbk.drag{cursor:grabbing}
+.pwa #fbk{bottom:calc(max(calc(env(safe-area-inset-bottom,0px) - 8px),12px) + 92px)}
+#fbp{position:fixed;z-index:46;right:76px;top:var(--fy,auto);width:min(360px,calc(100vw - 100px));padding:16px;border-radius:22px;background:rgba(32,32,32,.86);backdrop-filter:blur(22px) saturate(1.6);-webkit-backdrop-filter:blur(22px) saturate(1.6);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.16),inset 0 0 0 1px rgba(255,255,255,.1),0 18px 48px rgba(0,0,0,.55);opacity:0;transform:translateX(10px) scale(.97);transform-origin:right center;transition:opacity .18s,transform .2s cubic-bezier(.3,0,0,1)}
+#fbp.in{opacity:1;transform:none}
+.fbh{display:flex;align-items:flex-start;gap:10px;margin-bottom:12px}.fbh b{flex:1;font:600 16px/1.3 Onest,system-ui,sans-serif}
+#fbx{flex:none;width:30px;height:30px;border:0;border-radius:50%;background:rgba(255,255,255,.08);color:var(--sub);font:400 20px/1 Onest,system-ui,sans-serif;cursor:pointer}
+#fbt,#fbn{display:block;width:100%;box-sizing:border-box;border:0;border-radius:14px;background:rgba(255,255,255,.07);color:var(--ink);font:500 15px/1.4 Onest,system-ui,sans-serif;padding:11px 13px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
+#fbt{resize:vertical;min-height:110px;max-height:40vh}#fbn{margin-top:8px}
+#fbt:focus,#fbn:focus{outline:none;box-shadow:inset 0 0 0 1.5px var(--mint)}
+.fba{display:flex;align-items:center;gap:10px;margin-top:12px}#fbs{flex:1;font:500 13px/1.3 Onest,system-ui,sans-serif;color:var(--sub)}
+#fbgo{min-height:42px;padding:0 20px;border:0;border-radius:999px;background:var(--mint);color:#10241a;font:600 15px Onest,system-ui,sans-serif;cursor:pointer}#fbgo:disabled{opacity:.6}
+@media (max-width:520px){#fbp{right:12px;left:12px;width:auto;top:auto!important;bottom:calc(84px + env(safe-area-inset-bottom,0px));transform-origin:right bottom}.pwa #fbp{bottom:calc(max(calc(env(safe-area-inset-bottom,0px) - 8px),12px) + 152px)}}
 #tip .nrl li{display:flex;flex-wrap:wrap;gap:2px 8px;align-items:baseline;padding:5px 0;border-top:1px solid rgba(255,255,255,.08);font-size:13.5px}
 #tip .nrl li span{margin-left:auto;color:var(--sub);white-space:nowrap}
 .h3s{font:500 15px Onest,system-ui,sans-serif;text-transform:none;letter-spacing:0;color:var(--sub);white-space:nowrap;margin-left:6px}
@@ -1221,7 +1253,7 @@ tr.go:hover td{background:var(--card2)}
 <dialog id="adl" aria-labelledby="adl-h"><form class="adbox" id="adl-f" autocomplete="off"><div class="adlh"><h3 id="adl-h">Вход для админа</h3><button type="button" class="x" id="adl-x" aria-label="Закрыть">×</button></div>
 <input type="password" id="adl-pw" inputmode="numeric" autocomplete="current-password" placeholder="Пароль" aria-label="Пароль" required>
 <p class="aderr" id="adl-err" role="alert"></p><button type="submit" class="fgo" id="adl-go">Войти</button></form></dialog>
-<dialog id="adm" aria-labelledby="adm-h"><div class="admh"><h2 id="adm-h">Админка</h2><div class="admtab vt" id="adm-tabs" role="group" aria-label="Раздел админки"><button type="button" data-v="m" aria-pressed="true">Матчи</button><button type="button" data-v="log" aria-pressed="false">Лог действий</button></div><button type="button" class="admx" id="adm-x">Отменить и выйти</button></div>
+<dialog id="adm" aria-labelledby="adm-h"><div class="admh"><h2 id="adm-h">Админка</h2><div class="admtab vt" id="adm-tabs" role="group" aria-label="Раздел админки"><button type="button" data-v="m" aria-pressed="true">Матчи</button><button type="button" data-v="log" aria-pressed="false">Лог действий</button><button type="button" data-v="vis" aria-pressed="false">Посещаемость</button><button type="button" data-v="fb" aria-pressed="false">Обратная связь</button></div><button type="button" class="admx" id="adm-x">Отменить и выйти</button></div>
 <div class="admb" id="adm-b"></div><div class="admd" id="adm-diff" hidden></div><div class="admf"><span class="adst" id="adm-st"></span><button type="button" class="fgo" id="adm-save" disabled>Сохранить</button></div>
 <div class="adq" id="adq" hidden role="alertdialog" aria-labelledby="adq-t"><div class="adqb"><p id="adq-t"></p><div class="adqa"><button type="button" class="adqy" id="adq-y">Да, выйти</button><button type="button" class="adqn" id="adq-n">Нет, посмотреть какие</button></div></div></div></dialog>
 <script>
@@ -2298,7 +2330,7 @@ setInterval(() => { if (document.visibilityState === 'visible') upCheck(false); 
 if ('serviceWorker' in navigator && (LIVE || /[?&]sw\b/.test(location.search))) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
 fetch('data.json' + (LIVE ? '?v=' + BUILD : ''), {cache: LIVE ? 'default' : 'no-cache'}).then(r => r.json()).then(d => { boot(d); upRestore(); upCheck(true); }).catch(err => { console.error('boot', err && err.stack || err); document.querySelector('main').insertAdjacentHTML('afterbegin', '<div class="card">Не удалось загрузить данные страницы.</div>'); });
 // helpers for the admin script (it lives in its own <script>)
-window.FFFX = {get D() { return D; }, get N() { return N; }, get PL() { return PL; }, $, esc, badge, AVI, ICON_P, BIB, fdd, evKey, dlgClose};
+window.FFFX = {get view() { return curView; }, get D() { return D; }, get N() { return N; }, get PL() { return PL; }, $, esc, badge, AVI, ICON_P, BIB, fdd, evKey, dlgClose};
 }
 </script>
 <script>
@@ -2318,7 +2350,81 @@ window.FFFX = {get D() { return D; }, get N() { return N; }, get PL() { return P
   addEventListener('DOMContentLoaded', () => run(document.body));
 })();
 </script>
+<button type="button" id="fbk" aria-label="Пожелания по сайту" aria-expanded="false" aria-controls="fbp">?</button>
+<div id="fbp" role="dialog" aria-label="Пожелания по сайту" hidden><div class="fbh"><b>Принимаем любые пожелания по доработке сайта</b><button type="button" id="fbx" aria-label="Закрыть">×</button></div>
+<textarea id="fbt" rows="5" maxlength="4000" placeholder="Что добавить, что поменять, что неудобно"></textarea>
+<input id="fbn" type="text" maxlength="80" autocomplete="nickname" placeholder="Имя или ник в телеге, если хочешь">
+<div class="fba"><span id="fbs" aria-live="polite"></span><button type="button" id="fbgo">Отправить</button></div></div>
 <script>window.FFF_API = window.FFF_API || "https://fff-admin.lfc27ynwa.workers.dev";</script>
+<script>
+/* ---------- visits and wishes: anonymous page views, how far people scroll, what they tap (admin «Посещаемость»),
+   and the floating «?» button for wishes about the site (admin «Обратная связь»). Server: the same Worker fff-admin. ---------- */
+(() => {
+  const API = window.FFF_API, $ = s => document.querySelector(s);
+  const rid = () => Math.random().toString(36).slice(2, 12) + Date.now().toString(36);
+  const ls = {get: k => { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} }};
+  let vid = ls.get('fffVid'); if (!vid) { vid = rid(); ls.set('fffVid', vid); }
+  const view = () => (window.FFFX && FFFX.view) || location.hash.slice(1) || 'top';
+
+  // ---- visits: only on the real site (or when a test asks for it), never in previews
+  const live = /(^|\.)fffootball\.ge$|\.github\.io$/.test(location.hostname) || window.FFF_TRACK;
+  if (live && API) {
+    let sid; try { sid = sessionStorage.getItem('fffSid'); if (!sid) sessionStorage.setItem('fffSid', sid = rid()); } catch (e) { sid = rid(); }
+    const app = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+    let q = [], page = null, t0 = 0, depth = 0, secs = new Set();
+    const flush = beacon => { if (!q.length) return; const body = JSON.stringify({v: vid, s: sid, app, adm: !!ls.get('fffAdm'), w: innerWidth, ev: q.splice(0, 60)});
+      try { if (beacon && navigator.sendBeacon) navigator.sendBeacon(API + '/api/hit', new Blob([body], {type: 'text/plain'}));
+        else fetch(API + '/api/hit', {method: 'POST', body, keepalive: true, headers: {'Content-Type': 'text/plain'}}).catch(() => {}); } catch (e) {} };
+    const measure = () => { const h = document.documentElement.scrollHeight - innerHeight; depth = Math.max(depth, h > 0 ? Math.min(100, Math.round(scrollY / h * 100)) : 100); };
+    const leave = () => { if (page) { measure(); q.push({k: 'leave', p: page, d: depth, t: Math.round((Date.now() - t0) / 1000)}); } page = null; };
+    const enter = () => { const p = view(); if (p === page) return; leave(); page = p; t0 = Date.now(); depth = 0; q.push({k: 'view', p}); setTimeout(measure, 400); };
+    // a long page changes its #part while scrolling: each part reached is noted once per visit
+    const part = () => { const h = location.hash.slice(1); if (h && page && h !== page && !secs.has(page + '#' + h)) { secs.add(page + '#' + h); q.push({k: 'sec', p: page, l: h}); } };
+    setTimeout(enter, 300);
+    addEventListener('hashchange', () => setTimeout(() => { enter(); part(); }, 60));
+    setInterval(() => { if (document.visibilityState === 'visible') { enter(); part(); } }, 1500);
+    addEventListener('scroll', measure, {passive: true});
+    document.addEventListener('click', e => {
+      const el = e.target.closest('a,button,summary,[role=tab],[data-n]'); if (!el || el.closest('#adm,#adl,#fbp')) return;
+      let l = el.matches('.nmb,[data-n]') ? 'игрок' : el.getAttribute('aria-label') || el.dataset.trk || (el.textContent || '').trim();
+      l = (l || el.id || el.tagName.toLowerCase()).replace(/\s+/g, ' ').slice(0, 60); q.push({k: 'click', p: view(), l}); }, true);
+    setInterval(() => flush(false), 20000);
+    addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') { leave(); flush(true); } else enter(); });
+    addEventListener('pagehide', () => { leave(); flush(true); });
+  }
+
+  // ---- the «?» button: bottom right, can be moved up and down along the right edge with a finger
+  const b = $('#fbk'), p = $('#fbp'); if (!b || !p) return;
+  const pwa = () => document.documentElement.classList.contains('pwa') || document.body.classList.contains('pwa');
+  const place = () => { const y = parseFloat(ls.get('fffFabY'));
+    if (Number.isFinite(y)) { b.style.top = Math.max(70, Math.min(innerHeight - 70, y * innerHeight)) - 26 + 'px'; b.style.bottom = 'auto'; } else { b.style.top = ''; b.style.bottom = ''; } };
+  place(); addEventListener('resize', place);
+  let dr = null;
+  b.addEventListener('pointerdown', e => { dr = {y0: e.clientY, top: b.getBoundingClientRect().top, moved: false, id: e.pointerId}; });
+  addEventListener('pointermove', e => { if (!dr || e.pointerId !== dr.id) return; const dy = e.clientY - dr.y0; if (!dr.moved && Math.abs(dy) < 6) return;
+    if (!dr.moved) { dr.moved = true; try { b.setPointerCapture(dr.id); } catch (x) {} b.classList.add('drag'); }
+    e.preventDefault(); const top = Math.max(70 - 26, Math.min(innerHeight - 70 - 26, dr.top + dy)); b.style.top = top + 'px'; b.style.bottom = 'auto'; }, {passive: false});
+  const up = e => { if (!dr || e.pointerId !== dr.id) return; const moved = dr.moved; dr = null; b.classList.remove('drag');
+    if (moved) { ls.set('fffFabY', ((b.getBoundingClientRect().top + 26) / innerHeight).toFixed(4)); b.dataset.moved = '1'; setTimeout(() => delete b.dataset.moved, 50); } };
+  addEventListener('pointerup', up); addEventListener('pointercancel', up);
+  const open = on => { if (on) { p.hidden = false; const r = b.getBoundingClientRect(); p.style.setProperty('--fy', Math.max(12, Math.min(innerHeight - p.offsetHeight - 12, r.top + 26 - p.offsetHeight / 2)) + 'px'); p.offsetWidth; p.classList.add('in'); b.setAttribute('aria-expanded', 'true');
+      if (matchMedia('(pointer:fine)').matches) setTimeout(() => $('#fbt').focus({preventScroll: true}), 60); }
+    else { p.classList.remove('in'); b.setAttribute('aria-expanded', 'false'); setTimeout(() => { if (!p.classList.contains('in')) p.hidden = true; }, 200); } };
+  b.addEventListener('click', () => { if (b.dataset.moved) return; open(p.hidden || !p.classList.contains('in')); });
+  $('#fbx').addEventListener('click', () => open(false));
+  addEventListener('keydown', e => { if (e.key === 'Escape' && !p.hidden) open(false); });
+  document.addEventListener('pointerdown', e => { if (!p.hidden && !e.target.closest('#fbp,#fbk')) open(false); });
+  const st = $('#fbs'), go = $('#fbgo');
+  go.addEventListener('click', async () => {
+    const text = $('#fbt').value.trim(); if (!text) { st.textContent = 'Напиши пару слов'; $('#fbt').focus(); return; }
+    go.disabled = true; st.textContent = 'Отправляю…';
+    try { const r = await fetch(API + '/api/feedback', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({text, name: $('#fbn').value.trim(), p: view(), v: vid})});
+      if (r.ok) { $('#fbt').value = ''; st.textContent = 'Спасибо! Получили'; setTimeout(() => { open(false); st.textContent = ''; }, 1600); }
+      else st.textContent = r.status === 429 ? 'Слишком много за час, попробуй позже' : 'Не отправилось, попробуй ещё раз'; }
+    catch (e) { st.textContent = 'Нет связи, попробуй позже'; }
+    go.disabled = false; });
+})();
+</script>
 <script>
 /* ---------- admin: one password, line-ups with positions, match order and scores, goals and assists (server: Cloudflare Worker fff-admin) ---------- */
 (() => {
@@ -2327,7 +2433,7 @@ window.FFFX = {get D() { return D; }, get N() { return N; }, get PL() { return P
   const WINDOW = 14, ROLES = [['', 'Без позиции'], ['att', 'Нападение'], ['def', 'Защита'], ['gk', 'Ворота']], RN = Object.fromEntries(ROLES);
   const OG = '__og';
   const ls = {get: k => { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (e) {} }};
-  let tok = null, srv = {}, today = null, cur = null, st = null, base = null, dirty = false, sel = null, openScore = null, showDiff = false, ask = null, view = 'm', logM = null, logD = null, logOpen = new Set(), pickOn = false;
+  let tok = null, srv = {}, today = null, cur = null, st = null, base = null, dirty = false, sel = null, openScore = null, showDiff = false, ask = null, view = 'm', logM = null, logD = null, logOpen = new Set(), pickOn = false, visM = null, visD = null, visOwn = false, fbD = null, fbOpen = new Set();
   const QKEY = 'fffAdmQueue', DKEY = 'fffAdmDays';
   const jget = k => { try { return JSON.parse(ls.get(k) || 'null'); } catch (e) { return null; } };
   const qGet = () => jget(QKEY) || {}, qSet = q => ls.set(QKEY, Object.keys(q).length ? JSON.stringify(q) : null);
@@ -2466,7 +2572,10 @@ window.FFFX = {get D() { return D; }, get N() { return N; }, get PL() { return P
 
   function draw() {
     for (const x of document.querySelectorAll('#adm-tabs [data-v]')) x.setAttribute('aria-pressed', x.dataset.v === view);
+    document.querySelector('#adm-tabs [aria-pressed="true"]')?.scrollIntoView({block: 'nearest', inline: 'nearest'});
     if (view === 'log') return drawLog();
+    if (view === 'vis') return drawVis();
+    if (view === 'fb') return drawFb();
     const ds = days(), e = EVT;
     const tabs = `<div class="addays" role="tablist">${ds.map(x => `<button type="button" role="tab" data-day="${esc(evKey(x))}" aria-selected="${evKey(x) === cur}">${fdd(x.date)}${x.slot === 'late' ? ' · 2-я' : ''}${x.dummy ? (x.lineup ? ' · составы' : ' · скоро') : ''}${srv[evKey(x)] ? '<i class="dot" title="Есть сохранённые данные"></i>' : ''}</button>`).join('')}</div>
       ${off ? '<p class="adwarn">Нет интернета. Тут данные с крайнего подключения. Всё, что сохранишь, останется на этом устройстве и отправится само, когда появится интернет.</p>' : ''}
@@ -2491,7 +2600,7 @@ window.FFFX = {get D() { return D; }, get N() { return N; }, get PL() { return P
     const rows = Object.values(T).map(x => ({...x, p: 3 * x.w + x.d})).sort((a, b) => b.p - a.p || (b.f - b.a) - (a.f - a.a) || b.f - a.f);
     const sg = v => v > 0 ? '+' + v : v < 0 ? '−' + -v : '0';
     return `<h3 class="adh">Таблица дня</h3><p class="adnote">${n ? `Сыграно матчей: ${n} из ${st.matches.length}. Таблица меняется сразу, как сохраняешь матч.` : 'Пока ни одного сыгранного матча. Таблица появится после первого сохранённого результата.'}</p>
-      <div class="adtab"><table><thead><tr><th>Команда</th><th title="Матчи">И</th><th title="Выигрыши, ничьи, поражения">В-Н-П</th><th>Мячи</th><th title="Разница мячей">±</th><th title="Сухие матчи">Сухие</th><th>Очки</th></tr></thead><tbody>
+      <div class="adtab std"><table><thead><tr><th>Команда</th><th title="Матчи">И</th><th title="Выигрыши, ничьи, поражения">В-Н-П</th><th>Мячи</th><th title="Разница мячей">±</th><th title="Сухие матчи">Сухие</th><th>Очки</th></tr></thead><tbody>
       ${rows.map(x => `<tr><td><span class="tm">${badge(x.c)}<span>${esc(tName(x.c))}</span></span></td><td>${x.n}</td><td>${x.w}-${x.d}-${x.l}</td><td>${x.f}:${x.a}</td><td>${sg(x.f - x.a)}</td><td>${x.cs}</td><td><b>${x.p}</b></td></tr>`).join('')}</tbody></table></div>`;
   }
   // one row per match: handle, number, teams and score, then «play» (whistle), «about the match» and «remove»; the score changes only inside the match
@@ -2534,6 +2643,57 @@ window.FFFX = {get D() { return D; }, get N() { return N; }, get PL() { return P
           ${ch.length ? `<ul>${show.map(x => `<li>${esc(x)}</li>`).join('')}</ul>${ch.length > 4 ? `<button type="button" class="lgmore" data-lg="${it.id}">${open ? 'Свернуть' : `Показать все ${ch.length}`}</button>` : ''}` : it.kind === 'save' ? '<p class="sub" style="margin:6px 0 0">Список изменений не записан</p>' : ''}</div>`; }).join('');
     $('#adm-b').innerHTML = `<div class="lgnav"><button type="button" class="lgar" data-lm="-1" aria-label="Предыдущий месяц"${first ? ' disabled' : ''}>‹</button><button type="button" class="lgt" id="lg-t" aria-expanded="${!!pickOn}">${MONN[mm - 1]} ${y}<svg viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1.5l5 5 5-5"/></svg></button><button type="button" class="lgar" data-lm="1" aria-label="Следующий месяц"${last ? ' disabled' : ''}>›</button></div>${picker}
       <p class="adnote">Здесь каждое сохранение и каждый вход в админку: когда, с какого устройства, откуда и с какого IP. Лог хранится всё время.</p><div class="lgl">${items}</div>`;
+    foot();
+  }
+  // ---- visits: per day (views, unique visitors, visits), pages (views, how far down, time), parts of long pages reached, taps
+  const pageName = p => { const a = document.querySelector(`.tabs a[href="#${p}"], #tbar a[href="#${p}"]`); const t = a && a.textContent.trim();
+    return t || ({top: 'Топ', digest: 'Дайджест', matches: 'Результаты игр', balance: 'Баланс игр', players: 'Игроки', table: 'Общий этап', playoff: 'Плей-офф', bracket: 'Сетка', today: 'Сегодня', how: 'Как считаем'}[p] || p || '—'); };
+  const mmss2 = t => t == null ? '—' : t < 60 ? `${t} с` : `${Math.floor(t / 60)} мин ${String(t % 60).padStart(2, '0')} с`;
+  async function loadVis(m) {
+    visM = m; visD = null; draw();
+    try { const {s, j} = await call('GET', `/api/visits?month=${m}${visOwn ? '&own=1' : ''}`); if (s === 401) { dlgClose($('#adm')); return login(); } visD = s === 200 ? j : {err: true}; }
+    catch (e) { visD = {err: true}; }
+    if (view === 'vis') draw();
+  }
+  function drawVis() {
+    if (!visM) return loadVis(nowM());
+    const [y, mm] = visM.split('-').map(Number), first = visM <= '2026-12', last = visM >= nowM();
+    const nav = `<div class="lgnav"><button type="button" class="lgar" data-vm="-1" aria-label="Предыдущий месяц"${first ? ' disabled' : ''}>‹</button><span class="lgt">${MONN[mm - 1]} ${y}</span><button type="button" class="lgar" data-vm="1" aria-label="Следующий месяц"${last ? ' disabled' : ''}>›</button></div>`;
+    const own = `<label class="vsown"><input type="checkbox" id="vs-own"${visOwn ? ' checked' : ''}> Считать и мои заходы</label>`;
+    let body;
+    if (!visD) body = '<p class="sub" style="padding:16px 4px">Загружаю…</p>';
+    else if (visD.err) body = '<p class="sub" style="padding:16px 4px">Не удалось загрузить</p>';
+    else if (!visD.days.length) body = '<p class="sub" style="padding:16px 4px">В этом месяце заходов пока нет. Считаем с 1 декабря 2026.</p>';
+    else { const T = visD.total;
+      const kpi = `<div class="vskp"><div><b>${T.views || 0}</b><span>просмотров страниц</span></div><div><b>${T.uniq || 0}</b><span>уникальных посетителей</span></div><div><b>${T.sess || 0}</b><span>заходов на сайт</span></div><div><b>${T.app || 0}</b><span>из них с иконки на экране</span></div></div>`;
+      const dd = visD.days.map(d => `<tr><td>${fdd(d.day)}</td><td>${d.views}</td><td>${d.uniq}</td><td>${d.sess}</td></tr>`).join('');
+      const pg = visD.pages.filter(x => x.views).map(x => `<tr><td>${esc(pageName(x.p))}</td><td>${x.views}</td><td>${x.uniq}</td><td>${x.depth == null ? '—' : x.depth + '%'}</td><td>${mmss2(x.dur)}</td></tr>`).join('');
+      const sc = (visD.secs || []).map(x => `<tr><td>${esc(pageName(x.p))} → ${esc(pageName(x.l))}</td><td>${x.n}</td></tr>`).join('');
+      const ck = visD.clicks.map(x => `<tr><td>${esc(x.l)}</td><td>${esc(pageName(x.p))}</td><td>${x.n}</td></tr>`).join('');
+      body = `${kpi}
+        <h3 class="adh">По дням</h3><div class="adtab"><table><thead><tr><th>День</th><th>Просмотры</th><th>Уникальные</th><th>Заходы</th></tr></thead><tbody>${dd}</tbody></table></div>
+        <h3 class="adh">Страницы</h3><p class="adnote">Докуда долистали — в среднем, сколько процентов страницы видели. Время — в среднем на странице за раз.</p>
+        <div class="adtab"><table><thead><tr><th>Страница</th><th>Просмотры</th><th>Уникальные</th><th>Докуда</th><th>Время</th></tr></thead><tbody>${pg}</tbody></table></div>
+        ${sc ? `<h3 class="adh">Куда доходят на длинных страницах</h3><p class="adnote">Сколько заходов добрались до этой части страницы.</p><div class="adtab"><table><thead><tr><th>Часть</th><th>Заходы</th></tr></thead><tbody>${sc}</tbody></table></div>` : ''}
+        ${ck ? `<h3 class="adh">Что нажимают</h3><div class="adtab"><table><thead><tr><th>Кнопка</th><th>Страница</th><th>Нажатия</th></tr></thead><tbody>${ck}</tbody></table></div>` : ''}`; }
+    $('#adm-b').innerHTML = `${nav}<p class="adnote">Посетитель считается по устройству и браузеру, без имён. Заход — один раз открыли сайт, пока не закрыли вкладку. Твои заходы с этого телефона и компьютера${visOwn ? ' сейчас тоже в цифрах' : ' в цифры не идут'}.</p>${own}${body}`;
+    foot();
+  }
+  // ---- wishes from the «?» button
+  async function loadFb() {
+    fbD = null; draw();
+    try { const {s, j} = await call('GET', '/api/feedback'); if (s === 401) { dlgClose($('#adm')); return login(); } fbD = s === 200 ? j : {items: [], err: true}; }
+    catch (e) { fbD = {items: [], err: true}; }
+    if (view === 'fb') draw();
+  }
+  function drawFb() {
+    if (!fbD) { $('#adm-b').innerHTML = '<p class="sub" style="padding:16px 4px">Загружаю…</p>'; return foot(); }
+    const it = fbD.items;
+    const rows = fbD.err ? '<p class="sub" style="padding:16px 4px">Не удалось загрузить</p>' : !it.length ? '<p class="sub" style="padding:16px 4px">Пока пожеланий нет. Кнопка «?» справа внизу на сайте.</p>' :
+      it.map(x => { const on = fbOpen.has(x.id), ds = new Date(x.at * 1000).toLocaleString('ru', {timeZone: 'Asia/Tbilisi', day: '2-digit', month: '2-digit', year: '2-digit', hour: '2-digit', minute: '2-digit'});
+        return `<div class="fbi${on ? ' on' : ''}"><button type="button" class="fbr" data-fb="${x.id}" aria-expanded="${on}"><span class="fbd">${esc(ds)}</span><span class="fbw">${esc(x.name || 'без имени')}</span><span class="fbtx">${esc(x.text)}</span><svg viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1.5l5 5 5-5"/></svg></button>
+          ${on ? `<div class="fbm"><p>${esc(x.text).replace(/\n/g, '<br>')}</p><dl><dt>Кто</dt><dd>${esc(x.name || 'не указал имя')}</dd><dt>Когда</dt><dd>${esc(ds)}</dd><dt>Страница</dt><dd>${esc(pageName(x.page))}</dd><dt>Устройство</dt><dd>${esc(device(x.ua))}</dd><dt>Откуда</dt><dd>${esc(x.geo || '—')} · IP ${esc(x.ip || '—')}</dd><dt>Посетитель</dt><dd>${esc((x.vid || '—').slice(0, 8))}</dd></dl></div>` : ''}</div>`; }).join('');
+    $('#adm-b').innerHTML = `<p class="adnote">Пожелания с кнопки «?» на сайте, новые сверху. Нажми на строку, чтобы открыть целиком.${it.length ? ` Всего: ${it.length}.` : ''}</p><div class="fbl">${rows}</div>`;
     foot();
   }
   const chip = n => `<span class="ach${sel === n ? ' on' : ''}" data-n="${esc(n)}" tabindex="0"><i class="cav">${ICON_P}${AVI(FX.PL[n])}</i><b>${esc(nm(n))}</b><button type="button" class="ax" data-rm="${esc(n)}" aria-label="Убрать ${esc(nm(n))} из состава">×</button></span>`;
@@ -2845,9 +3005,12 @@ window.FFFX = {get D() { return D; }, get N() { return N; }, get PL() { return P
     $('#adm-save').addEventListener('click', save);
     $('#adm-st').addEventListener('click', ev => { if (ev.target.closest('#adm-show')) { showDiff = !showDiff; foot(); } });
     $('#adm-diff').addEventListener('click', ev => { if (ev.target.closest('#adm-hide')) { showDiff = false; foot(); } });
-    $('#adm-tabs').addEventListener('click', ev => { const t = ev.target.closest('[data-v]'); if (t && t.dataset.v !== view) { view = t.dataset.v; pickOn = false; draw(); $('#adm-b').scrollTop = 0; } });
+    $('#adm-tabs').addEventListener('click', ev => { const t = ev.target.closest('[data-v]'); if (t && t.dataset.v !== view) { view = t.dataset.v; pickOn = false; draw(); $('#adm-b').scrollTop = 0; if (view === 'fb') loadFb(); if (view === 'vis' && visM) loadVis(visM); } });
+    $('#adm-b').addEventListener('change', ev => { if (ev.target.id === 'vs-own') { visOwn = ev.target.checked; loadVis(visM || nowM()); } });
     const b = $('#adm-b');
     b.addEventListener('click', ev => {
+      const vm = ev.target.closest('[data-vm]'); if (vm) return loadVis(shiftM(visM, +vm.dataset.vm));
+      const fr = ev.target.closest('[data-fb]'); if (fr) { const id = +fr.dataset.fb; fbOpen.has(id) ? fbOpen.delete(id) : fbOpen.add(id); return draw(); }
       const lm = ev.target.closest('[data-lm]'); if (lm) { pickOn = false; return loadLog(shiftM(logM, +lm.dataset.lm)); }
       if (ev.target.closest('#lg-t')) { pickOn = pickOn ? false : true; return draw(); }
       const py = ev.target.closest('[data-py]'); if (py) { pickOn = +py.dataset.py; return draw(); }
