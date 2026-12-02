@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="fff-build" content="b80ff892d7">
+<meta name="fff-build" content="f07146bffe">
 <title>FFF · Friends For Friends</title>
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#0d0d0d">
@@ -442,18 +442,18 @@ h1,h2,h3,h4,.plh{text-wrap:balance}
 .admatch .tm{grid-area:th;display:flex;align-items:center;justify-content:flex-end;gap:7px;min-width:0;white-space:nowrap}.admatch .tm>span{overflow:hidden;text-overflow:ellipsis}
 .admatch .tm.r{grid-area:ta;justify-content:flex-start}
 .scv{grid-area:sc;display:flex;justify-content:center;gap:3px;font:700 17px Onest,system-ui,sans-serif;font-variant-numeric:tabular-nums}.scv i{font-style:normal}.scv span{color:var(--sub)}
-.amic{grid-area:ic;display:flex;gap:6px}
-.aic{width:40px;height:40px;border:0;border-radius:50%;display:grid;place-items:center;cursor:pointer;background:rgba(255,255,255,.08);color:var(--ink);padding:0}
-.aic svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.amic{grid-area:ic;display:flex;align-items:center;gap:6px;flex:none}
+.aic{flex:none;box-sizing:border-box;width:40px;height:40px;min-width:40px;border:0;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;background:rgba(255,255,255,.08);color:var(--ink);padding:0;margin:0;font-size:0;line-height:0;-webkit-appearance:none;appearance:none;overflow:visible}
+.aic svg{display:block;flex:none;overflow:visible;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .aic svg.wh{fill:currentColor;stroke:none;width:22px;height:22px}
 .aic.go{background:var(--mint);color:#10241a}.aic.del{background:rgba(255,107,85,.14);color:#ff9d8f}
-.aic:hover{filter:brightness(1.12)}.aic:active{transform:scale(.94)}
+@media (hover:hover){.aic:hover{filter:brightness(1.12)}}.aic:active{opacity:.8}
 .admatches.fold .amic{visibility:hidden}
 .admatches .admadd{margin-top:4px}
 @media (max-width:600px){.admatch,.admatches.fold .admatch{grid-template-columns:26px 18px minmax(0,1fr) 22px auto;grid-template-areas:"hd nm th sc ic" "hd nm ta sc ic";column-gap:8px;row-gap:3px;font-size:14.5px;padding:8px 8px 8px 4px}
   .admatch .hnd{width:26px}.admatch .tm{justify-content:flex-start}.admatch .tm.r{flex-direction:row-reverse;justify-content:flex-end}
   .scv{flex-direction:column;align-items:center;gap:3px;line-height:1.25;font-size:16px}.scv span{display:none}
-  .amic{gap:5px}.aic{width:36px;height:36px}.aic svg{width:18px;height:18px}.aic svg.wh{width:20px;height:20px}
+  .amic{gap:5px}.aic{width:36px;height:36px;min-width:36px}.aic svg{width:18px;height:18px}.aic svg.wh{width:20px;height:20px}
   .admatches.fold .admatch{padding:3px 8px 3px 4px}}
 /* the live match screen over the whole admin window */
 .admm{position:absolute;inset:0;z-index:7;display:flex;flex-direction:column;background:#151515;border-radius:inherit;opacity:0;transform:translateY(12px);transition:opacity .2s var(--e-std),transform .25s var(--e-in)}
@@ -585,11 +585,15 @@ h1,h2,h3,h4,.plh{text-wrap:balance}
 .eb{display:grid;place-items:center;width:16px;height:16px;font:700 13px/1 Onest,system-ui,sans-serif;font-style:normal}.eb svg{width:15px;height:15px}
 .eb.in{color:var(--mint)}.eb.out{color:var(--coral)}
 .mmbh{margin-top:18px}
+.mmbench{margin-top:22px;padding:16px 16px 18px;border-radius:22px;background:rgba(255,255,255,.04);box-shadow:inset 0 1px 0 rgba(255,255,255,.06)}
+.mmbench h3{margin:0 2px 12px;font:600 20px/1 Oswald,"Arial Narrow",sans-serif;letter-spacing:.02em;text-transform:uppercase}
+.mmbench>p{margin:0 2px}
+.mmlc h4 .sub{margin-left:auto;font:500 13px Onest,system-ui,sans-serif}
 .mmroles{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}
 .mmroles button{min-height:40px;padding:0 14px;border:0;border-radius:999px;background:rgba(255,255,255,.08);color:var(--ink);font:600 14px Onest,system-ui,sans-serif;cursor:pointer}
 .mmroles button[aria-pressed="true"]{background:var(--mint);color:#10241a}
 .mmsh.mmask{align-items:center;padding:20px}.mmask .adqb{transform:none}
-@media (max-width:700px){.mmfield{grid-template-columns:1fr;grid-template-areas:"a" "p" "h"}.mmtl.a{justify-content:flex-start}
+@media (max-width:700px){.mmfield{grid-template-columns:1fr;grid-template-areas:"p";position:relative}.mmtl{position:absolute;z-index:1;left:10px;padding:5px 10px;border-radius:999px;background:rgba(0,0,0,.5);font-size:13.5px;pointer-events:none}.mmtl.a{top:10px;justify-content:flex-start}.mmtl.h{bottom:10px}
   .mmpitch{aspect-ratio:70/120;background:repeating-linear-gradient(180deg,#1f6b3f 0 10%,#22764a 10% 20%)}.pv.h{display:none}.pv.v{display:block}
   .pp{left:var(--b);top:calc(100% - var(--a));width:84px}.ppn{max-width:84px}#adm .pp .cav{width:40px;height:40px}}
 .mmlines{display:grid;grid-template-columns:1fr 1fr;gap:16px}
@@ -2693,7 +2697,7 @@ window.FFFX = {get view() { return curView; }, get D() { return D; }, get N() { 
   // one row per match: handle, number, teams and score, then «play» (whistle), «about the match» and «remove»; the score changes only inside the match
     const ms = st.matches.map((m, mi) => `<div class="admatch" data-mi="${mi}"><button type="button" class="hnd" data-h="${mi}" aria-label="Перетащить матч ${mi + 1}"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 6h12M4 10h12M4 14h12"/></svg></button><b class="amn">${mi + 1}</b>
         <span class="tm">${badge(m.home)}<span>${esc(tName(m.home))}</span></span><b class="scv"><i>${m.gh}</i><span>:</span><i>${m.ga}</i></b><span class="tm r"><span>${esc(tName(m.away))}</span>${badge(m.away)}</span>
-        <span class="amic"><button type="button" class="aic go" data-go="${mi}" title="Играть матч" aria-label="Играть матч ${mi + 1}">${WHISTLE}</button><button type="button" class="aic" data-go="${mi}" title="О матче" aria-label="О матче ${mi + 1}"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.5M12 7.6v.3"/></svg></button><button type="button" class="aic del" data-del="${mi}" title="Убрать матч" aria-label="Убрать матч ${mi + 1}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 7h15M9.5 7V4.8h5V7M6.8 7l.9 12.2h8.6l.9-12.2M10.2 10.8v5M13.8 10.8v5"/></svg></button></span></div>`).join('') + `<button type="button" class="admadd" id="adm-addm">+ Добавить матч</button>`;
+        <span class="amic"><button type="button" class="aic go" data-go="${mi}" title="Играть матч" aria-label="Играть матч ${mi + 1}">${WHISTLE}</button><button type="button" class="aic" data-go="${mi}" title="О матче" aria-label="О матче ${mi + 1}"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.5M12 7.6v.3"/></svg></button><button type="button" class="aic del" data-del="${mi}" title="Убрать матч" aria-label="Убрать матч ${mi + 1}"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4.5 7h15M9.5 7V4.8h5V7M6.8 7l.9 12.2h8.6l.9-12.2M10.2 10.8v5M13.8 10.8v5"/></svg></button></span></div>`).join('') + `<button type="button" class="admadd" id="adm-addm">+ Добавить матч</button>`;
     $('#adm-b').innerHTML = tabs + `
       <h3 class="adh">Составы и позиции</h3><p class="adnote">Нажми на нападение, защиту или ворота и выбери игроков из списка. Ещё игрока можно перетащить в зону или в другую команду. Крестик убирает из состава.</p>
       <div class="adteams">${teams}</div>
@@ -2883,7 +2887,7 @@ window.FFFX = {get view() { return curView; }, get D() { return D; }, get N() { 
 
   // ---- live match screen: timer 0 → 8:00 (more is extra time), + goal → who scored → who assisted, goals in the order they came
   const LEN = 8 * 60e3, TKEY = 'fffMatchTimer';
-  const WHISTLE = '<svg class="wh" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="14.5" r="6.2"/><rect x="9" y="8.3" width="12.5" height="4.8" rx="1.2"/><circle cx="9" cy="14.5" r="2.1" style="fill:var(--mint)"/><path d="M5.2 9.6L3.6 5.6" style="fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round"/></svg>';
+  const WHISTLE = '<svg class="wh" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="9" cy="14.5" r="6.2"/><rect x="9" y="8.3" width="12.5" height="4.8" rx="1.2"/><circle cx="9" cy="14.5" r="2.1" style="fill:var(--mint)"/><path d="M5.2 9.6L3.6 5.6" style="fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round"/></svg>';
   let MM = null, tmr = null, tick = null, wake = null;
   const tLoad = () => { try { return JSON.parse(localStorage.getItem(TKEY) || 'null'); } catch (e) { return null; } };
   const tSave = () => { try { tmr ? localStorage.setItem(TKEY, JSON.stringify(tmr)) : localStorage.removeItem(TKEY); } catch (e) {} };
@@ -2963,12 +2967,12 @@ window.FFFX = {get view() { return curView; }, get D() { return D; }, get N() { 
       const lab = (t, c) => `<div class="mmtl ${c}">${badge(t)}${esc(tName(t))}</div>`;
       const brow = (t, n) => `<button type="button" class="mmp b" data-mm-pp="${esc(t)}|${esc(n)}"><i class="cav">${ICON_P}${AVI(FX.PL[n])}</i><b>${esc(who(n))}</b>${ev(t, n)}</button>`;
       const bcol = t => { const bn = bench(t), sb = m.subs.map((x, i) => [x, i]).filter(([x]) => x.team === t);
-        return `<div class="mmlc"><h4>${badge(t)}${esc(tName(t))}</h4>${bn.length ? `<div class="mmpl">${bn.map(n => brow(t, n)).join('')}</div>` : '<p class="sub mmlh">Запасных нет</p>'}
+        return `<div class="mmlc"><h4>${badge(t)}${esc(tName(t))}<span class="sub">${bn.length ? bn.length : 'нет'}</span></h4>${bn.length ? `<div class="mmpl">${bn.map(n => brow(t, n)).join('')}</div>` : ''}
           ${sb.length ? `<p class="mmlh">Замены</p><ul class="mmsub">${sb.map(([x, i]) => `<li><span class="mmat">${x.at > 0 ? mins(x.at) : ''}</span><span><b>${esc(nm(x.in))}</b> вместо ${esc(nm(x.out))}</span><button type="button" class="mmx" data-mm-unsub="${i}" aria-label="Отменить замену">×</button></li>`).join('')}</ul>` : ''}</div>`; };
       $('#admm-b').innerHTML = `<div class="mmmini"><b id="mm-t">00:00</b><span id="mm-left"></span><span class="mmms">${m.gh}:${m.ga}</span></div>
         <p class="sub mmhint">Нажми на игрока, чтобы поменять позицию или сделать замену</p>
         <div class="mmfield">${lab(m.home, 'h')}${lab(m.away, 'a')}<div class="mmpitch">${PITCH}${half(m.home, 1)}${half(m.away, 0)}</div></div>
-        <p class="mmlh mmbh">Запасные</p><div class="mmlines">${bcol(m.home)}${bcol(m.away)}</div>`;
+        <section class="mmbench"><h3>Запасные</h3>${bench(m.home).length || bench(m.away).length || m.subs.length ? `<div class="mmlines">${bcol(m.home)}${bcol(m.away)}</div>` : '<p class="sub">Запасных нет, все игроки на&nbsp;поле</p>'}</section>`;
     } else { const tl = events();
       $('#admm-b').innerHTML = `
       <div class="mmtime"><div class="mmclock"><b id="mm-t">00:00</b><span id="mm-left"></span></div><div class="mmline"><i id="mm-bar"></i></div><div class="mmtb">${btns}</div></div>
