@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="fff-build" content="f0caf71ef3">
+<meta name="fff-build" content="b80ff892d7">
 <title>FFF · Friends For Friends</title>
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#0d0d0d">
@@ -496,6 +496,68 @@ h1,h2,h3,h4,.plh{text-wrap:balance}
 .mmgl li{transition:transform .18s var(--e-std)}.mmgl li.drag{transition:none;z-index:2;position:relative}.mmgl li.drag .mmg{box-shadow:0 10px 24px rgba(0,0,0,.45);background:#2a2a2a}
 .mmx{width:32px;height:32px;border:0;border-radius:50%;background:rgba(255,255,255,.06);color:var(--sub);font-size:18px;cursor:pointer;flex:none}
 .mmnone{margin:14px 2px}
+/* what happened in the match: home on the left, away on the right, the face of the scorer in the middle, newest on top */
+.mmev{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-direction:column;gap:2px}
+.tlr{width:100%;display:grid;grid-template-columns:minmax(0,1fr) 64px minmax(0,1fr);align-items:center;gap:16px;border:0;border-radius:18px;background:none;color:var(--ink);padding:10px 8px;font:500 14px Onest,system-ui,sans-serif;cursor:pointer;text-align:left}
+.tlr:hover{background:rgba(255,255,255,.035)}.tlr:active{background:rgba(255,255,255,.06)}
+.tlx{justify-self:end;text-align:right;min-width:0}.tly{justify-self:start;min-width:0}
+.tlc{display:grid;place-items:center}
+.tlw{display:flex;flex-direction:column;gap:3px;min-width:0}.tlx .tlw{align-items:flex-end}
+.tlw b{font:600 17px/1.25 Onest,system-ui,sans-serif;overflow-wrap:anywhere}.tlw b em{font-style:normal;font-variant-numeric:tabular-nums;margin-right:3px}
+.tlw>span{font-size:13.5px;line-height:1.3;color:var(--sub)}
+.tlw b.in{color:var(--mint)}.tlw .out{color:var(--coral)}
+.tlt{font:500 14px Onest,system-ui,sans-serif;color:var(--sub);font-variant-numeric:tabular-nums}
+.tlp{position:relative;display:block}
+#adm .tl .cav,#adm .mpk .cav,#adm .mpkc .cav,#adm .mper .cav{position:relative;left:auto;top:auto;margin:0;border-radius:50%;overflow:hidden;display:grid;place-items:center;background:#3a3a3a;flex:none}
+#adm .tl .cav{width:54px;height:54px;box-shadow:0 0 0 3px var(--c),0 4px 12px rgba(0,0,0,.4)}
+.tlbb{position:absolute;right:-5px;bottom:-5px;width:22px;height:22px;border-radius:50%;background:#141414;display:grid;place-items:center;padding:2px}.tlbb svg{width:100%;height:100%}
+.tli{width:44px;height:44px;display:grid;place-items:center;color:var(--ink)}.tli svg{width:32px;height:32px}.tli svg rect{fill:currentColor}.tli.ball svg{width:30px;height:30px}
+.tlm{display:flex;flex-direction:column;align-items:center;gap:4px;padding:12px 0;color:var(--sub);font:500 13.5px Onest,system-ui,sans-serif;font-variant-numeric:tabular-nums}
+.tlm .tli{width:40px;height:40px}.tlm .tli svg{width:34px;height:34px}
+@media (max-width:520px){.tlr{grid-template-columns:minmax(0,1fr) 54px minmax(0,1fr);gap:10px;padding:9px 4px}#adm .tl .cav{width:46px;height:46px}.tlw b{font-size:15.5px}.tlw>span{font-size:12.5px}.tlbb{width:19px;height:19px}}
+/* pickers for a goal: the team on a pitch, the bench under it */
+.mmsh .adshb.mpkw{width:min(560px,100%);max-height:94%;padding-left:16px;padding-right:16px}
+@media (min-width:701px){.mmsh .adshb.mpkw{max-height:min(880px,94%)}}
+.mpkh{display:flex;align-items:center;gap:10px;padding:4px 0 6px}
+.mpks{flex:1;display:flex;flex-wrap:wrap;gap:6px;min-width:0}
+.mpks span{display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:0 12px;border-radius:999px;background:rgba(255,255,255,.06);color:var(--sub);font:600 13px Onest,system-ui,sans-serif;white-space:nowrap}
+.mpks span.on{background:rgba(126,227,182,.16);color:var(--mint);box-shadow:inset 0 0 0 1.5px rgba(126,227,182,.5)}
+.mpks span.ok{background:rgba(255,255,255,.1);color:var(--ink)}
+.mpsb{display:grid;width:16px;height:16px}.mpsb svg{width:16px;height:16px}
+.mpkx{flex:none;background:rgba(255,255,255,.1);color:var(--ink)}
+.mpkbody{flex:1 1 auto;min-height:0;overflow:auto;overscroll-behavior:contain;padding:2px 0 4px}
+.mpkt h3{display:flex;align-items:center;gap:9px;margin:8px 0 4px;font:600 24px/1.15 Oswald,"Arial Narrow",sans-serif;letter-spacing:.01em;text-transform:uppercase}
+.mpkt p{margin:0 0 12px;color:var(--sub);font:500 14px/1.35 Onest,system-ui,sans-serif}
+.mpkt.anim{animation:mpkIn .32s var(--e-in) both}
+.mpkin{animation:mpkFade .3s var(--e-in) both}
+@keyframes mpkIn{from{opacity:0;transform:translateX(26px)}to{opacity:1;transform:none}}
+@keyframes mpkFade{from{opacity:0;transform:scale(.98)}to{opacity:1;transform:none}}
+.mpkf{position:relative;width:min(100%,460px,(100dvh - 470px) * 1.087);min-width:min(100%,280px);margin:0 auto;aspect-ratio:100/92;container-type:inline-size;border-radius:20px;overflow:hidden;background:repeating-linear-gradient(180deg,#1f6b3f 0 12.5%,#22764a 12.5% 25%)}
+.mpkv{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke:rgba(255,255,255,.45);stroke-width:.6}.mpkv *{vector-effect:non-scaling-stroke}
+.mpk{position:absolute;left:var(--x);top:var(--y);transform:translate(-50%,-50%);width:108px;display:flex;flex-direction:column;align-items:center;gap:5px;border:0;background:none;padding:0;color:#fff;cursor:pointer;transition:opacity .25s,transform .25s}
+.mpka{position:relative;display:block}
+#adm .mpk .cav{width:clamp(42px,13cqw,58px);height:clamp(42px,13cqw,58px);box-shadow:0 0 0 3px var(--c),0 5px 14px rgba(0,0,0,.4);transition:box-shadow .15s,transform .15s}
+.mpkn{max-width:108px;padding:2px 8px;border-radius:8px;background:rgba(0,0,0,.5);font:600 13px Onest,system-ui,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mpk:active .cav{transform:scale(.93)}
+.mpk[aria-pressed="true"] .cav,.mpkc[aria-pressed="true"] .cav{box-shadow:0 0 0 3px var(--mint),0 0 0 7px rgba(126,227,182,.3),0 5px 14px rgba(0,0,0,.4)!important}
+.mpk[aria-pressed="true"] .mpkn{background:var(--mint);color:#10241a}
+.mpk.gone{opacity:0;pointer-events:none;transform:translate(-50%,-50%) scale(.5)}
+.mpk.gone.go{animation:mpkGone .6s var(--e-in) both}
+@keyframes mpkGone{0%{opacity:1;transform:translate(-50%,-50%) scale(1)}35%{opacity:1;transform:translate(-50%,-50%) scale(1.12)}100%{opacity:0;transform:translate(-50%,-90%) scale(.5)}}
+.mpkb{display:flex;flex-wrap:wrap;gap:8px}
+.mpkc{display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:5px 14px 5px 5px;border:0;border-radius:999px;background:rgba(255,255,255,.06);color:var(--ink);font:600 14px Onest,system-ui,sans-serif;cursor:pointer}
+#adm .mpkc .cav{width:38px;height:38px;box-shadow:0 0 0 2px var(--c)}
+.mpkc[aria-pressed="true"]{background:rgba(126,227,182,.14)}
+.mpkac{display:flex;gap:10px;padding-top:12px;flex-wrap:wrap}.mpkac .mmbtn{flex:1 1 auto;min-height:48px}
+@media (max-width:520px){.mpk{width:76px}.mpkn{max-width:76px;font-size:12px}.mpkt h3{font-size:21px}}
+@media (prefers-reduced-motion:reduce){.mpkt.anim,.mpkin,.mpk.gone.go{animation:none}}
+/* a goal already in: who scored, the pass, its place among the goals, delete */
+.mper{display:flex;align-items:center;gap:12px;min-height:60px;padding:8px 14px 8px 8px;border:0;border-radius:16px;background:rgba(255,255,255,.05);color:var(--ink);text-align:left;cursor:pointer;font:500 15px Onest,system-ui,sans-serif}
+#adm .mper .cav{width:44px;height:44px}.mper .tli{width:44px;height:44px}
+.mper>span{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.mper .sub{font-size:12.5px}.mper b{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mpch{font:400 26px/1 Onest,system-ui,sans-serif;color:var(--sub);font-style:normal}
+.mpeo{display:flex;gap:8px}.mpeo .mmbtn{flex:1}.mmbtn:disabled{opacity:.35;cursor:default}
+.mpdel{margin-top:14px;min-height:46px}
 .mmsh{position:absolute;inset:0;z-index:2;display:flex;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.5)}
 .mmsh .adshb{transform:none;max-height:85%}
 /* on a tablet or a computer the pickers are cards in the middle, so they never sit on the window's edge or on its buttons */
@@ -2573,14 +2635,14 @@ window.FFFX = {get view() { return curView; }, get D() { return D; }, get N() { 
     if (base.matches.map(m => m.n).join() !== st.matches.map(m => m.n).join()) out.push('Изменён порядок матчей');
     const bm = Object.fromEntries(base.matches.map(m => [m.n, m])), sm = new Set(st.matches.map(m => m.n));
     base.matches.forEach((m, i) => { if (!sm.has(m.n)) out.push(`Удалён матч ${i + 1} (${tName(m.home)} — ${tName(m.away)}, ${m.gh}:${m.ga})`); });
-    const sig = g => `${g.team}|${g.scorer || ''}|${g.assist || ''}`;
+    const sig = g => `${g.team}|${g.scorer || ''}|${g.scorer === OG ? g.og || '' : ''}|${g.assist || ''}`;
     st.matches.forEach((m, i) => { const o = bm[m.n], lbl = `Матч ${i + 1} (${tName(m.home)} — ${tName(m.away)})`;
       if (!o) { out.push(`Добавлен матч ${i + 1} (${tName(m.home)} — ${tName(m.away)}, ${m.gh}:${m.ga})`); return; }
       if (o.gh !== m.gh || o.ga !== m.ga) out.push(`${lbl}: счёт ${o.gh}:${o.ga} → ${m.gh}:${m.ga}`);
       if (o.goals.map(sig).sort().join() === m.goals.map(sig).sort().join()) { if (o.goals.map(sig).join() !== m.goals.map(sig).join()) out.push(`${lbl}: изменён порядок голов`); return; }
       for (const team of [m.home, m.away]) { const og = o.goals.filter(g => g.team === team), ng = m.goals.filter(g => g.team === team);
-        ng.forEach((g, k) => { const p = og[k] || {}; if (g.scorer !== (p.scorer ?? null) || g.assist !== (p.assist ?? null))
-          out.push(`${lbl}, гол ${tn(team)}: ${g.scorer === OG ? 'автогол' : g.scorer ? 'забил ' + who(g.scorer) : 'автор не указан'}${g.assist ? ', пас ' + who(g.assist) : g.scorer && g.scorer !== OG ? ', без паса' : ''}`); }); } });
+        ng.forEach((g, k) => { const p = og[k] || {}; if (sig(g) !== sig({team, scorer: p.scorer ?? null, og: p.og, assist: p.assist ?? null}))
+          out.push(`${lbl}, гол ${tn(team)}: ${g.scorer === OG ? 'автогол' + (g.og ? ' (' + who(g.og) + ')' : '') : g.scorer ? 'забил ' + who(g.scorer) : 'автор не указан'}${g.assist ? ', пас ' + who(g.assist) : g.scorer && g.scorer !== OG ? ', без паса' : ''}`); }); } });
     return out;
   }
   function foot() {
@@ -2834,7 +2896,7 @@ window.FFFX = {get view() { return curView; }, get D() { return D; }, get N() { 
     MM = {mi, m: clone(m), pick: null, roles: {}};
     for (const t of [m.home, m.away]) for (const p of team(t).players) MM.roles[p.nick] = p.role || '';
     tmr = tLoad(); if (!tmr || tmr.k !== k) tmr = {k, acc: (m.dur || 0) * 1000, t0: Date.now(), run: false, done: !!m.dur, started: !!m.dur}; if (tmr.started == null) tmr.started = true; tSave();
-    MM.tmr0 = clone(tmr); MM.tab = 'score'; MM.m.subs = MM.m.subs || []; MM.m.on = MM.m.on || {};
+    MM.tmr0 = clone(tmr); MM.tab = 'score'; MM.m.subs = MM.m.subs || []; MM.m.pauses = MM.m.pauses || []; MM.m.on = MM.m.on || {};
     for (const t of [m.home, m.away]) MM.m.on[t] = fitOn(t, MM.m.on[t] || prevOn(mi, t));
     const o = $('#admm'); o.hidden = false; o.offsetWidth; o.classList.add('in');
     MM.m0 = JSON.stringify([MM.m, MM.roles]);
@@ -2850,7 +2912,7 @@ window.FFFX = {get view() { return curView; }, get D() { return D; }, get N() { 
   function mmReset() {
     const m = st.matches[MM.mi];
     tmr = {k: cur + '#' + m.n, acc: 0, t0: Date.now(), run: false, done: false, started: false}; MM.tmr0 = clone(tmr); tSave(); wakeOff();
-    MM.m.goals = []; MM.m.subs = []; for (const t of [m.home, m.away]) MM.m.on[t] = fitOn(t, prevOn(MM.mi, t));
+    MM.m.goals = []; MM.m.subs = []; MM.m.pauses = []; for (const t of [m.home, m.away]) MM.m.on[t] = fitOn(t, prevOn(MM.mi, t));
     MM.pick = null; mmDraw();
   }
   // who is on the pitch: 6 players (keeper, defence, attack first), the rest wait on the bench; a match starts with the line-up the previous match of that team ended with
@@ -2866,6 +2928,7 @@ window.FFFX = {get view() { return curView; }, get D() { return D; }, get N() { 
     b.textContent = mmss(el); b.classList.toggle('over', over);
     $('#mm-left').textContent = tmr.done ? 'матч завершён' : !tmr.started ? 'ждём стартовый свисток' : over ? `доп. время +${mmss(el - LEN)}` : `осталось ${mmss(LEN - el)}`;
     const bar = $('#mm-bar'); if (bar) bar.style.width = Math.min(100, el / LEN * 100) + '%';
+    const pz = $('#mm-pz'); if (pz && tmr.pz) pz.textContent = 'идёт ' + mins((Date.now() - tmr.pz.t) / 1000);
   }
   // on the pitch: keeper, then 2-1-2 (2-2-2 without a keeper); players with no position fill the free places
   function layout(t) { const by = {gk: [], def: [], mid: [], att: []}, none = [];
@@ -2881,7 +2944,6 @@ window.FFFX = {get view() { return curView; }, get D() { return D; }, get N() { 
   function mmDraw() {
     const {m} = MM, side = t => t === m.home ? 'l' : 'r', cnt = t => m.goals.filter(g => g.team === t).length;
     m.gh = cnt(m.home); m.ga = m.home === m.away ? 0 : cnt(m.away);
-    const gname = n => n === OG ? 'автогол' : n ? esc(nm(n)) : 'кто забил?';
     $('#admm-sw').innerHTML = [['score', 'Счёт'], ['line', 'Составы']].map(([k, l]) => `<button type="button" data-mm-tab="${k}" aria-pressed="${MM.tab === k}">${l}</button>`).join('');
     const btns = tmr.done ? '<button type="button" class="mmbtn" data-mm="resume">Продолжить матч</button>'
       : !tmr.started ? '<button type="button" class="mmbtn go" data-mm="run">Стартовый свисток</button>'
@@ -2902,87 +2964,136 @@ window.FFFX = {get view() { return curView; }, get D() { return D; }, get N() { 
       const brow = (t, n) => `<button type="button" class="mmp b" data-mm-pp="${esc(t)}|${esc(n)}"><i class="cav">${ICON_P}${AVI(FX.PL[n])}</i><b>${esc(who(n))}</b>${ev(t, n)}</button>`;
       const bcol = t => { const bn = bench(t), sb = m.subs.map((x, i) => [x, i]).filter(([x]) => x.team === t);
         return `<div class="mmlc"><h4>${badge(t)}${esc(tName(t))}</h4>${bn.length ? `<div class="mmpl">${bn.map(n => brow(t, n)).join('')}</div>` : '<p class="sub mmlh">Запасных нет</p>'}
-          ${sb.length ? `<p class="mmlh">Замены</p><ul class="mmsub">${sb.map(([x, i]) => `<li><span class="mmat">${mmss(x.at * 1000)}</span><span><b>${esc(nm(x.in))}</b> вместо ${esc(nm(x.out))}</span><button type="button" class="mmx" data-mm-unsub="${i}" aria-label="Отменить замену">×</button></li>`).join('')}</ul>` : ''}</div>`; };
+          ${sb.length ? `<p class="mmlh">Замены</p><ul class="mmsub">${sb.map(([x, i]) => `<li><span class="mmat">${x.at > 0 ? mins(x.at) : ''}</span><span><b>${esc(nm(x.in))}</b> вместо ${esc(nm(x.out))}</span><button type="button" class="mmx" data-mm-unsub="${i}" aria-label="Отменить замену">×</button></li>`).join('')}</ul>` : ''}</div>`; };
       $('#admm-b').innerHTML = `<div class="mmmini"><b id="mm-t">00:00</b><span id="mm-left"></span><span class="mmms">${m.gh}:${m.ga}</span></div>
         <p class="sub mmhint">Нажми на игрока, чтобы поменять позицию или сделать замену</p>
         <div class="mmfield">${lab(m.home, 'h')}${lab(m.away, 'a')}<div class="mmpitch">${PITCH}${half(m.home, 1)}${half(m.away, 0)}</div></div>
         <p class="mmlh mmbh">Запасные</p><div class="mmlines">${bcol(m.home)}${bcol(m.away)}</div>`;
-    } else $('#admm-b').innerHTML = `
+    } else { const tl = events();
+      $('#admm-b').innerHTML = `
       <div class="mmtime"><div class="mmclock"><b id="mm-t">00:00</b><span id="mm-left"></span></div><div class="mmline"><i id="mm-bar"></i></div><div class="mmtb">${btns}</div></div>
       ${score}
-      ${m.goals.length ? `<ol class="mmgl">${m.goals.map((g, gi) => `<li class="${side(g.team)}" data-gi="${gi}"><button type="button" class="mmh" aria-label="Перетащить гол ${gi + 1}"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 6h12M4 10h12M4 14h12"/></svg></button><button type="button" class="mmg" data-mm-goal="${gi}">${g.at != null ? `<span class="mmat">${mmss(g.at * 1000)}</span>` : ''}${badge(g.team)}<span class="mmw"><b>${gname(g.scorer)}</b>${g.scorer !== OG && g.assist ? `<span>пас ${esc(nm(g.assist))}</span>` : ''}</span></button><button type="button" class="mmx" data-mm-del="${gi}" aria-label="Убрать гол">×</button></li>`).join('')}</ol>` : '<p class="sub mmnone">Голов пока нет. Нажми плюс у&nbsp;команды, которая забила.</p>'}
-`;
-    $('#admm-p').innerHTML = MM.pick ? mmPick() : '';
+      ${m.goals.length ? '' : '<p class="sub mmnone">Голов пока нет. Нажми плюс у&nbsp;команды, которая забила.</p>'}
+      ${tl.length ? `<ol class="mmev">${tl.map(tlRow).join('')}</ol>` : ''}`; }
+    $('#admm-p').innerHTML = MM.pick ? mmPick() : ''; if (MM.pick) MM.pick.anim = false;
     $('#admm-t').textContent = `Матч ${MM.mi + 1}`;
     mmTime();
   }
+  // ---- what happened in the match, the newest on top: whistles, goals with the photo in the middle, pauses, substitutions. A minute only when it was put in live, while the clock was going
+  const live = () => !!(tmr && tmr.started && !tmr.done), nowAt = () => Math.floor(elapsed() / 1000), mins = s => mmss(s * 1000).replace(/^0/, '');
+  const WHO = '<svg viewBox="0 0 32 32" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="20" r="6.5"/><path d="M12 13.5h15.5v5h-9.3"/><circle cx="12" cy="20" r="1.6"/><path d="M8.5 6.5l1 2.6M13 5v3M17.5 6.5l-1 2.6"/></svg>';
+  const PAUSE = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="1.6"/><rect x="8.6" y="7.5" width="2.4" height="9" rx=".8"/><rect x="13" y="7.5" width="2.4" height="9" rx=".8"/></svg>';
+  const SUBS = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 8H5M8.5 4.5L5 8l3.5 3.5" stroke="var(--mint)"/><path d="M4 16h15M15.5 12.5L19 16l-3.5 3.5" stroke="var(--coral)"/></svg>';
+  const other = t => t === MM.m.home ? MM.m.away : MM.m.home, ring = t => BIB[t] || '#999';
+  const face = (n, t) => `<i class="cav" style="--c:${ring(t)}">${ICON_P}${AVI(FX.PL[n])}</i>`;
+  function events() {
+    const {m} = MM, tl = [], sc = {[m.home]: 0, [m.away]: 0};
+    const oth = [...m.subs.map((x, i) => ({k: 's', x, i, at: x.at > 0 ? x.at : 1e9})), ...m.pauses.map(x => ({k: 'p', x, at: x.at})), ...(tmr.pz ? [{k: 'p', x: {at: tmr.pz.at}, at: tmr.pz.at, open: 1}] : [])].sort((a, b) => a.at - b.at);
+    if (tmr.started) tl.push({k: 'start'});
+    m.goals.forEach((g, gi) => { if (g.at > 0) while (oth.length && oth[0].at < g.at) tl.push(oth.shift());
+      sc[g.team]++; tl.push({k: 'g', g, gi, s: `${sc[m.home]}:${m.home === m.away ? 0 : sc[m.away]}`}); });
+    tl.push(...oth); if (tmr.done) tl.push({k: 'end', at: nowAt()});
+    return tl.reverse();
+  }
+  function tlRow(e) {
+    if (e.k !== 'g' && e.k !== 's') { const cap = e.k === 'start' ? 'Стартовый свисток' : e.k === 'end' ? `Финальный свисток${e.at > 0 ? ' · ' + mins(e.at) : ''}`
+        : `${e.x.at > 0 ? mins(e.x.at) + ' · ' : ''}пауза ${e.open ? '<span id="mm-pz"></span>' : mins(e.x.len || 0)}`;
+      return `<li class="tlm"><i class="tli">${e.k === 'p' ? PAUSE : WHO}</i><span>${cap}</span></li>`; }
+    const l = (e.k === 'g' ? e.g.team : e.x.team) === MM.m.home;
+    let body, mid, time = '', data;
+    if (e.k === 'g') { const g = e.g, og = g.scorer === OG, n = og ? g.og : g.scorer;
+      const name = n ? esc(nm(n)) : og ? 'Автогол' : 'Кто забил?', sub = og ? (n ? 'Автогол' : '') : !g.scorer ? 'Нажми, чтобы выбрать' : g.assist ? `Передача: ${esc(nm(g.assist))}` : '';
+      body = `<span class="tlw"><b><em>${e.s}</em> ${name}</b>${sub ? `<span>${sub}</span>` : ''}</span>`;
+      mid = n ? `<span class="tlp">${face(n, og ? other(g.team) : g.team)}<i class="tlbb">${BALL}</i></span>` : `<i class="tli ball">${BALL}</i>`;
+      if (g.at > 0) time = mins(g.at); data = `data-mm-goal="${e.gi}" aria-label="Гол ${e.s}"`; }
+    else { const x = e.x; body = `<span class="tlw"><b class="in">${esc(nm(x.in))}</b><span class="out">${esc(nm(x.out))}</span></span>`;
+      mid = `<i class="tli">${SUBS}</i>`; if (x.at > 0) time = mins(x.at); data = `data-mm-subx="${e.i}" aria-label="Замена"`; }
+    const t = `<span class="tlt">${time}</span>`;
+    return `<li class="tl"><button type="button" class="tlr ${l ? 'l' : 'r'}" ${data}><span class="tlx">${l ? body : t}</span><span class="tlc">${mid}</span><span class="tly">${l ? t : body}</span></button></li>`;
+  }
+
+  // ---- who scored and who passed: that team on a pitch with faces, the bench under it. After the scorer the same pitch asks for the pass, and the scorer leaves it
+  const HALF = '<svg class="mpkv" viewBox="0 0 100 92" preserveAspectRatio="none" aria-hidden="true"><rect x="2" y="2" width="96" height="88"/><path d="M36 2a14 14 0 0 0 28 0"/><rect x="21" y="64" width="58" height="26"/><rect x="36" y="80" width="28" height="10"/><path d="M41 64a9 9 0 0 1 18 0"/></svg>';
+  function mmPitch(t, step, g, anim) {
+    const by = layout(t), Y = {att: 15, mid: 37, def: 60, gk: 84}, hide = step === 'assist' ? g.scorer : null, cur = step === 'og' ? g.og : g[step];
+    const pk = (n, x, y) => `<button type="button" class="mpk${n === hide ? ' gone' + (anim ? ' go' : '') : ''}" style="--x:${x}%;--y:${y}%;--c:${ring(t)}" data-mm-pick="${esc(n)}" aria-pressed="${cur === n}"${n === hide ? ' tabindex="-1" aria-hidden="true"' : ''}><span class="mpka">${face(n, t)}${n === hide ? `<i class="tlbb">${BALL}</i>` : ''}</span><span class="mpkn">${esc(nm(n))}</span></button>`;
+    let h = ''; for (const k of ['att', 'mid', 'def', 'gk']) by[k].forEach((n, i) => { h += pk(n, (i + 1) / (by[k].length + 1) * 100, Y[k]); });
+    const bn = bench(t).filter(n => n !== hide);
+    return `<div class="mpkf">${HALF}${h}</div>${bn.length ? `<p class="mmlh">Запасные</p><div class="mpkb">${bn.map(n => `<button type="button" class="mpkc" data-mm-pick="${esc(n)}" aria-pressed="${cur === n}">${face(n, t)}<span>${esc(nm(n))}</span></button>`).join('')}</div>` : ''}`;
+  }
+  const scoreAt = gi => { const m = MM.m, s = {[m.home]: 0, [m.away]: 0}; m.goals.slice(0, gi + 1).forEach(g => s[g.team]++); return `${s[m.home]}:${m.home === m.away ? 0 : s[m.away]}`; };
   function mmPick() {
-    if (MM.pick.ask) return `<div class="mmsh mmask"><div class="adqb"><p>${MM.pick.ask}</p><div class="adqa"><button type="button" class="adqy" data-mm-q="y">${MM.pick.yes}</button><button type="button" class="adqn" data-mm-q="n">${MM.pick.no}</button></div></div></div>`;
-    if (MM.pick.pl) { const {t, n} = MM.pick.pl, on = MM.m.on[t].includes(n), r = roleOf(n), others = on ? bench(t) : MM.m.on[t];
+    const P = MM.pick;
+    if (P.ask) return `<div class="mmsh mmask"><div class="adqb"><p>${P.ask}</p><div class="adqa"><button type="button" class="adqy" data-mm-q="y">${P.yes}</button><button type="button" class="adqn" data-mm-q="n">${P.no}</button></div></div></div>`;
+    if (P.pl) { const {t, n} = P.pl, on = MM.m.on[t].includes(n), r = roleOf(n), others = on ? bench(t) : MM.m.on[t];
       const ro = ROLES.map(([k, l]) => `<button type="button" data-mm-role="${k}" aria-pressed="${r === k}">${l}</button>`).join('');
       return `<div class="mmsh"><div class="adshb"><div class="adshh"><b>${badge(t)}${esc(nm(n))}</b><button type="button" class="adshx" data-mm-x>Готово</button></div>
         <div class="adshl"><p class="mmlh">Позиция</p><div class="mmroles">${ro}</div>
         ${others.length ? `<p class="mmlh">${on ? 'Заменить на' : 'Выпустить вместо'}</p>${others.map(x => `<button type="button" class="adshp" data-mm-swap="${esc(x)}"><i class="cav">${ICON_P}${AVI(FX.PL[x])}</i><b>${esc(who(x))}</b><span class="sub">${RN[roleOf(x)]}</span></button>`).join('')}` : on ? '<p class="sub mmlh">Запасных нет</p>' : ''}</div></div></div>`; }
-    const {gi, step} = MM.pick, g = MM.m.goals[gi], t = st.teams.find(x => x.color === g.team) || {players: []};
-    const on = MM.m.on[g.team] || [], ps = [...on, ...roster(g.team).filter(n => !on.includes(n))].filter(n => step === 'scorer' || n !== g.scorer);
-    const opt = (v, label, on) => `<button type="button" class="adshp" data-mm-pick="${esc(v)}" aria-pressed="${!!on}"><b>${label}</b><i class="ck" aria-hidden="true"></i></button>`;
-    return `<div class="mmsh"><div class="adshb"><div class="adshh"><b>${badge(g.team)}${step === 'scorer' ? 'Кто забил' : 'Кто отдал пас'}</b><button type="button" class="adshx" data-mm-pick="__skip">${step === 'scorer' ? 'Позже' : 'Без паса'}</button></div>
-      <div class="adshl">${ps.map(n => opt(n, esc(who(n)), g[step] === n)).join('')}${step === 'scorer' ? opt(OG, 'Автогол соперника', g.scorer === OG) : ''}</div></div></div>`;
+    if (P.edit != null) { const gi = P.edit, g = MM.m.goals[gi], og = g.scorer === OG, n = og ? g.og : g.scorer, N = MM.m.goals.length;
+      const row = (k, lab, v, p, t) => `<button type="button" class="mper" data-mm-ed="${k}">${p ? face(p, t) : `<i class="tli ball">${BALL}</i>`}<span><span class="sub">${lab}</span><b>${v}</b></span><i class="mpch" aria-hidden="true">›</i></button>`;
+      return `<div class="mmsh"><div class="adshb mped"><div class="adshh"><b>${badge(g.team)}Гол ${scoreAt(gi)}</b><button type="button" class="adshx" data-mm-x>Готово</button></div>
+        <div class="adshl">${row('scorer', og ? 'Автогол' : 'Забил', n ? esc(who(n)) : 'пока не выбран', n, og ? other(g.team) : g.team)}
+        ${og ? '' : row('assist', 'Передача', g.assist ? esc(who(g.assist)) : 'без передачи', g.assist, g.team)}
+        ${N > 1 ? `<p class="mmlh">Порядок голов</p><div class="mpeo"><button type="button" class="mmbtn" data-mm-move="-1"${gi ? '' : ' disabled'}>Раньше</button><button type="button" class="mmbtn" data-mm-move="1"${gi < N - 1 ? '' : ' disabled'}>Позже</button></div>` : ''}
+        <button type="button" class="mmbtn end mpdel" data-mm-gdel>Удалить гол</button></div></div></div>`; }
+    const {gi, step} = P, g = MM.m.goals[gi], t = step === 'og' ? other(g.team) : g.team, anim = P.anim;
+    const steps = step === 'og' ? `<span class="on">Автогол</span>`
+      : `<span class="${step === 'scorer' ? 'on' : 'ok'}">${step === 'assist' && g.scorer ? `<i class="mpsb">${BALL}</i>${esc(nm(g.scorer))}` : '1&nbsp;· Кто забил'}</span><span class="${step === 'assist' ? 'on' : ''}">2&nbsp;· Передача</span>`;
+    const title = step === 'scorer' ? 'Кто забил?' : step === 'assist' ? 'Кто отдал передачу?' : 'Кто забил в&nbsp;свои ворота?';
+    const sub = step === 'scorer' ? `Гол ${esc(tName(g.team))}` : step === 'assist' ? `Гол забил ${esc(nm(g.scorer))}. Если передачи не&nbsp;было, нажми «Без передачи»` : `Это игрок ${esc(tName(t))}, гол засчитаем ${esc(tName(g.team))}`;
+    const acts = step === 'scorer' ? `<button type="button" class="mmbtn" data-mm-pk="og">Автогол соперника</button><button type="button" class="mmbtn" data-mm-pk="later">Пока не знаю</button>`
+      : step === 'assist' ? `<button type="button" class="mmbtn" data-mm-pk="back">Назад</button><button type="button" class="mmbtn go" data-mm-pk="noassist">Без передачи</button>`
+      : `<button type="button" class="mmbtn" data-mm-pk="back">Назад</button>`;
+    return `<div class="mmsh"><div class="adshb mpkw"><div class="mpkh"><div class="mpks">${steps}</div><button type="button" class="adshx mpkx" data-mm-pk="close">${P.fresh && step !== 'assist' ? 'Отмена' : 'Закрыть'}</button></div>
+      <div class="mpkbody"><div class="mpkt${anim ? ' anim' : ''}"><h3>${badge(t)}${title}</h3><p>${sub}</p></div><div class="${anim && step !== 'assist' ? 'mpkin' : ''}">${mmPitch(t, step, g, anim)}</div></div>
+      <div class="mpkac">${acts}</div></div></div>`;
   }
   function mmPickTap(v) {
-    const {gi, step} = MM.pick, g = MM.m.goals[gi];
-    if (v === '__skip') { if (step === 'scorer') MM.pick = null; else { g.assist = null; MM.pick = null; } return mmDraw(); }
-    g[step] = v;
-    if (step === 'scorer') { if (g.assist === v || v === OG) g.assist = null; MM.pick = v === OG ? null : {gi, step: 'assist'}; } else MM.pick = null;
+    const P = MM.pick, g = MM.m.goals[P.gi];
+    if (P.step === 'og') { g.scorer = OG; g.og = v; g.assist = null; MM.pick = null; }
+    else if (P.step === 'scorer') { g.scorer = v; delete g.og; if (g.assist === v) g.assist = null; MM.pick = {gi: P.gi, step: 'assist', anim: true}; }
+    else { g.assist = v; MM.pick = null; }
     mmDraw();
   }
+  function unsub(i) { const sb = MM.m.subs[i], on = MM.m.on[sb.team]; if (on.includes(sb.in) && !on.includes(sb.out)) on[on.indexOf(sb.in)] = sb.out; MM.m.subs.splice(i, 1); }
+  function pzEnd(now, drop) { if (!tmr.pz) return; if (!drop) MM.m.pauses.push({at: tmr.pz.at, len: Math.round((now - tmr.pz.t) / 1000)}); delete tmr.pz; }
   function mmTap(ev) {
     const q = s => ev.target.closest(s);
     let x;
     if ((x = q('[data-mm-pick]'))) return mmPickTap(x.dataset.mmPick);
-    if ((x = q('[data-mm-q]'))) { if (x.dataset.mmQ === 'y') return MM.pick.act === 'reset' ? mmReset() : mmLeave(true); MM.pick = null; return mmDraw(); }
+    if ((x = q('[data-mm-pk]'))) { const a = x.dataset.mmPk, P = MM.pick, g = MM.m.goals[P.gi];
+      if (a === 'og') MM.pick = {...P, step: 'og', anim: true};
+      else if (a === 'back') MM.pick = P.step === 'assist' && P.only ? {edit: P.gi} : {...P, step: 'scorer', anim: true};
+      else if (a === 'noassist') { g.assist = null; MM.pick = null; }
+      else { if (a === 'close' && P.fresh && P.step !== 'assist' && !g.scorer) MM.m.goals.splice(P.gi, 1); MM.pick = null; }   // «Отмена» on a new goal takes it back
+      return mmDraw(); }
+    if ((x = q('[data-mm-ed]'))) { const gi = MM.pick.edit, k = x.dataset.mmEd; MM.pick = k === 'assist' ? {gi, step: 'assist', only: true, anim: true} : {gi, step: 'scorer', anim: true}; return mmDraw(); }
+    if ((x = q('[data-mm-move]'))) { const gi = MM.pick.edit, to = gi + +x.dataset.mmMove, G = MM.m.goals; if (to < 0 || to >= G.length) return; [G[gi], G[to]] = [G[to], G[gi]]; MM.pick = {edit: to}; return mmDraw(); }
+    if (q('[data-mm-gdel]')) { MM.m.goals.splice(MM.pick.edit, 1); MM.pick = null; return mmDraw(); }
+    if ((x = q('[data-mm-q]'))) { const P = MM.pick; if (x.dataset.mmQ === 'y') { if (P.act === 'reset') return mmReset(); if (P.act === 'leave') return mmLeave(true); if (P.act === 'unsub') unsub(P.i); } MM.pick = null; return mmDraw(); }
     if ((x = q('[data-mm-role]'))) { MM.roles[MM.pick.pl.n] = x.dataset.mmRole; return mmDraw(); }
     if ((x = q('[data-mm-swap]'))) { const {t, n} = MM.pick.pl, on = MM.m.on[t], o = x.dataset.mmSwap, out = on.includes(n) ? n : o, inn = out === n ? o : n;
-      on[on.indexOf(out)] = inn; MM.m.subs.push({team: t, out, in: inn, at: Math.round(elapsed() / 1000)}); MM.pick = null; return mmDraw(); }
+      on[on.indexOf(out)] = inn; MM.m.subs.push({team: t, out, in: inn, ...(live() ? {at: nowAt()} : {})}); MM.pick = null; return mmDraw(); }
     if ((x = q('[data-mm-x]'))) { MM.pick = null; return mmDraw(); }
     if ((x = q('[data-mm-pp]'))) { const [t, n] = x.dataset.mmPp.split('|'); MM.pick = {pl: {t, n}}; return mmDraw(); }
     if (q('.mmsh') && !q('.adshb') && !q('.adqb')) { MM.pick = null; return mmDraw(); }
-    if ((x = q('[data-mm-plus]'))) { MM.m.goals.push({team: x.dataset.mmPlus, scorer: null, assist: null, at: Math.round(elapsed() / 1000)}); MM.pick = {gi: MM.m.goals.length - 1, step: 'scorer'}; return mmDraw(); }
+    if ((x = q('[data-mm-plus]'))) { MM.m.goals.push({team: x.dataset.mmPlus, scorer: null, assist: null, ...(live() ? {at: nowAt()} : {})}); MM.pick = {gi: MM.m.goals.length - 1, step: 'scorer', fresh: true, anim: true}; return mmDraw(); }
     if ((x = q('[data-mm-tab]'))) { MM.tab = x.dataset.mmTab; return mmDraw(); }
-    if ((x = q('[data-mm-unsub]'))) { const i = +x.dataset.mmUnsub, sb = MM.m.subs[i], on = MM.m.on[sb.team];
-      if (on.includes(sb.in) && !on.includes(sb.out)) on[on.indexOf(sb.in)] = sb.out; MM.m.subs.splice(i, 1); return mmDraw(); }
-    if ((x = q('[data-mm-del]'))) { MM.m.goals.splice(+x.dataset.mmDel, 1); return mmDraw(); }
-    if ((x = q('[data-mm-goal]'))) { MM.pick = {gi: +x.dataset.mmGoal, step: 'scorer'}; return mmDraw(); }
+    if ((x = q('[data-mm-unsub]'))) { unsub(+x.dataset.mmUnsub); return mmDraw(); }
+    if ((x = q('[data-mm-subx]'))) { const i = +x.dataset.mmSubx, sb = MM.m.subs[i];
+      MM.pick = {ask: `Отменить замену? ${esc(nm(sb.in))} вернётся в&nbsp;запас, ${esc(nm(sb.out))} — на&nbsp;поле.`, yes: 'Отменить замену', no: 'Оставить', act: 'unsub', i}; return mmDraw(); }
+    if ((x = q('[data-mm-goal]'))) { MM.pick = {edit: +x.dataset.mmGoal}; return mmDraw(); }
     if ((x = q('[data-mm]'))) { const a = x.dataset.mm, now = Date.now();
-      if (a === 'pause' && tmr.run) { tmr.acc += now - tmr.t0; tmr.run = false; wakeOff(); }
-      else if (a === 'run' || a === 'resume') { tmr.t0 = now; tmr.run = true; tmr.done = false; tmr.started = true; wakeOn(); }
-      else if (a === 'end') { if (tmr.run) tmr.acc += now - tmr.t0; tmr.run = false; tmr.done = true; wakeOff(); }
+      if (a === 'pause' && tmr.run) { tmr.acc += now - tmr.t0; tmr.run = false; tmr.pz = {at: Math.floor(tmr.acc / 1000), t: now}; wakeOff(); }
+      else if (a === 'run' || a === 'resume') { pzEnd(now); tmr.t0 = now; tmr.run = true; tmr.done = false; tmr.started = true; wakeOn(); }
+      else if (a === 'end') { if (tmr.run) tmr.acc += now - tmr.t0; pzEnd(now, true); tmr.run = false; tmr.done = true; wakeOff(); }   // a pause right before the final whistle is not a pause
       tSave(); return mmDraw(); }
     if (q('#admm-cancel')) return mmLeave();
     if (q('#admm-reset')) { MM.pick = {ask: 'Сбросить матч? Время станет 00:00, голы и замены этого матча удалятся.', yes: 'Сбросить', no: 'Не сбрасывать', act: 'reset'}; return mmDraw(); }
     if (q('#admm-save')) { const m = st.matches[MM.mi]; Object.assign(m, MM.m);
       for (const tc of [m.home, m.away]) for (const p of team(tc).players) if (p.nick in MM.roles) p.role = MM.roles[p.nick]; if (tmr.done || !tmr.run) m.dur = Math.round(elapsed() / 1000);
       if (tmr.done) { tmr = null; tSave(); } mark(); mmClose(); draw(); return save(); }
-  }
-
-  // goals are reordered among all goals of the match by their handle
-  let gd = null;
-  function gdStart(ev) {
-    const h = ev.target.closest('.mmh'); if (!h || !MM) return; ev.preventDefault();
-    const li = h.closest('li'), all = [...li.parentNode.children], r = all.map(x => x.getBoundingClientRect());
-    gd = {li, all, r, from: all.indexOf(li), to: all.indexOf(li), y0: ev.clientY, id: ev.pointerId}; li.classList.add('drag'); try { h.setPointerCapture(ev.pointerId); } catch (e) {}
-  }
-  function gdMove(ev) {
-    if (!gd || ev.pointerId !== gd.id) return; ev.preventDefault();
-    const dy = ev.clientY - gd.y0, {r, from, all} = gd, mid = r[from].top + r[from].height / 2 + dy, step = r[from].height + 6;
-    let to = from; for (let i = 0; i < r.length; i++) { if (i === from) continue; const c = r[i].top + r[i].height / 2; if (i > from && mid > c) to = i; if (i < from && mid < c && to === from) to = i; }
-    gd.to = to; gd.li.style.transform = `translateY(${dy}px)`;
-    all.forEach((x, i) => { if (x === gd.li) return; x.style.transform = from < to && i > from && i <= to ? `translateY(${-step}px)` : to < from && i >= to && i < from ? `translateY(${step}px)` : ''; });
-  }
-  function gdEnd(ev) {
-    if (!gd || ev.pointerId !== gd.id) return; const {from, to} = gd; gd = null;
-    if (from !== to) { const g = MM.m.goals.splice(from, 1)[0]; MM.m.goals.splice(to, 0, g); }
-    mmDraw();
   }
 
   // ---- drag players: mouse right away, touch after a short hold so the page still scrolls; matches move by their handle
@@ -3044,7 +3155,6 @@ window.FFFX = {get view() { return curView; }, get D() { return D; }, get N() { 
     $('#adm').insertAdjacentHTML('beforeend', '<div class="adsh" id="adsh" hidden role="dialog" aria-labelledby="adsh-t"><div class="adshb"><div class="adshh"><b id="adsh-t"></b><button type="button" class="adshx" id="adsh-x">Готово</button></div><label class="adshs" hidden><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="9" cy="9" r="6"/><path d="M13.5 13.5L18 18"/></svg><input type="search" id="adsh-q" placeholder="Имя или ник в телеге" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Поиск игрока"></label><div class="adshl" id="adsh-l"></div></div></div>');
     $('#adm').insertAdjacentHTML('beforeend', '<div class="admm" id="admm" hidden role="dialog" aria-labelledby="admm-t"><div class="admmh"><b id="admm-t">Матч</b><div class="mmsw" id="admm-sw" role="group" aria-label="Что показать"></div></div><div class="admmb" id="admm-b"></div><div id="admm-p"></div><div class="admmf"><div class="mmfl"><button type="button" class="admx mmrst" id="admm-reset">Сбросить</button><button type="button" class="admx" id="admm-cancel">Отменить и выйти</button></div><button type="button" class="fgo" id="admm-save">Сохранить</button></div></div>');
     $('#admm').addEventListener('click', mmTap);
-    $('#admm').addEventListener('pointerdown', gdStart); addEventListener('pointermove', gdMove, {passive: false}); addEventListener('pointerup', gdEnd); addEventListener('pointercancel', gdEnd);
     document.addEventListener('visibilitychange', () => { if (MM && document.visibilityState === 'visible') { mmTime(); wakeOn(); } });
     $('#adsh-q').addEventListener('input', () => { drawSheet(); $('#adsh-l').scrollTop = 0; });
     $('#adsh').addEventListener('click', ev => { if (ev.target.id === 'adsh' || ev.target.closest('#adsh-x')) return sheetClose(); const p = ev.target.closest('[data-sp]'); if (p) sheetTap(p.dataset.sp); });
