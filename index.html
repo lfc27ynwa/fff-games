@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="fff-build" content="7b8635ad28">
+<meta name="fff-build" content="f0caf71ef3">
 <title>FFF · Friends For Friends</title>
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#0d0d0d">
@@ -401,6 +401,9 @@ h1,h2,h3,h4,.plh{text-wrap:balance}
 .amgo::before{content:"";width:0;height:0;border-left:7px solid currentColor;border-top:4.5px solid transparent;border-bottom:4.5px solid transparent}
 .amgo:hover{color:var(--ink);background:rgba(255,255,255,.12)}
 .admatches.fold .amact{display:none}
+/* admin header: close the window / log out */
+.admhb{display:flex;gap:8px;margin-left:auto;order:2}#adm .admout{background:rgba(255,107,85,.16);color:#ff9d8f;box-shadow:none}
+@media (max-width:700px){.admhb{width:100%;margin:0}.admhb .admx{flex:1;padding:0 10px;font-size:14px;white-space:nowrap}}
 /* admin: visits and wishes */
 .vsmode{display:inline-flex;gap:4px;padding:4px;margin:0 0 12px;border-radius:999px;background:rgba(255,255,255,.06)}
 .vsmode button{min-height:34px;padding:0 14px;border:0;border-radius:999px;background:none;color:var(--sub);font:600 14px Onest,system-ui,sans-serif;cursor:pointer;white-space:nowrap}.vsmode button[aria-pressed=true]{background:#f2f2f2;color:#111}
@@ -1260,7 +1263,7 @@ tr.go:hover td{background:var(--card2)}
 <dialog id="adl" aria-labelledby="adl-h"><form class="adbox" id="adl-f" autocomplete="off"><div class="adlh"><h3 id="adl-h">Вход для админа</h3><button type="button" class="x" id="adl-x" aria-label="Закрыть">×</button></div>
 <input type="password" id="adl-pw" inputmode="numeric" autocomplete="current-password" placeholder="Пароль" aria-label="Пароль" required>
 <p class="aderr" id="adl-err" role="alert"></p><button type="submit" class="fgo" id="adl-go">Войти</button></form></dialog>
-<dialog id="adm" aria-labelledby="adm-h"><div class="admh"><h2 id="adm-h">Админка</h2><div class="admtab vt" id="adm-tabs" role="group" aria-label="Раздел админки"><button type="button" data-v="m" aria-pressed="true">Матчи</button><button type="button" data-v="log" aria-pressed="false">Лог действий</button><button type="button" data-v="vis" aria-pressed="false">Посещаемость</button><button type="button" data-v="fb" aria-pressed="false">Обратная связь</button></div><button type="button" class="admx" id="adm-x">Отменить и выйти</button></div>
+<dialog id="adm" aria-labelledby="adm-h"><div class="admh"><h2 id="adm-h">Админка</h2><div class="admtab vt" id="adm-tabs" role="group" aria-label="Раздел админки"><button type="button" data-v="m" aria-pressed="true">Матчи</button><button type="button" data-v="log" aria-pressed="false">Лог действий</button><button type="button" data-v="vis" aria-pressed="false">Посещаемость</button><button type="button" data-v="fb" aria-pressed="false">Обратная связь</button></div><div class="admhb"><button type="button" class="admx" id="adm-x">Закрыть окно</button><button type="button" class="admx admout" id="adm-out">Выйти из админки</button></div></div>
 <div class="admb" id="adm-b"></div><div class="admd" id="adm-diff" hidden></div><div class="admf"><span class="adst" id="adm-st"></span><button type="button" class="fgo" id="adm-save" disabled>Сохранить</button></div>
 <div class="adq" id="adq" hidden role="alertdialog" aria-labelledby="adq-t"><div class="adqb"><p id="adq-t"></p><div class="adqa"><button type="button" class="adqy" id="adq-y">Да, выйти</button><button type="button" class="adqn" id="adq-n">Нет, посмотреть какие</button></div></div></div></dialog>
 <script>
@@ -2535,9 +2538,17 @@ window.FFFX = {get view() { return curView; }, get D() { return D; }, get N() { 
     draw();
   }
   const mark = () => { dirty = true; };
+  // «Закрыть окно»: the login stays on this device; «Выйти из админки»: the login is forgotten, the next time the code is asked again
   function close(force) {
-    if (dirty && !force) return confirmAsk('Есть несохранённые изменения. Всё равно выйти?', 'Да, выйти', () => close(true));
+    if (dirty && !force) return confirmAsk('Есть несохранённые изменения. Закрыть окно без сохранения?', 'Да, закрыть', () => close(true), 'Нет, остаться', () => {});
     dirty = false; showDiff = false; if (sh) sheetClose(); dlgClose($('#adm'));
+  }
+  function logout(force) {
+    const pend = Object.keys(qGet()).length;
+    if ((dirty || pend) && !force) return confirmAsk(dirty ? 'Есть несохранённые изменения. Всё равно выйти?' : 'Есть изменения, сохранённые на устройстве, они ещё не отправлены. Отправятся, когда снова войдёшь. Выйти?', 'Да, выйти', () => logout(true), 'Нет, остаться', () => {});
+    const t = tok; if (t && navigator.onLine) call('POST', '/api/logout').catch(() => {});
+    tok = null; ls.set('fffAdm', null); ls.set('fffAdmExp', null); ls.set('fffAdmRole', null);
+    dirty = false; showDiff = false; if (sh) sheetClose(); dlgClose($('#adm')); pendMark();
   }
   // our own question sheet (the built-in browser of the Claude app does not show the browser's confirm)
   let askNo = null;
@@ -2584,6 +2595,7 @@ window.FFFX = {get view() { return curView; }, get D() { return D; }, get N() { 
 
   function draw() {
     const dayOnly = role() === 'day'; $('#adm-tabs').hidden = dayOnly; if (dayOnly) view = 'm';
+    $('#adm-h').textContent = dayOnly ? 'Управление матчем' : 'Админка'; $('#adm-out').textContent = dayOnly ? 'Выйти из управления' : 'Выйти из админки';
     for (const x of document.querySelectorAll('#adm-tabs [data-v]')) x.setAttribute('aria-pressed', x.dataset.v === view);
     document.querySelector('#adm-tabs [aria-pressed="true"]')?.scrollIntoView({block: 'nearest', inline: 'nearest'});
     if (view === 'log') return drawLog();
@@ -3028,6 +3040,7 @@ window.FFFX = {get view() { return curView; }, get D() { return D; }, get N() { 
     $('#adl-f').addEventListener('submit', doLogin);
     $('#adl-x').addEventListener('click', () => dlgClose($('#adl')));
     $('#adm-x').addEventListener('click', () => close());
+    $('#adm-out').addEventListener('click', () => logout());
     $('#adm').insertAdjacentHTML('beforeend', '<div class="adsh" id="adsh" hidden role="dialog" aria-labelledby="adsh-t"><div class="adshb"><div class="adshh"><b id="adsh-t"></b><button type="button" class="adshx" id="adsh-x">Готово</button></div><label class="adshs" hidden><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="9" cy="9" r="6"/><path d="M13.5 13.5L18 18"/></svg><input type="search" id="adsh-q" placeholder="Имя или ник в телеге" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Поиск игрока"></label><div class="adshl" id="adsh-l"></div></div></div>');
     $('#adm').insertAdjacentHTML('beforeend', '<div class="admm" id="admm" hidden role="dialog" aria-labelledby="admm-t"><div class="admmh"><b id="admm-t">Матч</b><div class="mmsw" id="admm-sw" role="group" aria-label="Что показать"></div></div><div class="admmb" id="admm-b"></div><div id="admm-p"></div><div class="admmf"><div class="mmfl"><button type="button" class="admx mmrst" id="admm-reset">Сбросить</button><button type="button" class="admx" id="admm-cancel">Отменить и выйти</button></div><button type="button" class="fgo" id="admm-save">Сохранить</button></div></div>');
     $('#admm').addEventListener('click', mmTap);
