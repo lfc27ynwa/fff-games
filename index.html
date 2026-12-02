@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="fff-build" content="ffe2adc9b2">
+<meta name="fff-build" content="3c33dfa6db">
 <title>FFF · Friends For Friends</title>
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#0d0d0d">
@@ -290,6 +290,8 @@ html:has(dialog[open]) body{overscroll-behavior:none}
 .adqb{width:min(400px,100%);padding:20px;border-radius:22px;background:#262626;box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 20px 50px rgba(0,0,0,.5);transform:translateY(10px) scale(.97);transition:transform .25s var(--e-in)}
 .adq.in .adqb{transform:none}
 .adqb p{margin:0 0 16px;font-size:17px;line-height:1.35;font-weight:600}
+.adqb p:has(b){font-size:15px;font-weight:500;color:var(--sub)}.adqb p b{display:block;margin-bottom:6px;font-size:18px;font-weight:600;color:var(--ink)}
+.scv.np i{color:var(--sub);font-weight:500}.adqy.ok{background:var(--mint);color:#10241a}
 .adqa{display:flex;flex-direction:column;gap:8px}
 .adqa button{min-height:46px;border:0;border-radius:999px;font:600 16px Onest,system-ui,sans-serif;cursor:pointer}
 .adqy{background:#ff6b55;color:#1a0c09}
@@ -2564,7 +2566,7 @@ window.FFFX = {get view() { return curView; }, get D() { return D; }, get N() { 
   const deflt = e => ({teams: e.teams.map(t => ({color: t.color, players: t.players.map(p => ({nick: p, role: (t.gk || []).includes(p) ? 'gk' : ''}))})),
                        matches: e.matches.map((m, i) => { const x = {n: i + 1, home: m[0], away: m[1], gh: m[2], ga: m[3]}; x.goals = goalsFor(x, []); return x; })});
   // a day saved before matches had their own score and order gets them from the results table
-  const norm = (e, d) => { d.matches = d.matches.map(m => { const r = e.matches[m.n - 1] || []; const x = {n: m.n, home: m.home ?? r[0], away: m.away ?? r[1], gh: m.gh ?? r[2] ?? 0, ga: m.ga ?? r[3] ?? 0}; x.goals = goalsFor(x, m.goals); return x; }); return d; };
+  const norm = (e, d) => { d.matches = d.matches.map(m => { const r = e.matches[m.n - 1] || []; const x = {...m, n: m.n, home: m.home ?? r[0], away: m.away ?? r[1], gh: m.gh ?? r[2] ?? 0, ga: m.ga ?? r[3] ?? 0}; x.goals = goalsFor(x, m.goals); return x; }); return d; };
 
   // ---- login
   // opening a dialog or focusing a field must never move the page underneath (some browsers scroll to it)
@@ -2681,8 +2683,8 @@ window.FFFX = {get view() { return curView; }, get D() { return D; }, get N() { 
       const list = t.players.map(p => p.nick).filter(n => k === 'scorer' || n !== g.scorer);
       return `<select data-m="${mi}" data-g="${gi}" data-k="${k}" aria-label="${k === 'scorer' ? 'Кто забил' : 'Кто отдал пас'}"><option value="">${k === 'scorer' ? 'Кто забил?' : 'Без паса'}</option>${list.map(n => `<option value="${esc(n)}"${n === v ? ' selected' : ''}>${esc(who(n))}</option>`).join('')}${k === 'scorer' ? `<option value="${OG}"${v === OG ? ' selected' : ''}>Автогол соперника</option>` : ''}${v && v !== OG && !list.includes(v) ? `<option value="${esc(v)}" selected>${esc(who(v))} — не в составе</option>` : ''}</select>`; };
     const step = (mi, side, v) => `<span class="stp"><button type="button" data-sc="${mi}" data-side="${side}" data-d="-1" aria-label="Минус гол"${v ? '' : ' disabled'}>−</button><b>${v}</b><button type="button" data-sc="${mi}" data-side="${side}" data-d="1" aria-label="Плюс гол">+</button></span>`;
-    // the table of the day as results come in: played matches only (a score, a timer or a saved line-up); a day from the site counts all its matches
-  const played = m => !EVT.dummy || m.gh + m.ga > 0 || m.dur > 0 || !!m.on;
+    // the table of the day as results come in: played matches only (a goal, the whistle, or 0:0 confirmed on save); a line-up alone is not a result. A day from the site counts all its matches
+  const played = m => !EVT.dummy || m.gh + m.ga > 0 || m.dur > 0 || !!m.ok;
   function standings() {
     const T = {}; for (const t of st.teams) T[t.color] = {c: t.color, n: 0, w: 0, d: 0, l: 0, f: 0, a: 0, cs: 0};
     let n = 0;
@@ -2696,7 +2698,7 @@ window.FFFX = {get view() { return curView; }, get D() { return D; }, get N() { 
   }
   // one row per match: handle, number, teams and score, then «play» (whistle), «about the match» and «remove»; the score changes only inside the match
     const ms = st.matches.map((m, mi) => `<div class="admatch" data-mi="${mi}"><button type="button" class="hnd" data-h="${mi}" aria-label="Перетащить матч ${mi + 1}"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 6h12M4 10h12M4 14h12"/></svg></button><b class="amn">${mi + 1}</b>
-        <span class="tm">${badge(m.home)}<span>${esc(tName(m.home))}</span></span><b class="scv"><i>${m.gh}</i><span>:</span><i>${m.ga}</i></b><span class="tm r"><span>${esc(tName(m.away))}</span>${badge(m.away)}</span>
+        <span class="tm">${badge(m.home)}<span>${esc(tName(m.home))}</span></span><b class="scv${played(m) ? '' : ' np'}"${played(m) ? '' : ' title="Ещё не сыгран"'}><i>${played(m) ? m.gh : '–'}</i><span>:</span><i>${played(m) ? m.ga : '–'}</i></b><span class="tm r"><span>${esc(tName(m.away))}</span>${badge(m.away)}</span>
         <span class="amic"><button type="button" class="aic go" data-go="${mi}" title="Играть матч" aria-label="Играть матч ${mi + 1}">${WHISTLE}</button><button type="button" class="aic" data-go="${mi}" title="О матче" aria-label="О матче ${mi + 1}"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.5M12 7.6v.3"/></svg></button><button type="button" class="aic del" data-del="${mi}" title="Убрать матч" aria-label="Убрать матч ${mi + 1}"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4.5 7h15M9.5 7V4.8h5V7M6.8 7l.9 12.2h8.6l.9-12.2M10.2 10.8v5M13.8 10.8v5"/></svg></button></span></div>`).join('') + `<button type="button" class="admadd" id="adm-addm">+ Добавить матч</button>`;
     $('#adm-b').innerHTML = tabs + `
       <h3 class="adh">Составы и позиции</h3><p class="adnote">Нажми на нападение, защиту или ворота и выбери игроков из списка. Ещё игрока можно перетащить в зону или в другую команду. Крестик убирает из состава.</p>
@@ -2916,7 +2918,7 @@ window.FFFX = {get view() { return curView; }, get D() { return D; }, get N() { 
   function mmReset() {
     const m = st.matches[MM.mi];
     tmr = {k: cur + '#' + m.n, acc: 0, t0: Date.now(), run: false, done: false, started: false}; MM.tmr0 = clone(tmr); tSave(); wakeOff();
-    MM.m.goals = []; MM.m.subs = []; MM.m.pauses = []; for (const t of [m.home, m.away]) MM.m.on[t] = fitOn(t, prevOn(MM.mi, t));
+    MM.m.goals = []; MM.m.subs = []; MM.m.pauses = []; delete MM.m.ok; MM.reset = true; for (const t of [m.home, m.away]) MM.m.on[t] = fitOn(t, prevOn(MM.mi, t));
     MM.pick = null; mmDraw();
   }
   // who is on the pitch: 6 players (keeper, defence, attack first), the rest wait on the bench; a match starts with the line-up the previous match of that team ended with
@@ -3028,7 +3030,7 @@ window.FFFX = {get view() { return curView; }, get D() { return D; }, get N() { 
   const scoreAt = gi => { const m = MM.m, s = {[m.home]: 0, [m.away]: 0}; m.goals.slice(0, gi + 1).forEach(g => s[g.team]++); return `${s[m.home]}:${m.home === m.away ? 0 : s[m.away]}`; };
   function mmPick() {
     const P = MM.pick;
-    if (P.ask) return `<div class="mmsh mmask"><div class="adqb"><p>${P.ask}</p><div class="adqa"><button type="button" class="adqy" data-mm-q="y">${P.yes}</button><button type="button" class="adqn" data-mm-q="n">${P.no}</button></div></div></div>`;
+    if (P.ask) return `<div class="mmsh mmask"><div class="adqb"><p>${P.ask}</p><div class="adqa"><button type="button" class="adqy${P.ok ? ' ok' : ''}" data-mm-q="y">${P.yes}</button><button type="button" class="adqn" data-mm-q="n">${P.no}</button></div></div></div>`;
     if (P.pl) { const {t, n} = P.pl, on = MM.m.on[t].includes(n), r = roleOf(n), others = on ? bench(t) : MM.m.on[t];
       const ro = ROLES.map(([k, l]) => `<button type="button" data-mm-role="${k}" aria-pressed="${r === k}">${l}</button>`).join('');
       return `<div class="mmsh"><div class="adshb"><div class="adshh"><b>${badge(t)}${esc(nm(n))}</b><button type="button" class="adshx" data-mm-x>Готово</button></div>
@@ -3060,6 +3062,16 @@ window.FFFX = {get view() { return curView; }, get D() { return D; }, get N() { 
     else { g.assist = v; MM.pick = null; }
     mmDraw();
   }
+  // «Сохранить». A match with no goals and no whistle is either a real 0:0 or one not played yet, so we ask (unless it was just reset: then it is not played).
+  // nil: true = 0:0 confirmed, false = not played yet, undefined = ask if needed
+  function mmSave(nil) {
+    const M = MM.m, blank = M.gh + M.ga === 0 && !tmr.started && !(tmr.acc > 0);
+    if (blank && EVT.dummy && nil === undefined && !M.ok && !MM.reset) { MM.pick = {ask: '<b>Матч закончился 0:0?</b>Голов нет, и&nbsp;таймер не&nbsp;запускали. Если матч ещё не&nbsp;играли, сохраним только составы, а&nbsp;в&nbsp;таблицу он не&nbsp;попадёт.', yes: 'Да, ничья 0:0', no: 'Ещё не играли', act: 'nil', ok: 1}; return mmDraw(); }
+    if (blank) { if (nil === true) M.ok = true; else if (nil === false) delete M.ok; } else delete M.ok;
+    const m = st.matches[MM.mi]; Object.assign(m, M); if (!M.ok) delete m.ok;
+    for (const tc of [m.home, m.away]) for (const p of team(tc).players) if (p.nick in MM.roles) p.role = MM.roles[p.nick]; if (tmr.done || !tmr.run) m.dur = Math.round(elapsed() / 1000);
+    if (tmr.done || !tmr.started) { tmr = null; tSave(); } MM.pick = null; mark(); mmClose(); draw(); return save();
+  }
   function unsub(i) { const sb = MM.m.subs[i], on = MM.m.on[sb.team]; if (on.includes(sb.in) && !on.includes(sb.out)) on[on.indexOf(sb.in)] = sb.out; MM.m.subs.splice(i, 1); }
   function pzEnd(now, drop) { if (!tmr.pz) return; if (!drop) MM.m.pauses.push({at: tmr.pz.at, len: Math.round((now - tmr.pz.t) / 1000)}); delete tmr.pz; }
   function mmTap(ev) {
@@ -3075,7 +3087,7 @@ window.FFFX = {get view() { return curView; }, get D() { return D; }, get N() { 
     if ((x = q('[data-mm-ed]'))) { const gi = MM.pick.edit, k = x.dataset.mmEd; MM.pick = k === 'assist' ? {gi, step: 'assist', only: true, anim: true} : {gi, step: 'scorer', anim: true}; return mmDraw(); }
     if ((x = q('[data-mm-move]'))) { const gi = MM.pick.edit, to = gi + +x.dataset.mmMove, G = MM.m.goals; if (to < 0 || to >= G.length) return; [G[gi], G[to]] = [G[to], G[gi]]; MM.pick = {edit: to}; return mmDraw(); }
     if (q('[data-mm-gdel]')) { MM.m.goals.splice(MM.pick.edit, 1); MM.pick = null; return mmDraw(); }
-    if ((x = q('[data-mm-q]'))) { const P = MM.pick; if (x.dataset.mmQ === 'y') { if (P.act === 'reset') return mmReset(); if (P.act === 'leave') return mmLeave(true); if (P.act === 'unsub') unsub(P.i); } MM.pick = null; return mmDraw(); }
+    if ((x = q('[data-mm-q]'))) { const P = MM.pick; if (x.dataset.mmQ === 'y') { if (P.act === 'reset') return mmReset(); if (P.act === 'leave') return mmLeave(true); if (P.act === 'unsub') unsub(P.i); if (P.act === 'nil') return mmSave(true); } else if (P.act === 'nil') return mmSave(false); MM.pick = null; return mmDraw(); }
     if ((x = q('[data-mm-role]'))) { MM.roles[MM.pick.pl.n] = x.dataset.mmRole; return mmDraw(); }
     if ((x = q('[data-mm-swap]'))) { const {t, n} = MM.pick.pl, on = MM.m.on[t], o = x.dataset.mmSwap, out = on.includes(n) ? n : o, inn = out === n ? o : n;
       on[on.indexOf(out)] = inn; MM.m.subs.push({team: t, out, in: inn, ...(live() ? {at: nowAt()} : {})}); MM.pick = null; return mmDraw(); }
@@ -3094,10 +3106,8 @@ window.FFFX = {get view() { return curView; }, get D() { return D; }, get N() { 
       else if (a === 'end') { if (tmr.run) tmr.acc += now - tmr.t0; pzEnd(now, true); tmr.run = false; tmr.done = true; wakeOff(); }   // a pause right before the final whistle is not a pause
       tSave(); return mmDraw(); }
     if (q('#admm-cancel')) return mmLeave();
-    if (q('#admm-reset')) { MM.pick = {ask: 'Сбросить матч? Время станет 00:00, голы и замены этого матча удалятся.', yes: 'Сбросить', no: 'Не сбрасывать', act: 'reset'}; return mmDraw(); }
-    if (q('#admm-save')) { const m = st.matches[MM.mi]; Object.assign(m, MM.m);
-      for (const tc of [m.home, m.away]) for (const p of team(tc).players) if (p.nick in MM.roles) p.role = MM.roles[p.nick]; if (tmr.done || !tmr.run) m.dur = Math.round(elapsed() / 1000);
-      if (tmr.done) { tmr = null; tSave(); } mark(); mmClose(); draw(); return save(); }
+    if (q('#admm-reset')) { MM.pick = {ask: '<b>Сбросить матч?</b>Он вернётся к&nbsp;началу, как будто его ещё не&nbsp;играли. Таймер, голы и замены удалятся.', yes: 'Сбросить', no: 'Не сбрасывать', act: 'reset'}; return mmDraw(); }
+    if (q('#admm-save')) return mmSave();
   }
 
   // ---- drag players: mouse right away, touch after a short hold so the page still scrolls; matches move by their handle
