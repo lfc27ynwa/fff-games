@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="fff-build" content="9275229297">
+<meta name="fff-build" content="3f5a5f0541">
 <title>FFF · Friends For Friends</title>
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#0d0d0d">
@@ -2473,8 +2473,11 @@ window.FFFX = {get view() { return curView; }, get D() { return D; }, get N() { 
     const played = FX.D.evenings.filter(e => e.date >= from && e.date <= t && e.teams.length && (e.matches || []).length);
     // a day already played but not yet on the site (its table is not in yet) stays in the admin with its line-ups and whatever was saved
     const T = FX.D.today, past = T && T.date < t && T.date >= from && !played.some(e => e.date === T.date) ? [fromToday(T)] : [];
-    return [...(UP ? [UP] : []), ...past, ...played].sort((a, b) => (b.date + b.slot).localeCompare(a.date + a.slot));
+    const all = [...(UP ? [UP] : []), ...past, ...played].sort((a, b) => (b.date + b.slot).localeCompare(a.date + a.slot));
+    // the day code sees only today's and yesterday's game days
+    return role() === 'day' ? all.filter(e => e.date === t || e.date === addD(t, -1)) : all;
   };
+  const role = () => ls.get('fffAdmRole') || 'full';
   // goal rows follow the score but keep the order they were put in (a lower score drops that team's last goals)
   const goalsFor = (m, old) => { const need = {[m.home]: m.gh, [m.away]: (m.home === m.away ? m.gh : 0) + m.ga}, cnt = {}, out = [];
     for (const g of old || []) if (g.team in need && (cnt[g.team] || 0) < need[g.team]) { out.push(g); cnt[g.team] = (cnt[g.team] || 0) + 1; }
@@ -2493,7 +2496,7 @@ window.FFFX = {get view() { return curView; }, get D() { return D; }, get N() { 
     ev.preventDefault(); const b = $('#adl-go'); b.disabled = true; $('#adl-err').textContent = '';
     try {
       const {s, j} = await call('POST', '/api/login', {password: $('#adl-pw').value});
-      if (s === 200) { tok = j.token; needLogin = false; ls.set('fffAdm', tok); ls.set('fffAdmExp', j.exp); dlgClose($('#adl')); open(); }
+      if (s === 200) { tok = j.token; needLogin = false; ls.set('fffAdm', tok); ls.set('fffAdmExp', j.exp); ls.set('fffAdmRole', j.role || 'full'); dlgClose($('#adl')); open(); }
       else if (s === 429) $('#adl-err').textContent = `Слишком много попыток. Попробуй через ${Math.ceil(j.wait / 60)} мин.`;
       else if (s === 401) { $('#adl-err').textContent = j.left ? `Неверный пароль. Осталось попыток: ${j.left}` : 'Неверный пароль'; $('#adl-pw').select(); $('#adl .adbox').animate([{transform: 'translateX(0)'}, {transform: 'translateX(-8px)'}, {transform: 'translateX(8px)'}, {transform: 'translateX(0)'}], {duration: 260}); }
       else $('#adl-err').textContent = 'Сервер не ответил, попробуй ещё раз';
@@ -2507,7 +2510,7 @@ window.FFFX = {get view() { return curView; }, get D() { return D; }, get N() { 
     $('#adm-b').innerHTML = '<p class="sub" style="padding:24px 4px">Загружаю…</p>';
     off = false;
     try { if (!navigator.onLine) throw new Error('offline');
-      const {s, j} = await call('GET', '/api/days'); if (s !== 200) { dlgClose(d); return login(); } srv = j.days || {}; today = j.today; ls.set(DKEY, JSON.stringify({days: srv, today})); }
+      const {s, j} = await call('GET', '/api/days'); if (s !== 200) { dlgClose(d); return login(); } srv = j.days || {}; today = j.today; ls.set('fffAdmRole', j.role || 'full'); ls.set(DKEY, JSON.stringify({days: srv, today})); }
     catch (e) { const c = jget(DKEY); if (!c) { $('#adm-b').innerHTML = '<p class="sub" style="padding:24px 4px">Нет связи с сервером. Без интернета админка откроется, если хотя бы раз зайти в неё с интернетом на этом устройстве.</p>'; return; }
       srv = c.days || {}; today = c.today; off = true; }
     const q = qGet(); for (const k in q) srv[k] = {data: q[k].data, updated: q[k].at, pending: true};
@@ -2571,6 +2574,7 @@ window.FFFX = {get view() { return curView; }, get D() { return D; }, get N() { 
   }
 
   function draw() {
+    const dayOnly = role() === 'day'; $('#adm-tabs').hidden = dayOnly; if (dayOnly) view = 'm';
     for (const x of document.querySelectorAll('#adm-tabs [data-v]')) x.setAttribute('aria-pressed', x.dataset.v === view);
     document.querySelector('#adm-tabs [aria-pressed="true"]')?.scrollIntoView({block: 'nearest', inline: 'nearest'});
     if (view === 'log') return drawLog();
@@ -2579,10 +2583,10 @@ window.FFFX = {get view() { return curView; }, get D() { return D; }, get N() { 
     const ds = days(), e = EVT;
     const tabs = `<div class="addays" role="tablist">${ds.map(x => `<button type="button" role="tab" data-day="${esc(evKey(x))}" aria-selected="${evKey(x) === cur}">${fdd(x.date)}${x.slot === 'late' ? ' · 2-я' : ''}${x.dummy ? (x.lineup ? ' · составы' : ' · скоро') : ''}${srv[evKey(x)] ? '<i class="dot" title="Есть сохранённые данные"></i>' : ''}</button>`).join('')}</div>
       ${off ? '<p class="adwarn">Нет интернета. Тут данные с крайнего подключения. Всё, что сохранишь, останется на этом устройстве и отправится само, когда появится интернет.</p>' : ''}
-      <p class="adnote">Менять можно игровые дни за крайние ${WINDOW} дней и ближайший игровой день. Позиции ставятся на весь игровой день.</p>
+      <p class="adnote">${role() === 'day' ? 'По этому коду можно менять игровые дни за сегодня и вчера: составы, позиции, счёт и голы.' : `Менять можно игровые дни за крайние ${WINDOW} дней и ближайший игровой день.`} Позиции ставятся на весь игровой день.</p>
       ${e && e.dummy ? (e.lineup ? '<p class="adwarn">Составы взяты из поста на сегодня, вратари с перчаткой уже в воротах. Поставь позиции, а после игры счёт и голы.</p>' : '<p class="adwarn">Это заготовка под ближайший игровой день: составов ещё нет. Добавь игроков в команды и поставь счёт после игры.</p>') : ''}
       ${e && e.date < COUNT_FROM ? '<p class="adwarn">Голы, передачи и позиции этого игрового дня в статистику не идут: считаем их с первой игры декабря. Вратари считаются как обычно.</p>' : ''}`;
-    if (!e) { $('#adm-b').innerHTML = tabs + '<p class="sub">За крайние две недели игровых дней нет.</p>'; foot(); return; }
+    if (!e) { $('#adm-b').innerHTML = tabs + `<p class="sub">${role() === 'day' ? 'Сегодня и вчера игр нет. По этому коду открываются только игровые дни за сегодня и вчера.' : 'За крайние две недели игровых дней нет.'}</p>`; foot(); return; }
     const teams = st.teams.map((t, ti) => `<div class="adteam" style="--c:${BIB[t.color] || '#999'}"><h4>${badge(t.color)}${esc(tName(t.color))}<span class="sub">${t.players.length}</span></h4>
       ${ROLES.map(([r, label]) => { const ps = t.players.filter(p => (p.role || '') === r); return `<div class="adzone${r ? '' : ' none'}" data-t="${ti}" data-r="${r}"><span class="zl">${label}</span>${ps.map(p => chip(p.nick)).join('')}${!ps.length ? `<span class="zh">${r ? 'нажми или перетащи сюда' : 'перетащи сюда'}</span>` : ''}</div>`; }).join('')}
       <button type="button" class="adadd" data-addp="${ti}">+ Добавить игрока</button></div>`).join('');
