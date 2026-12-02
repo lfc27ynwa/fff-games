@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="fff-build" content="3c33dfa6db">
+<meta name="fff-build" content="c43ae2f127">
 <title>FFF · Friends For Friends</title>
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#0d0d0d">
@@ -2602,7 +2602,9 @@ window.FFFX = {get view() { return curView; }, get D() { return D; }, get N() { 
     cur = key; sel = null; openScore = null; showDiff = false; dirty = false;
     if (sh) sheetClose();
     EVT = days().find(x => evKey(x) === key) || null;
-    base = EVT ? norm(EVT, clone(srv[key]?.data || deflt(EVT))) : null; st = base ? clone(base) : null;
+    // a day whose results are on the site now, saved in the admin before the game with line-ups only (no score, no goals): the organiser's table wins, the saved positions stay
+    const sv = srv[key]?.data, bare = EVT && !EVT.dummy && sv && sv.matches.every(m => !(m.gh + m.ga) && !(m.goals || []).length && !m.ok);
+    base = EVT ? norm(EVT, clone(bare ? {...deflt(EVT), teams: sv.teams} : sv || deflt(EVT))) : null; st = base ? clone(base) : null;
     draw();
   }
   const mark = () => { dirty = true; };
