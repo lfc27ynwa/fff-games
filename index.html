@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="fff-build" content="3f5a5f0541">
+<meta name="fff-build" content="7b8635ad28">
 <title>FFF · Friends For Friends</title>
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#0d0d0d">
@@ -402,6 +402,13 @@ h1,h2,h3,h4,.plh{text-wrap:balance}
 .amgo:hover{color:var(--ink);background:rgba(255,255,255,.12)}
 .admatches.fold .amact{display:none}
 /* admin: visits and wishes */
+.vsmode{display:inline-flex;gap:4px;padding:4px;margin:0 0 12px;border-radius:999px;background:rgba(255,255,255,.06)}
+.vsmode button{min-height:34px;padding:0 14px;border:0;border-radius:999px;background:none;color:var(--sub);font:600 14px Onest,system-ui,sans-serif;cursor:pointer;white-space:nowrap}.vsmode button[aria-pressed=true]{background:#f2f2f2;color:#111}
+.sesd{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:8px 0 12px}.sesd button{flex:none;min-height:34px;padding:0 12px;border:0;border-radius:999px;background:rgba(255,255,255,.06);color:var(--sub);font:600 13.5px Onest,system-ui,sans-serif;cursor:pointer}.sesd button[aria-pressed=true]{background:rgba(110,231,183,.18);color:var(--mint)}
+.sesr{padding:12px 14px;border-radius:14px;background:rgba(255,255,255,.04);margin-bottom:6px}
+.sesh{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;font:500 13.5px Onest,system-ui,sans-serif;color:var(--sub)}.sesh b{color:var(--ink);font-size:15px;font-variant-numeric:tabular-nums}.sesv{margin-left:auto;font-size:12px}
+.sesp{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;margin-top:8px;font:500 14px Onest,system-ui,sans-serif}.sesp span{padding:3px 9px;border-radius:999px;background:rgba(255,255,255,.07)}.sesp i{font-style:normal;color:var(--sub)}
+.sespl{margin-top:8px;font:500 13.5px/1.4 Onest,system-ui,sans-serif;color:#d6d6d3}
 @media (max-width:700px){.admtab{overflow-x:auto;scrollbar-width:none;max-width:100%;order:3;margin:0;width:100%;box-sizing:border-box}.admh .admx{margin-left:auto}#adm-tabs>button{flex:0 0 auto!important}.admtab::-webkit-scrollbar{display:none}}
 .vskp{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0 18px}.vskp div{padding:12px 14px;border-radius:14px;background:rgba(255,255,255,.05)}
 .vskp b{display:block;font:800 24px Onest,system-ui,sans-serif}.vskp span{display:block;margin-top:2px;font:500 12px/1.3 Onest,system-ui,sans-serif;color:var(--sub)}
@@ -1821,6 +1828,7 @@ function analytics(p) {
     <p class="ex" style="font-size:13px;margin-top:6px">В среднем за матч, по ${r[0]} ${plural(r[0], 'игровому дню', 'игровым дням', 'игровым дням')}. Полоска — команды игрока, штрих — среднее по всем командам.</p>`;
 }
 function profile(n) {
+  try { document.dispatchEvent(new CustomEvent('fff:player', {detail: n})); } catch (e) {}
   const p = PL[n]; if (!p) return;
   prN = n; prS = {k: 'n', d: -1, lim: 8}; gkS = {k: 'ga', d: 1}; pgPos = false;
   $('#dlg-t').textContent = p.name || '@' + n;
@@ -2386,8 +2394,9 @@ window.FFFX = {get view() { return curView; }, get D() { return D; }, get N() { 
     addEventListener('scroll', measure, {passive: true});
     document.addEventListener('click', e => {
       const el = e.target.closest('a,button,summary,[role=tab],[data-n]'); if (!el || el.closest('#adm,#adl,#fbp')) return;
-      let l = el.matches('.nmb,[data-n]') ? 'игрок' : el.getAttribute('aria-label') || el.dataset.trk || (el.textContent || '').trim();
+      if (el.matches('.nmb,[data-n]')) return; let l = el.getAttribute('aria-label') || el.dataset.trk || (el.textContent || '').trim();
       l = (l || el.id || el.tagName.toLowerCase()).replace(/\s+/g, ' ').slice(0, 60); q.push({k: 'click', p: view(), l}); }, true);
+    document.addEventListener('fff:player', e => { if (typeof e.detail === 'string') q.push({k: 'player', p: view(), l: e.detail}); });
     setInterval(() => flush(false), 20000);
     addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') { leave(); flush(true); } else enter(); });
     addEventListener('pagehide', () => { leave(); flush(true); });
@@ -2433,7 +2442,7 @@ window.FFFX = {get view() { return curView; }, get D() { return D; }, get N() { 
   const WINDOW = 14, ROLES = [['', 'Без позиции'], ['att', 'Нападение'], ['def', 'Защита'], ['gk', 'Ворота']], RN = Object.fromEntries(ROLES);
   const OG = '__og';
   const ls = {get: k => { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (e) {} }};
-  let tok = null, srv = {}, today = null, cur = null, st = null, base = null, dirty = false, sel = null, openScore = null, showDiff = false, ask = null, view = 'm', logM = null, logD = null, logOpen = new Set(), pickOn = false, visM = null, visD = null, visOwn = false, fbD = null, fbOpen = new Set();
+  let tok = null, srv = {}, today = null, cur = null, st = null, base = null, dirty = false, sel = null, openScore = null, showDiff = false, ask = null, view = 'm', logM = null, logD = null, logOpen = new Set(), pickOn = false, visM = null, visD = null, visOwn = false, visMode = 'm', sesDay = null, sesD = null, fbD = null, fbOpen = new Set();
   const QKEY = 'fffAdmQueue', DKEY = 'fffAdmDays';
   const jget = k => { try { return JSON.parse(ls.get(k) || 'null'); } catch (e) { return null; } };
   const qGet = () => jget(QKEY) || {}, qSet = q => ls.set(QKEY, Object.keys(q).length ? JSON.stringify(q) : null);
@@ -2659,7 +2668,29 @@ window.FFFX = {get view() { return curView; }, get D() { return D; }, get N() { 
     catch (e) { visD = {err: true}; }
     if (view === 'vis') draw();
   }
+  async function loadSes(d) {
+    loadSes.busy = true; sesDay = d; sesD = null; draw();
+    try { const {s, j} = await call('GET', `/api/sessions${d ? '?day=' + d : ''}${visOwn ? (d ? '&' : '?') + 'own=1' : ''}`); if (s === 401) { loadSes.busy = false; dlgClose($('#adm')); return login(); } sesD = s === 200 ? j : {err: true}; if (s === 200) sesDay = j.day; }
+    catch (e) { sesD = {err: true}; }
+    loadSes.busy = false; if (view === 'vis') draw();
+  }
+  const devName = (ua, w, app) => `${/iPhone|Android.+Mobile/.test(ua || '') || (w && w < 700) ? 'телефон' : /iPad|Tablet/.test(ua || '') ? 'планшет' : 'компьютер'}${app ? ', с иконки' : ''}`;
+  const hm = t => new Date(t * 1000).toLocaleTimeString('ru', {timeZone: 'Asia/Tbilisi', hour: '2-digit', minute: '2-digit'});
+  function drawSes(head) {
+    let body;
+    if (!sesD) body = '<p class="sub" style="padding:16px 4px">Загружаю…</p>';
+    else if (sesD.err) body = '<p class="sub" style="padding:16px 4px">Не удалось загрузить</p>';
+    else { const dd = (sesD.days || []).map(x => `<button type="button" data-sd="${x.day}" aria-pressed="${x.day === sesDay}">${fdd(x.day)} · ${x.n}</button>`).join('');
+      const rows = sesD.sessions.map(s => { const len = Math.max(0, s.to - s.from), pl = [...new Set(s.players)];
+        return `<div class="sesr"><div class="sesh"><b>${hm(s.from)}${len >= 60 ? '–' + hm(s.to) : ''}</b><span>${esc(devName(s.ua, s.w, s.app))}${s.geo ? ' · ' + esc(s.geo) : ''}</span><span class="sesv">посетитель ${esc(s.vid.slice(0, 6))}</span></div>
+          <div class="sesp">${s.pages.map(p => `<span>${esc(pageName(p))}</span>`).join('<i>→</i>')}</div>${pl.length ? `<div class="sespl">Открывали карточки: ${pl.map(n => esc(nm(n))).join(', ')}</div>` : ''}</div>`; }).join('');
+      body = `<div class="sesd">${dd}</div>${rows || '<p class="sub" style="padding:16px 4px">В этот день заходов нет.</p>'}`; }
+    $('#adm-b').innerHTML = `${head}<p class="adnote">Каждый заход отдельно: когда, с какого устройства, откуда, какие страницы по порядку и чьи карточки открывали. Посетитель — номер устройства, без имён. Карточки игроков считаем со 2 декабря 2026.</p>${body}`;
+    foot();
+  }
   function drawVis() {
+    const head = `<div class="vsmode" role="group" aria-label="Что показать">${[['m', 'По месяцу'], ['s', 'Заходы по дням']].map(([k, l]) => `<button type="button" data-vmode="${k}" aria-pressed="${visMode === k}">${l}</button>`).join('')}</div>`;
+    if (visMode === 's') { if (sesD === null && !loadSes.busy) { loadSes(sesDay); return; } return drawSes(head + `<label class="vsown"><input type="checkbox" id="vs-own"${visOwn ? ' checked' : ''}> Считать и мои заходы</label>`); }
     if (!visM) return loadVis(nowM());
     const [y, mm] = visM.split('-').map(Number), first = visM <= '2026-12', last = visM >= nowM();
     const nav = `<div class="lgnav"><button type="button" class="lgar" data-vm="-1" aria-label="Предыдущий месяц"${first ? ' disabled' : ''}>‹</button><span class="lgt">${MONN[mm - 1]} ${y}</span><button type="button" class="lgar" data-vm="1" aria-label="Следующий месяц"${last ? ' disabled' : ''}>›</button></div>`;
@@ -2679,8 +2710,9 @@ window.FFFX = {get view() { return curView; }, get D() { return D; }, get N() { 
         <h3 class="adh">Страницы</h3><p class="adnote">Докуда долистали — в среднем, сколько процентов страницы видели. Время — в среднем на странице за раз.</p>
         <div class="adtab"><table><thead><tr><th>Страница</th><th>Просмотры</th><th>Уникальные</th><th>Докуда</th><th>Время</th></tr></thead><tbody>${pg}</tbody></table></div>
         ${sc ? `<h3 class="adh">Куда доходят на длинных страницах</h3><p class="adnote">Сколько заходов добрались до этой части страницы.</p><div class="adtab"><table><thead><tr><th>Часть</th><th>Заходы</th></tr></thead><tbody>${sc}</tbody></table></div>` : ''}
+        ${(visD.players || []).length ? `<h3 class="adh">Чьи карточки открывают</h3><p class="adnote">Считаем со 2 декабря 2026.</p><div class="adtab"><table><thead><tr><th>Игрок</th><th>Открыли</th><th>Посетителей</th></tr></thead><tbody>${visD.players.map(x => `<tr><td>${esc(nm(x.n))}</td><td>${x.views}</td><td>${x.uniq}</td></tr>`).join('')}</tbody></table></div>` : ''}
         ${ck ? `<h3 class="adh">Что нажимают</h3><div class="adtab"><table><thead><tr><th>Кнопка</th><th>Страница</th><th>Нажатия</th></tr></thead><tbody>${ck}</tbody></table></div>` : ''}`; }
-    $('#adm-b').innerHTML = `${nav}<p class="adnote">Посетитель считается по устройству и браузеру, без имён. Заход — один раз открыли сайт, пока не закрыли вкладку. Твои заходы с этого телефона и компьютера${visOwn ? ' сейчас тоже в цифрах' : ' в цифры не идут'}.</p>${own}${body}`;
+    $('#adm-b').innerHTML = `${head}${nav}<p class="adnote">Посетитель считается по устройству и браузеру, без имён. Заход — один раз открыли сайт, пока не закрыли вкладку. Твои заходы с этого телефона и компьютера${visOwn ? ' сейчас тоже в цифрах' : ' в цифры не идут'}.</p>${own}${body}`;
     foot();
   }
   // ---- wishes from the «?» button
@@ -3010,10 +3042,12 @@ window.FFFX = {get view() { return curView; }, get D() { return D; }, get N() { 
     $('#adm-st').addEventListener('click', ev => { if (ev.target.closest('#adm-show')) { showDiff = !showDiff; foot(); } });
     $('#adm-diff').addEventListener('click', ev => { if (ev.target.closest('#adm-hide')) { showDiff = false; foot(); } });
     $('#adm-tabs').addEventListener('click', ev => { const t = ev.target.closest('[data-v]'); if (t && t.dataset.v !== view) { view = t.dataset.v; pickOn = false; draw(); $('#adm-b').scrollTop = 0; if (view === 'fb') loadFb(); if (view === 'vis' && visM) loadVis(visM); } });
-    $('#adm-b').addEventListener('change', ev => { if (ev.target.id === 'vs-own') { visOwn = ev.target.checked; loadVis(visM || nowM()); } });
+    $('#adm-b').addEventListener('change', ev => { if (ev.target.id === 'vs-own') { visOwn = ev.target.checked; visMode === 's' ? loadSes(sesDay) : loadVis(visM || nowM()); } });
     const b = $('#adm-b');
     b.addEventListener('click', ev => {
       const vm = ev.target.closest('[data-vm]'); if (vm) return loadVis(shiftM(visM, +vm.dataset.vm));
+      const vmo = ev.target.closest('[data-vmode]'); if (vmo) { visMode = vmo.dataset.vmode; if (visMode === 's') { sesD = null; sesDay = null; } return draw(); }
+      const sd = ev.target.closest('[data-sd]'); if (sd) return loadSes(sd.dataset.sd);
       const fr = ev.target.closest('[data-fb]'); if (fr) { const id = +fr.dataset.fb; fbOpen.has(id) ? fbOpen.delete(id) : fbOpen.add(id); return draw(); }
       const lm = ev.target.closest('[data-lm]'); if (lm) { pickOn = false; return loadLog(shiftM(logM, +lm.dataset.lm)); }
       if (ev.target.closest('#lg-t')) { pickOn = pickOn ? false : true; return draw(); }
