@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="fff-build" content="d3c84abd81">
+<meta name="fff-build" content="ddd5e82bb6">
 <title>FFF · Friends For Friends</title>
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#0d0d0d">
@@ -1222,7 +1222,7 @@ tr.go:hover td{background:var(--card2)}
   <button class="schb plb" id="adb" type="button" aria-label="Админка"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.3" r="3.8"/><path d="M4.6 20.2c.9-3.7 3.9-5.9 7.4-5.9s6.5 2.2 7.4 5.9"/></svg></button>
  </div></div>
  <nav class="tabs" aria-label="Разделы"><div class="wrap">
- <a href="#today" id="tab-today" hidden>Сегодня</a><a href="#top" data-g="dg">Дайджест</a><a href="#players" data-g="pl">Игроки</a><a href="#matches" data-g="gm">Игры</a><a href="#table" data-g="ecl">ЛЧ</a>
+ <a href="#today" id="tab-today" hidden>Сегодня</a><a href="#top" data-g="dg">Дайджест</a><a href="#players" data-g="pl">Игроки</a><a href="#matches" data-g="gm">Игры</a><a href="#playoff" data-g="ecl">ЛЧ</a>
 </div></nav>
 </header>
 <main>
@@ -1258,10 +1258,10 @@ tr.go:hover td{background:var(--card2)}
 </section>
 
 <section id="v-playoff" hidden>
- <div class="card gc" id="po-chart"></div>
  <h2 style="margin:6px 0 6px">Группы 1/3 финала</h2>
  <p class="sub" style="margin:0 0 12px">Три группы, у&nbsp;каждой свой игровой день. В&nbsp;полуфинал выходят шесть клубов: первое и второе место каждой группы.</p>
  <div class="grid3" id="r3"></div>
+ <div class="card gc" id="po-chart" style="margin-top:14px"></div>
  <h2 style="margin:22px 0 12px">Группы 1/8</h2>
  <div class="grid3" id="r16"></div>
  <div class="card" style="margin-top:14px"><h2>Play-In · 1/16</h2><p class="sub" style="margin:8px 0 12px">8 игровых дней по три клуба, двое лучших проходят. Порядок — как в таблице Старины.</p><div class="scroll"><table id="playin"></table></div></div>
@@ -1326,7 +1326,7 @@ tr.go:hover td{background:var(--card2)}
  </div>
 </section>
 </main>
-<nav id="tbar" aria-label="Разделы"><a href="#today" id="tb-today" hidden><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle class="d" cx="12" cy="13" r="7.6"/><path d="M6.2 4.2 3.9 6.4M17.8 4.2l2.3 2.2"/><path d="M12 9.2V13l2.6 1.8"/><path d="M7.4 19.4 6.2 20.9M16.6 19.4l1.2 1.5"/></svg><span id="tb-today-l">Сегодня</span></a><a href="#top" data-g="dg"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path class="d" d="M6.1 3.75h9.3a2.1 2.1 0 0 1 2.1 2.1V18.4a2.35 2.35 0 0 0 2.35 2.35H6.35A2.6 2.6 0 0 1 3.75 18.15V6.1A2.35 2.35 0 0 1 6.1 3.75Z"/><path d="M17.5 8.6h1.6a1.15 1.15 0 0 1 1.15 1.15v8.65a2.35 2.35 0 0 1-2.35 2.35"/><rect class="f" x="7" y="7" width="7.25" height="4.5" rx="1.25"/><path d="M7 14.9h7.25M7 17.9h4.6"/></svg><span>Дайджест</span></a><a href="#players" data-g="pl"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle class="d" cx="9.4" cy="7.9" r="3.4"/><path class="d" d="M3.4 19.35c.55-3.35 2.95-5.35 6-5.35s5.45 2 6 5.35a.95.95 0 0 1-.94 1.15H4.34a.95.95 0 0 1-.94-1.15Z"/><path d="M15.6 4.75a3.4 3.4 0 0 1 0 6.3M17.4 14.45c2 .7 3.3 2.45 3.65 4.6a.95.95 0 0 1-.94 1.15h-1.35"/></svg><span>Игроки</span></a><a href="#matches" data-g="gm"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect class="d" x="3.9" y="12.6" width="4.2" height="7.9" rx="1.45"/><rect class="d" x="9.9" y="8.3" width="4.2" height="12.2" rx="1.45"/><rect class="d" x="15.9" y="3.9" width="4.2" height="16.6" rx="1.45"/></svg><span>Игры</span></a><a href="#table" data-g="ecl"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><defs><clipPath id="tb-bc"><circle cx="12" cy="12" r="8.75"/></clipPath></defs><circle class="d" cx="12" cy="12" r="8.75"/><path class="f" d="M12.00 9.00L14.85 11.07L13.76 14.43L10.24 14.43L9.15 11.07Z"/><path d="M12.00 9.00L12.00 5.70M14.85 11.07L17.99 10.05M13.76 14.43L15.70 17.10M10.24 14.43L8.30 17.10M9.15 11.07L6.01 10.05"/><path class="f" d="M12.00 5.70L9.81 4.11L10.65 1.54L13.35 1.54L14.19 4.11ZM17.99 10.05L18.83 7.48L21.53 7.48L22.37 10.05L20.18 11.64ZM15.70 17.10L18.41 17.10L19.24 19.67L17.05 21.26L14.87 19.67ZM8.30 17.10L9.13 19.67L6.95 21.26L4.76 19.67L5.59 17.10ZM6.01 10.05L3.82 11.64L1.63 10.05L2.47 7.48L5.17 7.48Z" clip-path="url(#tb-bc)"/></svg><span>ЛЧ</span></a></nav>
+<nav id="tbar" aria-label="Разделы"><a href="#today" id="tb-today" hidden><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle class="d" cx="12" cy="13" r="7.6"/><path d="M6.2 4.2 3.9 6.4M17.8 4.2l2.3 2.2"/><path d="M12 9.2V13l2.6 1.8"/><path d="M7.4 19.4 6.2 20.9M16.6 19.4l1.2 1.5"/></svg><span id="tb-today-l">Сегодня</span></a><a href="#top" data-g="dg"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path class="d" d="M6.1 3.75h9.3a2.1 2.1 0 0 1 2.1 2.1V18.4a2.35 2.35 0 0 0 2.35 2.35H6.35A2.6 2.6 0 0 1 3.75 18.15V6.1A2.35 2.35 0 0 1 6.1 3.75Z"/><path d="M17.5 8.6h1.6a1.15 1.15 0 0 1 1.15 1.15v8.65a2.35 2.35 0 0 1-2.35 2.35"/><rect class="f" x="7" y="7" width="7.25" height="4.5" rx="1.25"/><path d="M7 14.9h7.25M7 17.9h4.6"/></svg><span>Дайджест</span></a><a href="#players" data-g="pl"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle class="d" cx="9.4" cy="7.9" r="3.4"/><path class="d" d="M3.4 19.35c.55-3.35 2.95-5.35 6-5.35s5.45 2 6 5.35a.95.95 0 0 1-.94 1.15H4.34a.95.95 0 0 1-.94-1.15Z"/><path d="M15.6 4.75a3.4 3.4 0 0 1 0 6.3M17.4 14.45c2 .7 3.3 2.45 3.65 4.6a.95.95 0 0 1-.94 1.15h-1.35"/></svg><span>Игроки</span></a><a href="#matches" data-g="gm"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect class="d" x="3.9" y="12.6" width="4.2" height="7.9" rx="1.45"/><rect class="d" x="9.9" y="8.3" width="4.2" height="12.2" rx="1.45"/><rect class="d" x="15.9" y="3.9" width="4.2" height="16.6" rx="1.45"/></svg><span>Игры</span></a><a href="#playoff" data-g="ecl"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><defs><clipPath id="tb-bc"><circle cx="12" cy="12" r="8.75"/></clipPath></defs><circle class="d" cx="12" cy="12" r="8.75"/><path class="f" d="M12.00 9.00L14.85 11.07L13.76 14.43L10.24 14.43L9.15 11.07Z"/><path d="M12.00 9.00L12.00 5.70M14.85 11.07L17.99 10.05M13.76 14.43L15.70 17.10M10.24 14.43L8.30 17.10M9.15 11.07L6.01 10.05"/><path class="f" d="M12.00 5.70L9.81 4.11L10.65 1.54L13.35 1.54L14.19 4.11ZM17.99 10.05L18.83 7.48L21.53 7.48L22.37 10.05L20.18 11.64ZM15.70 17.10L18.41 17.10L19.24 19.67L17.05 21.26L14.87 19.67ZM8.30 17.10L9.13 19.67L6.95 21.26L4.76 19.67L5.59 17.10ZM6.01 10.05L3.82 11.64L1.63 10.05L2.47 7.48L5.17 7.48Z" clip-path="url(#tb-bc)"/></svg><span>ЛЧ</span></a></nav>
 
 <dialog id="dlg" aria-labelledby="dlg-t"><div class="dh"><span class="dav" id="dlg-av" hidden></span><div><h2 id="dlg-t"></h2><div class="s" id="dlg-s"></div></div><button class="x" id="dlg-x" aria-label="Закрыть">×</button></div><div class="db" id="dlg-b"></div></dialog>
 <div id="tip" role="tooltip"></div>
@@ -2288,7 +2288,7 @@ function route() {
   let html = '';
   if (LONG[g]) html = `<nav class="st" aria-label="Части страницы">${LONG[g].map(([t, name]) => `<a href="#${t}" data-sec="${t}">${name}</a>`).join('')}</nav>`;
   else if (g === 'gm') html = `<nav class="st" aria-label="Игры">${cur('matches', v === 'matches')}Результаты игр</a>${cur('balance', v === 'balance')}Баланс игр</a></nav><button class="fbtn${fOn() ? ' on' : ''}" type="button" id="g-fbtn" aria-expanded="${gfOpen}" aria-controls="g-filters" aria-label="Фильтры: формат и год" title="Фильтры">${FICON}</button>`;
-  else if (g === 'ecl') html = `<nav class="st" aria-label="Лига чемпионов">${cur('table', v === 'table')}Общий этап</a>${cur('playoff', v !== 'table')}Плей-офф</a></nav>` +
+  else if (g === 'ecl') html = `<nav class="st" aria-label="Лига чемпионов">${cur('playoff', v !== 'table')}Плей-офф</a>${cur('table', v === 'table')}Общий этап</a></nav>` +
     (v !== 'table' ? `<div class="vt" role="group" aria-label="Как показать плей-офф"><a href="#playoff" aria-current="${v === 'playoff'}">Таблицами</a><a href="#bracket" aria-current="${v === 'bracket'}">Сеткой</a></div>` : '');
   $('#sn-row').innerHTML = html ? `<div class="wrap${g === 'gm' ? ' nw' : ''}">${html}</div>` : ''; sn.hidden = !html;
   if (g !== 'gm') gfOpen = false;
