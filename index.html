@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="fff-build" content="ddd5e82bb6">
+<meta name="fff-build" content="f96b9b3b0e">
 <title>FFF · Friends For Friends</title>
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#0d0d0d">
@@ -292,6 +292,9 @@ html:has(dialog[open]) body{overscroll-behavior:none}
 .adqb p{margin:0 0 16px;font-size:17px;line-height:1.35;font-weight:600}
 .adqb p:has(b){font-size:15px;font-weight:500;color:var(--sub)}.adqb p b{display:block;margin-bottom:6px;font-size:18px;font-weight:600;color:var(--ink)}
 .scv.np i{color:var(--sub);font-weight:500}.adqy.ok{background:var(--mint);color:#10241a}
+.mmkx{width:100%;min-height:48px;margin:2px 0 6px}
+.tkp{margin-top:14px}.tkp h3{margin:0 0 6px}.tkp .ex{margin:0 0 12px}.tkpc{display:flex;flex-wrap:wrap;gap:10px}.tkpc .chip{position:relative}
+.adkp{display:flex;flex-direction:column;gap:4px;margin:0 0 12px;padding:12px 14px;border-radius:16px;background:rgba(126,227,182,.08);box-shadow:inset 0 0 0 1px rgba(126,227,182,.25)}.adkp b{font-weight:600}.adkp span{color:var(--sub);font-size:13.5px;line-height:1.4}
 .adqa{display:flex;flex-direction:column;gap:8px}
 .adqa button{min-height:46px;border:0;border-radius:999px;font:600 16px Onest,system-ui,sans-serif;cursor:pointer}
 .adqy{background:#ff6b55;color:#1a0c09}
@@ -1236,6 +1239,7 @@ tr.go:hover td{background:var(--card2)}
   </div>
   <p class="ex" id="t-sum" style="margin:14px 0 0;color:var(--csub)"></p>
  </div>
+ <div class="card tkp" id="t-kp" hidden></div>
  <div class="tpg" id="t-lineups"></div>
  <div style="margin-top:14px">
   <div class="card"><h3 style="margin-bottom:10px" id="t-th">Прогноз на игру</h3><div class="scroll"><table id="t-table"></table></div><p class="ex" id="t-note"></p></div>
@@ -1489,6 +1493,11 @@ function today() {
   const mv = new Set(tView === 'optimal' ? T.moved : []);
   const fromTeam = p => C.teams.find(t => t.players.includes(p))?.name;
   const rowsOf = n => n <= 2 ? [n] : n === 3 ? [2, 1] : n === 4 ? [2, 2] : n === 5 ? [2, 1, 2] : n === 6 ? [2, 2, 2] : [3, 2, 2];
+  // keepers listed above the teams: in goal all day, in every match one for each of the two teams playing
+  const KP = T.keepers || [];
+  $('#t-kp').hidden = !KP.length;
+  $('#t-kp').innerHTML = KP.length ? `<h3>Вратари весь день в&nbsp;игре</h3><p class="ex">${KP.map(k => esc(PL[k]?.name || '@' + k)).join(' и&nbsp;')} стоят в&nbsp;воротах во&nbsp;всех матчах, по&nbsp;одному за&nbsp;каждую из&nbsp;двух играющих команд. За&nbsp;кого кто стоит, меняется от&nbsp;матча к&nbsp;матчу, поэтому в&nbsp;составах ниже только полевые игроки.</p>
+    <div class="tkpc">${KP.map(k => { const r = PL[k]?.rating; return `<button class="chip" type="button" data-n="${esc(k)}"><i class="cav">${ICON_P}${AVI(PL[k])}</i><b>🧤 ${esc(PL[k]?.name || '@' + k)}</b><span class="${r > 0.05 ? 'pos' : r < -0.05 ? 'neg' : ''}">${r == null ? 'новый' : sgn(r, 2)}</span></button>`; }).join('')}</div>` : '';
   $('#t-lineups').innerHTML = V.teams.map((t, i) => {
     const st = V.pred.table[i], bib = t.bib || t.color, c = bib === 'white' ? '#cfcfcf' : BIB[bib];
     const field = t.players.filter(p => !t.gk.includes(p)).sort((a, b) => (PL[b]?.rating ?? 0) - (PL[a]?.rating ?? 0));
@@ -1646,6 +1655,7 @@ function openEvening(k) {
   const ms = (e.matches || []).map((m, i) => { const A = col[m[0]], B = col[m[1]]; const kn = m[2] != null; const ca = kn && m[2] > m[3] ? 'wi' : kn && m[2] < m[3] ? 'lo' : '', cb = kn && m[3] > m[2] ? 'wi' : kn && m[3] < m[2] ? 'lo' : '';
     return `<div class="m"><span class="cap num">${i + 1}</span><span class="a ${ca}">${esc(A.name)}${badge(A.color)}</span><span class="sc num">${kn ? `${m[2]} : ${m[3]}` : '— : —'}</span><span class="b ${cb}">${badge(B.color)}${esc(B.name)}</span></div>`; }).join('');
   $('#dlg-b').innerHTML = `<h3>Итоговая таблица</h3><div class="scroll"><table><thead><tr><th class="r">#</th><th>Команда</th><th class="r">В</th><th class="r">Н</th><th class="r">П</th><th class="r">Мячи</th><th class="r">О</th></tr></thead><tbody>${e.teams.map(t => `<tr><td class="r sub">${t.place}</td><td><span class="team">${badge(t.color)}${esc(t.name)}</span></td><td class="r">${t.res[0]}</td><td class="r">${t.res[1]}</td><td class="r">${t.res[2]}</td><td class="r">${t.res[3]}:${t.res[4]}</td><td class="r"><b>${t.res[5]}</b></td></tr>`).join('')}</tbody></table></div></div>
+    ${e.keepers?.length ? `<p class="ex">Вратари ${e.keepers.map(k => esc(PL[k]?.name || '@' + k)).join(' и&nbsp;')} менялись командами от&nbsp;матча к&nbsp;матчу. В&nbsp;статистике у&nbsp;каждого игрока только его матчи.</p>` : ''}
     ${e.note ? `<p class="ex">${nl(e.note)}</p>` : ''}
     ${D.pf[k] ? `<h3>План-факт</h3>${pfRows(e)}` : ''}
     ${e.matches ? `<h3>Все матчи</h3><div class="legend"><span>Хозяева</span><span>Счёт</span><span>Гости</span></div><div class="mt">${ms}</div>` : `<h3>Все матчи</h3><p class="sub">Счета отдельных матчей с этого скрина однозначно не восстанавливаются — итог команд выше точный.</p>`}
@@ -1922,7 +1932,7 @@ function profile(n) {
   $('#dlg-s').innerHTML = (p.user ? `<a href="https://t.me/${esc(n)}" target="_blank" rel="noopener" style="color:#fff">@${esc(n)}</a>` : 'в чате без @ника') + (p.pos ? ` · ${esc(p.pos)}` : '') +
     `<div class="s2">${p.first === p.last ? `одна игра · ${dY(p.first)}` : `в игре с ${dY(p.first)} · крайняя игра ${dY(p.last)}`}</div>`;
   const games = [];
-  for (const e of D.evenings) { const t = e.teams.find(t => t.players.includes(n)); if (t) games.push({e, t}); }
+  for (const e of D.evenings) { const t = myTeam(e, n); if (t) games.push({e, t}); }
   games.reverse();
   // index after every game day and its change since the player's previous game day
   const RT = new Map(); let pv = 0; for (const [k, v] of p.rt || []) { RT.set(k, [v, v - pv]); pv = v; }
@@ -1933,7 +1943,7 @@ function profile(n) {
   // position on that game day: 🧤 in goal (the glove in the line-up post); later ⚽ attack and 🛡️ defence from the admin
   const POS = {gk: ['🧤', 'вратарь'], att: ['⚽', 'нападение'], def: ['🛡️', 'защита']};
   const posOf = t => (t.gk || []).includes(n) ? 'gk' : '';
-  const row = ({e, t}) => `<tr class="go" data-k="${esc(evKey(e))}" tabindex="0"><td class="dt">${fdd(e.date)}</td><td><span class="team">${badge(t.color)}${esc(t.name).replace(/[^\s]{11,}/g, w => w.slice(0, Math.ceil(w.length / 2)) + '\u00ad' + w.slice(Math.ceil(w.length / 2)))}</span></td><td class="pos">${posOf(t) ? `<span title="${POS[posOf(t)][1]}" aria-label="${POS[posOf(t)][1]}">${POS[posOf(t)][0]}</span>` : ''}</td><td class="r hm">${t.res[0]}-${t.res[1]}-${t.res[2]}</td><td class="r pl">${t.place}-е<span class="cwd"> · </span><br class="cnr"><b>${t.res[5]}<span class="hm"> ${plural(t.res[5], 'очко', 'очка', 'очков')}</span><span class="ph"> оч.</span></b></td>${kfc(evKey(e))}</tr>`;
+  const row = ({e, t}) => `<tr class="go" data-k="${esc(evKey(e))}" tabindex="0"><td class="dt">${fdd(e.date)}</td><td><span class="team">${(t.colors || [t.color]).map(badge).join('')}${esc(t.name).replace(/[^\s]{11,}/g, w => w.slice(0, Math.ceil(w.length / 2)) + '\u00ad' + w.slice(Math.ceil(w.length / 2)))}</span></td><td class="pos">${posOf(t) ? `<span title="${POS[posOf(t)][1]}" aria-label="${POS[posOf(t)][1]}">${POS[posOf(t)][0]}</span>` : ''}</td><td class="r hm">${t.res[0]}-${t.res[1]}-${t.res[2]}</td><td class="r pl">${t.place ? `${t.place}-е<span class="cwd"> · </span><br class="cnr">` : ''}<b>${t.res[5]}<span class="hm"> ${plural(t.res[5], 'очко', 'очка', 'очков')}</span><span class="ph"> оч.</span></b></td>${kfc(evKey(e))}</tr>`;
   $('#dlg-b').innerHTML = `<div class="kpis"><div class="kpi eq"><strong>${p.days} = ${money(p.lari)}</strong><span>${plural(p.days, 'игровой день', 'игровых дня', 'игровых дней')} = занёс</span></div><div class="kpi"><strong>${p.firsts}</strong><span>раз 1-е место</span></div><div class="kpi"><strong>${dec(p.ppg, 2)}</strong><span>очков за матч</span></div><div class="kpi"><strong>${p.rating != null ? sgn(p.rating, 2) : '—'}</strong><span>индекс${idxQ}</span></div></div>
     ${p.note ? `<div class="recap" style="margin:10px 0 0"><div class="rl">Из итогов Серёги</div><div class="rt">${nl(p.note)}</div></div>` : ''}
     ${analytics(p) || (monthly(p) ? '<h3>Аналитика</h3>' : '')}<div id="mon-box">${monthly(p)}</div>
@@ -1958,7 +1968,13 @@ const ixGain = (p, m) => { rtOf(p, ''); const M = RTX[p]; if (!M) return null; l
 TOPW.month.ix = p => ixGain(p, topM); TOPW.all.ix = p => PL[p]?.rating ?? null;
 TOPW.month.pref = () => topM; TOPW.all.pref = () => '';
 // a pair or a trio: how much index its players gained together on the game days they were in one team (month prefix or '' for all time)
-const grpIx = (ids, pref) => { let g = 0, n = 0; for (const e of D.evenings) { if (pref && !e.date.startsWith(pref)) continue; if (!e.teams.some(t => ids.every(i => t.players.includes(i)))) continue;
+// his team that game day; with line-ups per match (e.parts: keepers changing teams, substitutions) only his own matches, maybe for several teams
+const myTeam = (e, n) => { if (!e.parts) return e.teams.find(t => t.players.includes(n));
+  const ps = e.parts.filter(t => t.players.includes(n)); if (!ps.length) return null;
+  const cols = [...new Set(ps.map(t => t.color))], res = [0, 0, 0, 0, 0, 0]; for (const t of ps) t.res.forEach((v, i) => res[i] += v);
+  const one = cols.length === 1 ? e.teams.find(t => t.color === cols[0]) : null;
+  return {color: cols[0], colors: cols, name: one ? one.name : `за ${cols.length} ${plural(cols.length, 'команду', 'команды', 'команд')}`, res, place: one ? one.place : null, gk: ps.some(t => (t.gk || []).includes(n)) ? [n] : []}; };
+const grpIx = (ids, pref) => { let g = 0, n = 0; for (const e of D.evenings) { if (pref && !e.date.startsWith(pref)) continue; if (!(e.parts || e.teams).some(t => ids.every(i => t.players.includes(i)))) continue;
   const k = evKey(e); for (const i of ids) { const d = rtOf(i, k); if (d) g += d[1]; } n++; } return n ? g : null; };
 TOPW.month.ixNote = 'сколько индекса игрок прибавил за месяц'; TOPW.all.ixNote = 'индекс игрока';
 /* boards «чьи команды…», most games, keepers and the squad on the pitch for one set of results: T = D.tops[month] or D.top_all, S = its switches */
@@ -2322,6 +2338,7 @@ function boot(d) {
     const b = e.target.closest('[data-n]'); if (b) profile(b.dataset.n); };
   for (const id of ['#tm-b', '#tm-sq']) $(id).addEventListener('click', topClick(topS, topView));
   $('#t-lineups').addEventListener('click', e => { const b = e.target.closest('[data-n]'); if (b && PL[b.dataset.n]) profile(b.dataset.n); });
+  $('#t-kp').addEventListener('click', e => { const b = e.target.closest('[data-n]'); if (b && PL[b.dataset.n]) profile(b.dataset.n); });
   for (const id of ['#ta-b', '#ta-sq', '#ta-gk']) $(id).addEventListener('click', topClick(allS, allTop));
   $('#s-cur').addEventListener('click', () => { tView = 'current'; today(); });
   $('#s-opt').addEventListener('click', () => { tView = 'optimal'; today(); });
@@ -2552,7 +2569,7 @@ window.FFFX = {get view() { return curView; }, get D() { return D; }, get N() { 
   // the line-ups of a game day are out (data.today): the template takes those teams, keepers and the usual match order
   const fromToday = T => { const tm = T.current.teams.map(x => ({color: x.color, name: x.name, players: [...x.players], gk: [...(x.gk || [])]}));
     const order = (T.current.pred?.matches || []).map(m => [m.a, m.b]), rot = order.length === 12 ? order : [...ROT, ...ROT];
-    return {date: T.date, slot: 'main', kind: 'regular', dummy: true, lineup: true, teams: tm, matches: rot.map(([a, b]) => [tm[a].color, tm[b].color, 0, 0])}; };
+    return {date: T.date, slot: 'main', kind: 'regular', dummy: true, lineup: true, teams: tm, keepers: [...(T.keepers || [])], matches: rot.map(([a, b]) => [tm[a].color, tm[b].color, 0, 0])}; };
   const upcoming = () => { const t = tday(), have = new Set(FX.D.evenings.map(e => e.date));
     const T = FX.D.today;
     if (T && T.date >= t && !have.has(T.date)) return fromToday(T);
@@ -2572,12 +2589,19 @@ window.FFFX = {get view() { return curView; }, get D() { return D; }, get N() { 
     return role() === 'day' ? all.filter(e => e.date === t || e.date === addD(t, -1)) : all;
   };
   const role = () => ls.get('fffAdmRole') || 'full';
+  // the organiser's matches with what was saved before the game for the same pair of teams (k-th time they met): who was on the pitch, positions, substitutions
+  const carry = (d, sv) => { const occ = {}, seen = {}, pk = m => [m.home, m.away].sort().join('|');
+    for (const m of sv.matches || []) (occ[pk(m)] = occ[pk(m)] || []).push(m);
+    for (const m of d.matches) { const k = pk(m), i = seen[k] = (seen[k] || 0) + 1, o = (occ[k] || [])[i - 1];
+      if (o) for (const f of ['on', 'roles', 'subs', 'pauses']) if (o[f]) m[f] = o[f]; }
+    return {...d, teams: sv.teams, keepers: sv.keepers || d.keepers}; };
   // goal rows follow the score but keep the order they were put in (a lower score drops that team's last goals)
   const goalsFor = (m, old) => { const need = {[m.home]: m.gh, [m.away]: (m.home === m.away ? m.gh : 0) + m.ga}, cnt = {}, out = [];
     for (const g of old || []) if (g.team in need && (cnt[g.team] || 0) < need[g.team]) { out.push(g); cnt[g.team] = (cnt[g.team] || 0) + 1; }
     for (const t of [m.home, m.away]) while ((cnt[t] || 0) < need[t]) { out.push({team: t, scorer: null, assist: null}); cnt[t] = (cnt[t] || 0) + 1; }
     return out; };
-  const deflt = e => ({teams: e.teams.map(t => ({color: t.color, players: t.players.map(p => ({nick: p, role: (t.gk || []).includes(p) ? 'gk' : ''}))})),
+  // keepers of the day (🖐 above the teams) are not in any team: they change teams from match to match
+  const deflt = e => ({keepers: [...(e.keepers || [])], teams: e.teams.map(t => ({color: t.color, players: t.players.filter(p => !(e.keepers || []).includes(p)).map(p => ({nick: p, role: (t.gk || []).includes(p) ? 'gk' : ''}))})),
                        matches: e.matches.map((m, i) => { const x = {n: i + 1, home: m[0], away: m[1], gh: m[2], ga: m[3]}; x.goals = goalsFor(x, []); return x; })});
   // a day saved before matches had their own score and order gets them from the results table
   const norm = (e, d) => { d.matches = d.matches.map(m => { const r = e.matches[m.n - 1] || []; const x = {...m, n: m.n, home: m.home ?? r[0], away: m.away ?? r[1], gh: m.gh ?? r[2] ?? 0, ga: m.ga ?? r[3] ?? 0}; x.goals = goalsFor(x, m.goals); return x; }); return d; };
@@ -2618,7 +2642,8 @@ window.FFFX = {get view() { return curView; }, get D() { return D; }, get N() { 
     EVT = days().find(x => evKey(x) === key) || null;
     // a day whose results are on the site now, saved in the admin before the game with line-ups only (no score, no goals): the organiser's table wins, the saved positions stay
     const sv = srv[key]?.data, bare = EVT && !EVT.dummy && sv && sv.matches.every(m => !(m.gh + m.ga) && !(m.goals || []).length && !m.ok);
-    base = EVT ? norm(EVT, clone(bare ? {...deflt(EVT), teams: sv.teams} : sv || deflt(EVT))) : null; st = base ? clone(base) : null;
+    base = EVT ? norm(EVT, clone(bare ? carry(deflt(EVT), sv) : sv || deflt(EVT))) : null; st = base ? clone(base) : null;
+    if (st && !st.keepers) st.keepers = [...(EVT.keepers || [])];
     draw();
   }
   const mark = () => { dirty = true; };
@@ -2718,6 +2743,7 @@ window.FFFX = {get view() { return curView; }, get D() { return D; }, get N() { 
         <span class="amic"><button type="button" class="aic go" data-go="${mi}" title="Играть матч" aria-label="Играть матч ${mi + 1}">${WHISTLE}</button><button type="button" class="aic" data-go="${mi}" title="О матче" aria-label="О матче ${mi + 1}"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.5M12 7.6v.3"/></svg></button><button type="button" class="aic del" data-del="${mi}" title="Убрать матч" aria-label="Убрать матч ${mi + 1}"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4.5 7h15M9.5 7V4.8h5V7M6.8 7l.9 12.2h8.6l.9-12.2M10.2 10.8v5M13.8 10.8v5"/></svg></button></span></div>`).join('') + `<button type="button" class="admadd" id="adm-addm">+ Добавить матч</button>`;
     $('#adm-b').innerHTML = tabs + `
       <h3 class="adh">Составы и позиции</h3><p class="adnote">Нажми на нападение, защиту или ворота и выбери игроков из списка. Ещё игрока можно перетащить в зону или в другую команду. Крестик убирает из состава.</p>
+      ${(st.keepers || []).length ? `<div class="adkp"><b>Вратари дня: ${st.keepers.map(n => esc(who(n))).join(' и&nbsp;')}</b><span>Они меняют команды от&nbsp;матча к&nbsp;матчу. Кто за&nbsp;кого стоял, ставится в&nbsp;каждом матче на&nbsp;вкладке «Составы». Позиции и&nbsp;замены тоже свои у&nbsp;каждого матча.</span></div>` : ''}
       <div class="adteams">${teams}</div>
       ${standings()}
       <h3 class="adh">Матчи, голы и передачи</h3><p class="adnote">Порядок матчей меняется за три полоски. Счёт, голы и передачи ставятся внутри матча: нажми на свисток или на «о&nbsp;матче».</p><div class="admatches" id="adm-ms">${ms}</div>`;
@@ -2916,10 +2942,12 @@ window.FFFX = {get view() { return curView; }, get D() { return D; }, get N() { 
   function mmOpen(mi) {
     const m = st.matches[mi], k = cur + '#' + m.n;
     MM = {mi, m: clone(m), pick: null, roles: {}};
-    for (const t of [m.home, m.away]) for (const p of team(t).players) MM.roles[p.nick] = p.role || '';
+    // positions are per match: saved for this match, else as in the previous match, else the position of the day; keepers of the day stand in goal
+    const pr = prevRoles(mi), kp = st.keepers || [];
+    for (const n of everyone()) MM.roles[n] = m.roles && n in m.roles ? m.roles[n] : kp.includes(n) ? 'gk' : n in pr ? pr[n] : dayRole(n);
     tmr = tLoad(); if (!tmr || tmr.k !== k) tmr = {k, acc: (m.dur || 0) * 1000, t0: Date.now(), run: false, done: !!m.dur, started: !!m.dur}; if (tmr.started == null) tmr.started = true; tSave();
     MM.tmr0 = clone(tmr); MM.tab = 'score'; MM.m.subs = MM.m.subs || []; MM.m.pauses = MM.m.pauses || []; MM.m.on = MM.m.on || {};
-    for (const t of [m.home, m.away]) MM.m.on[t] = fitOn(t, MM.m.on[t] || prevOn(mi, t));
+    MM.m.on[m.home] = fitOn(m.home, MM.m.on[m.home] || defOn(mi, m.home)); MM.m.on[m.away] = fitOn(m.away, MM.m.on[m.away] || defOn(mi, m.away), MM.m.on[m.home]);
     const o = $('#admm'); o.hidden = false; o.offsetWidth; o.classList.add('in');
     MM.m0 = JSON.stringify([MM.m, MM.roles]);
     mmDraw(); clearInterval(tick); tick = setInterval(mmTime, 250); wakeOn();
@@ -2934,7 +2962,7 @@ window.FFFX = {get view() { return curView; }, get D() { return D; }, get N() { 
   function mmReset() {
     const m = st.matches[MM.mi];
     tmr = {k: cur + '#' + m.n, acc: 0, t0: Date.now(), run: false, done: false, started: false}; MM.tmr0 = clone(tmr); tSave(); wakeOff();
-    MM.m.goals = []; MM.m.subs = []; MM.m.pauses = []; delete MM.m.ok; MM.reset = true; for (const t of [m.home, m.away]) MM.m.on[t] = fitOn(t, prevOn(MM.mi, t));
+    MM.m.goals = []; MM.m.subs = []; MM.m.pauses = []; delete MM.m.ok; MM.reset = true; MM.m.on[m.home] = fitOn(m.home, defOn(MM.mi, m.home)); MM.m.on[m.away] = fitOn(m.away, defOn(MM.mi, m.away), MM.m.on[m.home]);
     MM.pick = null; mmDraw();
   }
   // who is on the pitch: 6 players (keeper, defence, attack first), the rest wait on the bench; a match starts with the line-up the previous match of that team ended with
@@ -2942,8 +2970,21 @@ window.FFFX = {get view() { return curView; }, get D() { return D; }, get N() { 
   const roleOf = n => MM && MM.roles && n in MM.roles ? MM.roles[n] : '';
   const roster = t => [...team(t).players].sort((a, b) => ORD.indexOf(roleOf(a.nick)) - ORD.indexOf(roleOf(b.nick))).map(p => p.nick);
   const prevOn = (mi, t) => { for (let j = mi - 1; j >= 0; j--) { const o = st.matches[j].on; if (o && o[t]) return o[t]; } return null; };
-  function fitOn(t, on) { const all = roster(t), n = Math.min(6, all.length); on = (on || []).filter(x => all.includes(x)).slice(0, n); for (const x of all) if (on.length < n && !on.includes(x)) on.push(x); return on; }
-  const bench = t => roster(t).filter(x => !MM.m.on[t].includes(x));
+  const prevRoles = mi => { for (let j = mi - 1; j >= 0; j--) if (st.matches[j].roles) return st.matches[j].roles; return {}; };
+  const dayRole = n => (st.teams.flatMap(x => x.players).find(p => p.nick === n) || {}).role || '';
+  const everyone = () => [...new Set([...st.teams.flatMap(x => x.players.map(p => p.nick)), ...(st.keepers || [])])];
+  // a new match: keepers of the day take turns (match j: keeper j for the home team, the next one for the away team), else the line-up the team ended the previous match with
+  const defOn = (mi, t) => { const kp = st.keepers || [], m = st.matches[mi];
+    if (kp.length) return [kp[(mi + (t === m.home ? 0 : 1)) % kp.length], ...roster(t)];
+    return prevOn(mi, t); };
+  function fitOn(t, on, other = []) { const own = roster(t), ok = new Set(everyone()), n = Math.min(6, own.length + ((st.keepers || []).length ? 1 : 0));
+    on = (on || []).filter((x, i, a) => ok.has(x) && a.indexOf(x) === i && !other.includes(x)).slice(0, 6);
+    for (const x of own) if (on.length < n && !on.includes(x) && !other.includes(x)) on.push(x); return on; }
+  const otherSide = t => t === MM.m.home ? MM.m.away : MM.m.home, teamOf = n => (st.teams.find(x => x.players.some(p => p.nick === n)) || {}).color;
+  const bench = t => roster(t).filter(x => !MM.m.on[t].includes(x) && !MM.m.on[otherSide(t)].includes(x));
+  // who can come on for this team: its bench, the keepers of the day and the players of the team resting this match (substitutions between teams)
+  const cands = t => { const o = otherSide(t), busy = new Set([...MM.m.on[t], ...MM.m.on[o]]), rest = st.teams.filter(x => x.color !== t && x.color !== o).flatMap(x => x.players.map(p => p.nick));
+    return [...roster(t), ...(st.keepers || []), ...rest].filter((n, i, a) => a.indexOf(n) === i && !busy.has(n)); };
   function mmClose() { clearInterval(tick); tick = null; wakeOff(); MM = null; const o = $('#admm'); o.classList.remove('in'); setTimeout(() => { if (!MM) o.hidden = true; }, 200); }
   function mmTime() {
     const el = elapsed(), over = el > LEN, b = $('#mm-t'); if (!b) return;
@@ -3047,11 +3088,12 @@ window.FFFX = {get view() { return curView; }, get D() { return D; }, get N() { 
   function mmPick() {
     const P = MM.pick;
     if (P.ask) return `<div class="mmsh mmask"><div class="adqb"><p>${P.ask}</p><div class="adqa"><button type="button" class="adqy${P.ok ? ' ok' : ''}" data-mm-q="y">${P.yes}</button><button type="button" class="adqn" data-mm-q="n">${P.no}</button></div></div></div>`;
-    if (P.pl) { const {t, n} = P.pl, on = MM.m.on[t].includes(n), r = roleOf(n), others = on ? bench(t) : MM.m.on[t];
+    if (P.pl) { const {t, n} = P.pl, on = MM.m.on[t].includes(n), r = roleOf(n), others = on ? cands(t) : MM.m.on[t];
+      const kp = st.keepers || [], kx = on && kp.includes(n) ? MM.m.on[otherSide(t)].find(x => kp.includes(x) && x !== n) : null;   // the other keeper of the day, in the other goal
       const ro = ROLES.map(([k, l]) => `<button type="button" data-mm-role="${k}" aria-pressed="${r === k}">${l}</button>`).join('');
       return `<div class="mmsh"><div class="adshb"><div class="adshh"><b>${badge(t)}${esc(nm(n))}</b><button type="button" class="adshx" data-mm-x>Готово</button></div>
-        <div class="adshl"><p class="mmlh">Позиция</p><div class="mmroles">${ro}</div>
-        ${others.length ? `<p class="mmlh">${on ? 'Заменить на' : 'Выпустить вместо'}</p>${others.map(x => `<button type="button" class="adshp" data-mm-swap="${esc(x)}"><i class="cav">${ICON_P}${AVI(FX.PL[x])}</i><b>${esc(who(x))}</b><span class="sub">${RN[roleOf(x)]}</span></button>`).join('')}` : on ? '<p class="sub mmlh">Запасных нет</p>' : ''}</div></div></div>`; }
+        <div class="adshl">${kx ? `<button type="button" class="mmbtn go mmkx" data-mm-kswap>Поменять вратарей: ${esc(nm(n))} ⇄ ${esc(nm(kx))}</button>` : ''}<p class="mmlh">Позиция</p><div class="mmroles">${ro}</div>
+        ${others.length ? `<p class="mmlh">${on ? 'Заменить на' : 'Выпустить вместо'}</p>${others.map(x => `<button type="button" class="adshp" data-mm-swap="${esc(x)}"><i class="cav">${ICON_P}${AVI(FX.PL[x])}</i><b>${esc(who(x))}</b><span class="sub">${(st.keepers || []).includes(x) ? 'вратарь дня' : teamOf(x) && teamOf(x) !== t ? `из ${esc(tName(teamOf(x)))}` : RN[roleOf(x)]}</span></button>`).join('')}` : on ? '<p class="sub mmlh">Запасных нет</p>' : ''}</div></div></div>`; }
     if (P.edit != null) { const gi = P.edit, g = MM.m.goals[gi], og = g.scorer === OG, n = og ? g.og : g.scorer, N = MM.m.goals.length;
       const row = (k, lab, v, p, t) => `<button type="button" class="mper" data-mm-ed="${k}">${p ? face(p, t) : `<i class="tli ball">${BALL}</i>`}<span><span class="sub">${lab}</span><b>${v}</b></span><i class="mpch" aria-hidden="true">›</i></button>`;
       return `<div class="mmsh"><div class="adshb mped"><div class="adshh"><b>${badge(g.team)}Гол ${scoreAt(gi)}</b><button type="button" class="adshx" data-mm-x>Готово</button></div>
@@ -3085,7 +3127,9 @@ window.FFFX = {get view() { return curView; }, get D() { return D; }, get N() { 
     if (blank && EVT.dummy && nil === undefined && !M.ok && !MM.reset) { MM.pick = {ask: '<b>Матч закончился 0:0?</b>Голов нет, и&nbsp;таймер не&nbsp;запускали. Если матч ещё не&nbsp;играли, сохраним только составы, а&nbsp;в&nbsp;таблицу он не&nbsp;попадёт.', yes: 'Да, ничья 0:0', no: 'Ещё не играли', act: 'nil', ok: 1}; return mmDraw(); }
     if (blank) { if (nil === true) M.ok = true; else if (nil === false) delete M.ok; } else delete M.ok;
     const m = st.matches[MM.mi]; Object.assign(m, M); if (!M.ok) delete m.ok;
-    for (const tc of [m.home, m.away]) for (const p of team(tc).players) if (p.nick in MM.roles) p.role = MM.roles[p.nick]; if (tmr.done || !tmr.run) m.dur = Math.round(elapsed() / 1000);
+    const used = new Set([...m.on[m.home], ...m.on[m.away], ...(m.subs || []).flatMap(x => [x.in, x.out])]);
+    m.roles = Object.fromEntries([...used].map(n => [n, MM.roles[n] || '']));   // positions per match (keepers changing teams, Даня in goal for a few matches)
+    if (tmr.done || !tmr.run) m.dur = Math.round(elapsed() / 1000);
     if (tmr.done || !tmr.started) { tmr = null; tSave(); } MM.pick = null; mark(); mmClose(); draw(); return save();
   }
   function unsub(i) { const sb = MM.m.subs[i], on = MM.m.on[sb.team]; if (on.includes(sb.in) && !on.includes(sb.out)) on[on.indexOf(sb.in)] = sb.out; MM.m.subs.splice(i, 1); }
@@ -3105,6 +3149,8 @@ window.FFFX = {get view() { return curView; }, get D() { return D; }, get N() { 
     if (q('[data-mm-gdel]')) { MM.m.goals.splice(MM.pick.edit, 1); MM.pick = null; return mmDraw(); }
     if ((x = q('[data-mm-q]'))) { const P = MM.pick; if (x.dataset.mmQ === 'y') { if (P.act === 'reset') return mmReset(); if (P.act === 'leave') return mmLeave(true); if (P.act === 'unsub') unsub(P.i); if (P.act === 'nil') return mmSave(true); } else if (P.act === 'nil') return mmSave(false); MM.pick = null; return mmDraw(); }
     if ((x = q('[data-mm-role]'))) { MM.roles[MM.pick.pl.n] = x.dataset.mmRole; return mmDraw(); }
+    if (q('[data-mm-kswap]')) { const {t, n} = MM.pick.pl, o = otherSide(t), a = MM.m.on[t], b = MM.m.on[o], k = b.find(x => (st.keepers || []).includes(x) && x !== n);
+      a[a.indexOf(n)] = k; b[b.indexOf(k)] = n; MM.pick = null; return mmDraw(); }
     if ((x = q('[data-mm-swap]'))) { const {t, n} = MM.pick.pl, on = MM.m.on[t], o = x.dataset.mmSwap, out = on.includes(n) ? n : o, inn = out === n ? o : n;
       on[on.indexOf(out)] = inn; MM.m.subs.push({team: t, out, in: inn, ...(live() ? {at: nowAt()} : {})}); MM.pick = null; return mmDraw(); }
     if ((x = q('[data-mm-x]'))) { MM.pick = null; return mmDraw(); }
