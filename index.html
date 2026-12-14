@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="fff-build" content="8a16ec4562">
+<meta name="fff-build" content="9b726fdc8a">
 <title>FFF · Friends For Friends</title>
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#0d0d0d">
@@ -1015,7 +1015,7 @@ tr.lu td{background:var(--card2)}
 tr.lu .chipsP{display:flex;flex-wrap:wrap;gap:6px}
 tr.lu .chipsP span{background:var(--card);border-radius:999px;padding:3px 10px;font-size:14px}
 .gh{display:flex;justify-content:space-between;align-items:center;gap:6px 10px;flex-wrap:wrap;margin-bottom:6px}
-#r16,#r3{grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}.team.maybe>span{opacity:.7}
+#r16,#r3,#sf{grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}.team.maybe>span{opacity:.7}
 .gt td,.gt th{padding:9px 6px}.gt td:first-child,.gt th:first-child{padding-left:0}.gt td:last-child,.gt th:last-child{padding-right:0}
 .grp .row{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--line)}
 .grp .row:last-of-type{border-bottom:0}
@@ -1262,7 +1262,10 @@ tr.go:hover td{background:var(--card2)}
 </section>
 
 <section id="v-playoff" hidden>
- <h2 style="margin:6px 0 6px">Группы 1/3 финала</h2>
+ <div id="sf-box" hidden><h2 style="margin:6px 0 6px">Группы 1/2 финала</h2>
+ <p class="sub" style="margin:0 0 12px">Шесть клубов после 1/3, две группы по&nbsp;три клуба, у&nbsp;каждой свой игровой день. Кто выходит в&nbsp;финал, Старина ещё не&nbsp;объявил.</p>
+ <div class="grid3" id="sf"></div></div>
+ <h2 id="r3-h" style="margin:6px 0 6px">Группы 1/3 финала</h2>
  <p class="sub" style="margin:0 0 12px">Три группы, у&nbsp;каждой свой игровой день. В&nbsp;полуфинал выходят шесть клубов: первое и второе место каждой группы.</p>
  <div class="grid3" id="r3"></div>
  <div class="card gc" id="po-chart" style="margin-top:14px"></div>
@@ -1364,7 +1367,7 @@ const sgn = (x, d = 1) => x == null ? '—' : (x > 0 ? '+' : x < 0 ? '−' : '')
 const plural = (n, a, b, c) => { const m10 = n % 10, m100 = n % 100; return m10 === 1 && m100 !== 11 ? a : m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14) ? b : c; };
 const money = n => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '\u202f') + '\u00a0₾';
 const pts = n => `${n} ${plural(n, 'очко', 'очка', 'очков')}`;
-const KIND = {'ecl-league':'ЛЧ · общий этап','ecl-playin':'ЛЧ · Play-In','ecl-r16':'ЛЧ · 1/8','ecl-r3':'ЛЧ · 1/3','regular':'Обычная игра','summer':'Летняя лига','sunday':'Воскресенье','8x8':'8×8','late':'Поздний слот','list':'Без деления на составы','2teams':'Две команды','cup':'Турнир'};
+const KIND = {'ecl-league':'ЛЧ · общий этап','ecl-playin':'ЛЧ · Play-In','ecl-r16':'ЛЧ · 1/8','ecl-r3':'ЛЧ · 1/3','ecl-sf':'ЛЧ · 1/2','regular':'Обычная игра','summer':'Летняя лига','sunday':'Воскресенье','8x8':'8×8','late':'Поздний слот','list':'Без деления на составы','2teams':'Две команды','cup':'Турнир'};
 const rk = r => r[5] * 1e4 + (r[3] - r[4] + 50) * 100 + r[3];   // points, then goal difference, then goals scored
 const TG = id => `https://t.me/c/2355894004/${id}`;
 const GLOVE = '<span class="glove" role="img" aria-label="вратарь" title="вратарь">🧤</span>';
@@ -1558,7 +1561,7 @@ function today() {
 
 /* ---------- evenings ---------- */
 let mF = 'all', mY = 'all', pF = 'all', pY = 'all', mLimit = 24, mEs = [], gfOpen = false;   // m* = applied filters, p* = the choice being made in the open panel
-const isOtherEv = e => !['regular','summer','ecl-league','ecl-playin','ecl-r16','ecl-r3','sunday'].includes(e.kind) || e.teams.length !== 3;
+const isOtherEv = e => !['regular','summer','ecl-league','ecl-playin','ecl-r16','ecl-r3','ecl-sf','sunday'].includes(e.kind) || e.teams.length !== 3;
 /* the format / year filter of the games tab: the list of results, the chart above it and the balance page all go through it */
 const passF = e => {
   if (mY !== 'all' && !e.date.startsWith(mY)) return false;
@@ -1769,15 +1772,19 @@ function playoff() {
       <table class="gt">${g.res ? `<thead><tr><th>Клуб</th><th class="r">Мячи</th><th class="r">Очки</th>${R3IN.size ? '<th></th>' : ''}</tr></thead>` : ''}<tbody>${cl.map(c => { const r = g.res?.[c];
         return `<tr${r ? ` class="club" data-club="${esc(c)}" data-date="${g.date}" tabindex="0"` : ''}><td><span class="team">${badge(clubColor(c))}<span>${esc(c)}</span>${muQ(c)}</span></td>${r ? `<td class="r">${r[3]}:${r[4]}</td><td class="r"><b>${r[5]}</b></td>${R3IN.size ? `<td class="r">${R3IN.has(c) ? '<span class="pill go">в&nbsp;1/3</span>' : '<span class="pill out">выбыл</span>'}</td>` : ''}` : ''}</tr>`; }).join('')}</tbody></table></div>`;
   }).join('');
-  $('#r3').innerHTML = (D.r3 || []).map(g => {
+  const SFIN = new Set(D.sf_in || []);
+  const grpCard = (g, nextIn, nextLab) => {
     const lab = g.status === 'done' ? `сыграно ${fds(g.date)}` : g.status === 'today' ? `сегодня, ${D.today?.time || '21:00'}` : 'дата не объявлена';
     const cl = g.res ? [...g.clubs].filter(c => g.res[c]).sort((a, b) => rk(g.res[b]) - rk(g.res[a])) : g.clubs, maybe = new Set(g.res ? [] : g.maybe || []);
     return `<div class="card grp"><div class="gh"><h3>Группа ${g.g}</h3><span class="pill${g.status === 'today' ? ' today' : ''}">${lab}</span></div>
-      <table class="gt">${g.res ? '<thead><tr><th>Клуб</th><th class="r">Мячи</th><th class="r">Очки</th></tr></thead>' : ''}<tbody>${cl.map((c, i) => { const r = g.res?.[c];
-        return `<tr${r ? ` class="club" data-club="${esc(c)}" data-date="${g.date}" tabindex="0"` : ''}><td><span class="team${maybe.has(c) ? ' maybe' : ''}">${badge(g.col?.[c] || clubColor(c))}<span>${esc(c)}</span>${maybe.has(c) ? `<button class="q n" type="button" data-tip="${esc(g.note || '')}" aria-label="Почему под вопросом">?</button>` : ''}</span></td>${r ? `<td class="r">${r[3]}:${r[4]}</td><td class="r"><b>${r[5]}</b></td>` : ''}</tr>`; }).join('')}</tbody></table></div>`;
-  }).join('');
+      <table class="gt">${g.res ? `<thead><tr><th>Клуб</th><th class="r">Мячи</th><th class="r">Очки</th>${nextIn ? '<th></th>' : ''}</tr></thead>` : ''}<tbody>${cl.map((c, i) => { const r = g.res?.[c];
+        return `<tr${r ? ` class="club" data-club="${esc(c)}" data-date="${g.date}" tabindex="0"` : ''}><td><span class="team${maybe.has(c) ? ' maybe' : ''}">${badge(g.col?.[c] || clubColor(c))}<span>${esc(c)}</span>${maybe.has(c) ? `<button class="q n" type="button" data-tip="${esc(g.note || '')}" aria-label="Почему под вопросом">?</button>` : ''}</span></td>${r ? `<td class="r">${r[3]}:${r[4]}</td><td class="r"><b>${r[5]}</b></td>${nextIn ? `<td class="r">${nextIn.has(c) ? `<span class="pill go">в&nbsp;${nextLab}</span>` : '<span class="pill out">выбыл</span>'}</td>` : ''}` : ''}</tr>`; }).join('')}</tbody></table></div>`;
+  };
+  $('#r3').innerHTML = (D.r3 || []).map(g => grpCard(g, SFIN.size ? SFIN : null, '1/2')).join('');
+  $('#sf').innerHTML = (D.sf || []).map(g => grpCard(g, null)).join('');
+  $('#sf-box').hidden = !(D.sf || []).length; $('#r3-h').style.marginTop = (D.sf || []).length ? '22px' : '6px';
   // a 1/8 group is one game day: a club opens that evening with all three line-ups on pitches
-  $('#r3').onclick = $('#r3').onkeydown = $('#r16').onclick = $('#r16').onkeydown = ev => { const tr = ev.target.closest('tr.club'); if (!tr || (ev.type === 'keydown' && ev.key !== 'Enter' && ev.key !== ' ')) return;
+  $('#sf').onclick = $('#sf').onkeydown = $('#r3').onclick = $('#r3').onkeydown = $('#r16').onclick = $('#r16').onkeydown = ev => { const tr = ev.target.closest('tr.club'); if (!tr || (ev.type === 'keydown' && ev.key !== 'Enter' && ev.key !== ' ')) return;
     const ct = clubTeam(tr.dataset.club, tr.dataset.date, null); if (ct) { ev.preventDefault(); openEvening(evKey(ct.e)); } };
 }
 
@@ -1787,14 +1794,16 @@ function bracket() {
   const pin = Object.fromEntries(D.playin.map(c => [c[0], c]));
   const col1 = D.playin_groups.map(g => `<div class="node"><small>${wd(g.date)}, ${fds(g.date)}</small>${[...g.clubs].sort((a, b) => pin[a][2] - pin[b][2]).map(c => `<div class="cl${pin[c][2] <= 2 && !R16_OUT.has(c) ? ' adv' : ' out'}" data-club="${esc(c)}" data-c="1">${badge(clubColor(c))}${esc(c)}<span class="p">${pts(pin[c][9])}</span></div>`).join('')}</div>`).join('');
   const col2 = D.r16.map(g => `<div class="node${g.status === 'today' ? ' today' : ''}" data-g="${g.g}"><small>Группа ${g.g} · ${g.status === 'done' ? 'сыграно' : g.status === 'today' ? 'сегодня' : 'дата не объявлена'}</small>${(g.res ? [...g.clubs].filter(c => g.res[c]).sort((a, b) => rk(g.res[b]) - rk(g.res[a])) : g.clubs).map(c => `<div class="cl${R3IN.size && g.res ? (R3IN.has(c) ? ' adv' : ' out') : ''}" data-club="${esc(c)}" data-c="2">${badge(clubColor(c))}${esc(c)}${muQ(c)}<span class="p">${g.res ? pts(g.res[c][5]) : ''}</span></div>`).join('')}</div>`).join('');
+  const SFIN = new Set(D.sf_in || []);
   const col3 = (D.r3 || []).map(g => { const mb = new Set(g.res ? [] : g.maybe || []);
-    return `<div class="node${g.status === 'today' ? ' today' : ''}" data-g3="${g.g}"><small>Группа ${g.g} · ${g.status === 'done' ? 'сыграно' : g.status === 'today' ? 'сегодня' : 'дата не объявлена'}</small>${(g.res ? [...g.clubs].filter(c => g.res[c]).sort((a, b) => rk(g.res[b]) - rk(g.res[a])) : g.clubs).map(c => `<div class="cl${mb.has(c) ? ' maybe' : ''}" data-club="${esc(c)}" data-c="3">${badge(g.col?.[c] || clubColor(c))}${esc(c)}${mb.has(c) ? '<span class="p">?</span>' : `<span class="p">${g.res ? pts(g.res[c][5]) : ''}</span>`}</div>`).join('')}</div>`; }).join('');
+    return `<div class="node${g.status === 'today' ? ' today' : ''}" data-g3="${g.g}"><small>Группа ${g.g} · ${g.status === 'done' ? 'сыграно' : g.status === 'today' ? 'сегодня' : 'дата не объявлена'}</small>${(g.res ? [...g.clubs].filter(c => g.res[c]).sort((a, b) => rk(g.res[b]) - rk(g.res[a])) : g.clubs).map(c => `<div class="cl${mb.has(c) ? ' maybe' : SFIN.size && g.res ? (SFIN.has(c) ? ' adv' : ' out') : ''}" data-club="${esc(c)}" data-c="3">${badge(g.col?.[c] || clubColor(c))}${esc(c)}${mb.has(c) ? '<span class="p">?</span>' : `<span class="p">${g.res ? pts(g.res[c][5]) : ''}</span>`}</div>`).join('')}</div>`; }).join('');
+  const col4 = (D.sf || []).map(g => `<div class="node${g.status === 'today' ? ' today' : ''}" data-g4="${g.g}"><small>Группа ${g.g} · ${g.status === 'done' ? 'сыграно' : g.status === 'today' ? 'сегодня' : 'дата не объявлена'}</small>${(g.res ? [...g.clubs].filter(c => g.res[c]).sort((a, b) => rk(g.res[b]) - rk(g.res[a])) : g.clubs).map(c => `<div class="cl" data-club="${esc(c)}" data-c="4">${badge(g.col?.[c] || clubColor(c))}${esc(c)}<span class="p">${g.res ? pts(g.res[c][5]) : ''}</span></div>`).join('')}</div>`).join('');
   const ghost = (n, t) => Array.from({length: n}, () => `<div class="node ghost">${t}</div>`).join('');
   $('#brk').innerHTML = `<svg id="brk-svg" aria-hidden="true"></svg>
     <div class="col"><h3>Play-In · 1/16</h3><div class="nodes">${col1}</div></div>
     <div class="col"><h3>1/8 · группы</h3><div class="nodes">${col2}</div></div>
     <div class="col" data-r="3"><h3>1/3 · группы</h3><div class="nodes">${col3}</div></div>
-    <div class="col" data-r="4"><h3>1/2</h3><div class="nodes">${ghost(2, '6 клубов<br>после 1/3')}</div></div>
+    <div class="col" data-r="4"><h3>${col4 ? "1/2 · группы" : "1/2"}</h3><div class="nodes">${col4 || ghost(2, '6 клубов<br>после 1/3')}</div></div>
     <div class="col" data-r="5"><h3>Финал</h3><div class="nodes"><div class="node ghost"><svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><path d="M10 5h14v7a7 7 0 0 1-14 0z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 8H5c0 5 3 7 5 7M24 8h5c0 5-3 7-5 7M17 19v6M11 29h12" fill="none" stroke="currentColor" stroke-width="2"/></svg><br>Финал</div></div></div>`;
   const box = $('#brk'), svg = $('#brk-svg');
   const draw = () => {
@@ -1803,12 +1812,12 @@ function bracket() {
     const pt = (el, side) => { const r = el.getBoundingClientRect(); return [side === 'r' ? r.right - B.left : r.left - B.left, r.top + r.height / 2 - B.top]; };
     const path = (p1, p2, cls, color, club) => { const mx = (p1[0] + p2[0]) / 2; return `<path class="${cls}" data-club="${esc(club || '')}" d="M${p1[0]} ${p1[1]}C${mx} ${p1[1]} ${mx} ${p2[1]} ${p2[0]} ${p2[1]}" fill="none" stroke="${color}" stroke-width="1.8" stroke-opacity=".75"/>`; };
     let out = '';
-    for (const a of box.querySelectorAll('.cl.adv[data-c="1"], .cl.adv[data-c="2"]')) {
+    for (const a of box.querySelectorAll('.cl.adv[data-c="1"], .cl.adv[data-c="2"], .cl.adv[data-c="3"]')) {
       const b = box.querySelector(`.cl[data-c="${+a.dataset.c + 1}"][data-club="${CSS.escape(a.dataset.club)}"]`);
       if (b) { const c = BIB[clubColor(a.dataset.club)] || '#909090'; out += path(pt(a, 'r'), pt(b, 'l'), 'p1', c === '#ffffff' ? '#9e9e9e' : c, a.dataset.club); }
     }
     const qf = [...box.querySelectorAll('[data-r="3"] .node')], sf = [...box.querySelectorAll('[data-r="4"] .node')], fi = box.querySelector('[data-r="5"] .node');
-    qf.forEach((n, i) => { out += path(pt(n, 'r'), pt(sf[Math.min(sf.length - 1, Math.floor(i * sf.length / qf.length))], 'l'), 'p2', 'var(--sub)'); });
+    if (!col4) qf.forEach((n, i) => { out += path(pt(n, 'r'), pt(sf[Math.min(sf.length - 1, Math.floor(i * sf.length / qf.length))], 'l'), 'p2', 'var(--sub)'); });
     sf.forEach(n => { out += path(pt(n, 'r'), pt(fi, 'l'), 'p2', 'var(--sub)'); });
     svg.innerHTML = out;
   };
