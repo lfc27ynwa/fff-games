@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="fff-build" content="02e17c9c27">
+<meta name="fff-build" content="2dfedb868c">
 <title>FFF · Friends For Friends</title>
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#0d0d0d">
@@ -1367,6 +1367,7 @@ const sgn = (x, d = 1) => x == null ? '—' : (x > 0 ? '+' : x < 0 ? '−' : '')
 const plural = (n, a, b, c) => { const m10 = n % 10, m100 = n % 100; return m10 === 1 && m100 !== 11 ? a : m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14) ? b : c; };
 const money = n => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '\u202f') + '\u00a0₾';
 const pts = n => `${n} ${plural(n, 'очко', 'очка', 'очков')}`;
+const evLab = e => { const k = e.title || KIND[e.kind] || ''; return e.fmt && !k.includes('×') ? (k ? k + ' · ' : '') + e.fmt : k; };   // what kind of game day + its format from the post (6×6, 8×8)
 const KIND = {'ecl-league':'ЛЧ · общий этап','ecl-playin':'ЛЧ · Play-In','ecl-r16':'ЛЧ · 1/8','ecl-r3':'ЛЧ · 1/3','ecl-sf':'ЛЧ · 1/2','regular':'Обычная игра','summer':'Летняя лига','sunday':'Воскресенье','8x8':'8×8','late':'Поздний слот','list':'Без деления на составы','2teams':'Две команды','cup':'Турнир'};
 const rk = r => r[5] * 1e4 + (r[3] - r[4] + 50) * 100 + r[3];   // points, then goal difference, then goals scored
 const TG = id => `https://t.me/c/2355894004/${id}`;
@@ -1605,7 +1606,7 @@ function matches() {
   if (!fOn()) { const ord = e => e.date + (e.slot === 'late' ? '2' : '1');
     es = [...es, ...(D.nores || []).filter(e => !q || e.teams.some(t => t.players.some(hit)) || e.extra.some(hit)).map(e => ({...e, _nr: 1}))].sort((a, b) => ord(b).localeCompare(ord(a))); }
   const shown = es.slice(0, mLimit);
-  $('#m-list').innerHTML = shown.length ? shown.map(e => e._nr ? nrCard(e, hit) : `<article class="card ev" data-k="${esc(evKey(e))}"><div class="eh"><h3>${cap1(wdl(e.date))}, ${fd(e.date)}${e.date < '2026-01-01' ? ' 2025' : ''}</h3><span class="pill">${esc(e.title || KIND[e.kind] || '')}</span></div>
+  $('#m-list').innerHTML = shown.length ? shown.map(e => e._nr ? nrCard(e, hit) : `<article class="card ev" data-k="${esc(evKey(e))}"><div class="eh"><h3>${cap1(wdl(e.date))}, ${fd(e.date)}${e.date < '2026-01-01' ? ' 2025' : ''}</h3><span class="pill">${esc(evLab(e))}</span></div>
     ${e.summary ? `<p>${nl(e.summary)}</p>` : ''}
     ${e.recap ? `<div class="recap clamp"><div class="rl">Итоги от Серёги</div><div class="rt">${recapHTML(e.recap)}</div><button class="rb" type="button" aria-expanded="false">Раскрыть</button></div>` : ''}
     ${D.pf[evKey(e)] ? `<div class="vt pfs" role="group" aria-label="Что показать"><button type="button" data-pf="0" aria-pressed="true">Итог</button><button type="button" data-pf="1" aria-pressed="false">План-факт</button></div>` : ''}
@@ -1654,7 +1655,7 @@ function openEvening(k) {
   const col = Object.fromEntries(e.teams.map(t => [t.color, t]));
   $('#dlg-av').hidden = true;
   $('#dlg-t').textContent = `${cap1(wdl(e.date))}, ${fd(e.date)}${e.date < '2026-01-01' ? ' 2025' : ''}`;
-  $('#dlg-s').innerHTML = `${esc(e.title || KIND[e.kind] || '')} · <a href="${TG(e.post)}" target="_blank" rel="noopener" style="color:#fff">пост</a> · <a href="${TG(e.table)}" target="_blank" rel="noopener" style="color:#fff">таблица</a>`;
+  $('#dlg-s').innerHTML = `${esc(evLab(e))} · <a href="${TG(e.post)}" target="_blank" rel="noopener" style="color:#fff">пост</a> · <a href="${TG(e.table)}" target="_blank" rel="noopener" style="color:#fff">таблица</a>`;
   const ms = (e.matches || []).map((m, i) => { const A = col[m[0]], B = col[m[1]]; const kn = m[2] != null; const ca = kn && m[2] > m[3] ? 'wi' : kn && m[2] < m[3] ? 'lo' : '', cb = kn && m[3] > m[2] ? 'wi' : kn && m[3] < m[2] ? 'lo' : '';
     return `<div class="m"><span class="cap num">${i + 1}</span><span class="a ${ca}">${esc(A.name)}${badge(A.color)}</span><span class="sc num">${kn ? `${m[2]} : ${m[3]}` : '— : —'}</span><span class="b ${cb}">${badge(B.color)}${esc(B.name)}</span></div>`; }).join('');
   $('#dlg-b').innerHTML = `<h3>Итоговая таблица</h3><div class="scroll"><table><thead><tr><th class="r">#</th><th>Команда</th><th class="r">В</th><th class="r">Н</th><th class="r">П</th><th class="r">Мячи</th><th class="r">О</th></tr></thead><tbody>${e.teams.map(t => `<tr><td class="r sub">${t.place}</td><td><span class="team">${badge(t.color)}${esc(t.name)}</span></td><td class="r">${t.res[0]}</td><td class="r">${t.res[1]}</td><td class="r">${t.res[2]}</td><td class="r">${t.res[3]}:${t.res[4]}</td><td class="r"><b>${t.res[5]}</b></td></tr>`).join('')}</tbody></table></div></div>
