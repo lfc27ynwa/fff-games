@@ -1015,14 +1015,25 @@ tr.lu td{background:var(--card2)}
 tr.lu .chipsP{display:flex;flex-wrap:wrap;gap:6px}
 tr.lu .chipsP span{background:var(--card);border-radius:999px;padding:3px 10px;font-size:14px}
 .gh{display:flex;justify-content:space-between;align-items:center;gap:6px 10px;flex-wrap:wrap;margin-bottom:6px}
-#r16,#r3,#sf{grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}.team.maybe>span{opacity:.7}
+#r16,#r3,#sf,#fin{grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}.team.maybe>span{opacity:.7}
 .gt td,.gt th{padding:9px 6px}.gt td:first-child,.gt th:first-child{padding-left:0}.gt td:last-child,.gt th:last-child{padding-right:0}
 .grp .row{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--line)}
 .grp .row:last-of-type{border-bottom:0}
 .grp .row .p{margin-left:auto;font-weight:700;white-space:nowrap}
+/* final day of the Champions League */
+.stg{margin:14px 0 4px;font-weight:700;color:var(--sub)}.stg:first-child{margin-top:4px}
+.fm{padding:10px 0;border-bottom:1px solid var(--line)}.fm:last-child{border-bottom:0;padding-bottom:2px}
+.fm small{display:block;margin-bottom:6px;font-size:13px;color:var(--sub)}
+.fm .fr{display:flex;align-items:center;gap:10px;padding:3px 0;color:var(--sub)}.fm .fr.w{color:var(--ink);font-weight:700}
+.fm .fr b{margin-left:auto;font-variant-numeric:tabular-nums}
+.champ{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:18px 24px;align-items:center}
+.champ h2{font-size:clamp(30px,6vw,44px);line-height:1.05;margin:6px 0 10px}.champ .cup{color:var(--mustard)}
+.champ .dpg{margin:0}.champ .dpg.one>*{margin-left:auto}.champ .acts{margin-top:16px}
+#fin .nmb{border:0;background:none;padding:0;font:inherit;font-weight:600;color:inherit;text-align:left;cursor:pointer}
+@media(max-width:760px){.champ{grid-template-columns:minmax(0,1fr)}}
 /* bracket */
 .brkwrap{overflow-x:auto;padding-bottom:8px}
-.brk{position:relative;display:grid;grid-template-columns:240px 240px 160px 150px 130px;gap:40px;width:max-content;padding:4px}
+.brk{position:relative;display:grid;grid-template-columns:240px 240px 230px 230px 180px;gap:36px;width:max-content;padding:4px}
 .brk svg{position:absolute;left:0;top:0;pointer-events:none;overflow:visible}
 .brk .col{display:flex;flex-direction:column;gap:10px}
 .brk .nodes{flex:1;display:flex;flex-direction:column;justify-content:space-around;gap:12px}
@@ -1225,7 +1236,7 @@ tr.go:hover td{background:var(--card2)}
   <button class="schb plb" id="adb" type="button" aria-label="Админка"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.3" r="3.8"/><path d="M4.6 20.2c.9-3.7 3.9-5.9 7.4-5.9s6.5 2.2 7.4 5.9"/></svg></button>
  </div></div>
  <nav class="tabs" aria-label="Разделы"><div class="wrap">
- <a href="#today" id="tab-today" hidden>Сегодня</a><a href="#top" data-g="dg">Дайджест</a><a href="#players" data-g="pl">Игроки</a><a href="#matches" data-g="gm">Игры</a><a href="#playoff" data-g="ecl">ЛЧ</a>
+ <a href="#today" id="tab-today" hidden>Сегодня</a><a href="#top" data-g="dg">Дайджест</a><a href="#players" data-g="pl">Игроки</a><a href="#matches" data-g="gm">Игры</a><a href="#ecltop" data-g="ecl">ЛЧ</a>
 </div></nav>
 </header>
 <main>
@@ -1261,9 +1272,19 @@ tr.go:hover td{background:var(--card2)}
   <div class="scroll"><table id="league"></table></div></div>
 </section>
 
+<section id="v-ecltop" hidden>
+ <div class="card" id="cl-champ" hidden></div>
+ <p class="sub" id="cl-s" style="margin:14px 4px 0;max-width:none"></p>
+ <div class="card sq" id="cl-sq" style="margin-top:14px"></div>
+ <div id="cl-b"></div>
+</section>
+
 <section id="v-playoff" hidden>
- <div id="sf-box" hidden><h2 style="margin:6px 0 6px">Группы 1/2 финала</h2>
- <p class="sub" style="margin:0 0 12px">Шесть клубов после 1/3, две группы по&nbsp;три клуба, у&nbsp;каждой свой игровой день. Кто выходит в&nbsp;финал, Старина ещё не&nbsp;объявил.</p>
+ <div id="fin-box" hidden><h2 style="margin:6px 0 6px">Финал</h2>
+ <p class="sub" id="fin-s" style="margin:0 0 12px"></p>
+ <div class="grid3" id="fin"></div></div>
+ <div id="sf-box" hidden><h2 id="sf-h" style="margin:6px 0 6px">Группы 1/2 финала</h2>
+ <p class="sub" style="margin:0 0 12px">Шесть клубов после 1/3, две группы по&nbsp;три клуба, у&nbsp;каждой свой игровой день. В&nbsp;финальный день вышли первое и&nbsp;второе место каждой группы.</p>
  <div class="grid3" id="sf"></div></div>
  <h2 id="r3-h" style="margin:6px 0 6px">Группы 1/3 финала</h2>
  <p class="sub" style="margin:0 0 12px">Три группы, у&nbsp;каждой свой игровой день. В&nbsp;полуфинал выходят шесть клубов: первое и второе место каждой группы.</p>
@@ -1333,7 +1354,7 @@ tr.go:hover td{background:var(--card2)}
  </div>
 </section>
 </main>
-<nav id="tbar" aria-label="Разделы"><a href="#today" id="tb-today" hidden><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle class="d" cx="12" cy="13" r="7.6"/><path d="M6.2 4.2 3.9 6.4M17.8 4.2l2.3 2.2"/><path d="M12 9.2V13l2.6 1.8"/><path d="M7.4 19.4 6.2 20.9M16.6 19.4l1.2 1.5"/></svg><span id="tb-today-l">Сегодня</span></a><a href="#top" data-g="dg"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path class="d" d="M6.1 3.75h9.3a2.1 2.1 0 0 1 2.1 2.1V18.4a2.35 2.35 0 0 0 2.35 2.35H6.35A2.6 2.6 0 0 1 3.75 18.15V6.1A2.35 2.35 0 0 1 6.1 3.75Z"/><path d="M17.5 8.6h1.6a1.15 1.15 0 0 1 1.15 1.15v8.65a2.35 2.35 0 0 1-2.35 2.35"/><rect class="f" x="7" y="7" width="7.25" height="4.5" rx="1.25"/><path d="M7 14.9h7.25M7 17.9h4.6"/></svg><span>Дайджест</span></a><a href="#players" data-g="pl"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle class="d" cx="9.4" cy="7.9" r="3.4"/><path class="d" d="M3.4 19.35c.55-3.35 2.95-5.35 6-5.35s5.45 2 6 5.35a.95.95 0 0 1-.94 1.15H4.34a.95.95 0 0 1-.94-1.15Z"/><path d="M15.6 4.75a3.4 3.4 0 0 1 0 6.3M17.4 14.45c2 .7 3.3 2.45 3.65 4.6a.95.95 0 0 1-.94 1.15h-1.35"/></svg><span>Игроки</span></a><a href="#matches" data-g="gm"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect class="d" x="3.9" y="12.6" width="4.2" height="7.9" rx="1.45"/><rect class="d" x="9.9" y="8.3" width="4.2" height="12.2" rx="1.45"/><rect class="d" x="15.9" y="3.9" width="4.2" height="16.6" rx="1.45"/></svg><span>Игры</span></a><a href="#playoff" data-g="ecl"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><defs><clipPath id="tb-bc"><circle cx="12" cy="12" r="8.75"/></clipPath></defs><circle class="d" cx="12" cy="12" r="8.75"/><path class="f" d="M12.00 9.00L14.85 11.07L13.76 14.43L10.24 14.43L9.15 11.07Z"/><path d="M12.00 9.00L12.00 5.70M14.85 11.07L17.99 10.05M13.76 14.43L15.70 17.10M10.24 14.43L8.30 17.10M9.15 11.07L6.01 10.05"/><path class="f" d="M12.00 5.70L9.81 4.11L10.65 1.54L13.35 1.54L14.19 4.11ZM17.99 10.05L18.83 7.48L21.53 7.48L22.37 10.05L20.18 11.64ZM15.70 17.10L18.41 17.10L19.24 19.67L17.05 21.26L14.87 19.67ZM8.30 17.10L9.13 19.67L6.95 21.26L4.76 19.67L5.59 17.10ZM6.01 10.05L3.82 11.64L1.63 10.05L2.47 7.48L5.17 7.48Z" clip-path="url(#tb-bc)"/></svg><span>ЛЧ</span></a></nav>
+<nav id="tbar" aria-label="Разделы"><a href="#today" id="tb-today" hidden><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle class="d" cx="12" cy="13" r="7.6"/><path d="M6.2 4.2 3.9 6.4M17.8 4.2l2.3 2.2"/><path d="M12 9.2V13l2.6 1.8"/><path d="M7.4 19.4 6.2 20.9M16.6 19.4l1.2 1.5"/></svg><span id="tb-today-l">Сегодня</span></a><a href="#top" data-g="dg"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path class="d" d="M6.1 3.75h9.3a2.1 2.1 0 0 1 2.1 2.1V18.4a2.35 2.35 0 0 0 2.35 2.35H6.35A2.6 2.6 0 0 1 3.75 18.15V6.1A2.35 2.35 0 0 1 6.1 3.75Z"/><path d="M17.5 8.6h1.6a1.15 1.15 0 0 1 1.15 1.15v8.65a2.35 2.35 0 0 1-2.35 2.35"/><rect class="f" x="7" y="7" width="7.25" height="4.5" rx="1.25"/><path d="M7 14.9h7.25M7 17.9h4.6"/></svg><span>Дайджест</span></a><a href="#players" data-g="pl"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle class="d" cx="9.4" cy="7.9" r="3.4"/><path class="d" d="M3.4 19.35c.55-3.35 2.95-5.35 6-5.35s5.45 2 6 5.35a.95.95 0 0 1-.94 1.15H4.34a.95.95 0 0 1-.94-1.15Z"/><path d="M15.6 4.75a3.4 3.4 0 0 1 0 6.3M17.4 14.45c2 .7 3.3 2.45 3.65 4.6a.95.95 0 0 1-.94 1.15h-1.35"/></svg><span>Игроки</span></a><a href="#matches" data-g="gm"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect class="d" x="3.9" y="12.6" width="4.2" height="7.9" rx="1.45"/><rect class="d" x="9.9" y="8.3" width="4.2" height="12.2" rx="1.45"/><rect class="d" x="15.9" y="3.9" width="4.2" height="16.6" rx="1.45"/></svg><span>Игры</span></a><a href="#ecltop" data-g="ecl"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><defs><clipPath id="tb-bc"><circle cx="12" cy="12" r="8.75"/></clipPath></defs><circle class="d" cx="12" cy="12" r="8.75"/><path class="f" d="M12.00 9.00L14.85 11.07L13.76 14.43L10.24 14.43L9.15 11.07Z"/><path d="M12.00 9.00L12.00 5.70M14.85 11.07L17.99 10.05M13.76 14.43L15.70 17.10M10.24 14.43L8.30 17.10M9.15 11.07L6.01 10.05"/><path class="f" d="M12.00 5.70L9.81 4.11L10.65 1.54L13.35 1.54L14.19 4.11ZM17.99 10.05L18.83 7.48L21.53 7.48L22.37 10.05L20.18 11.64ZM15.70 17.10L18.41 17.10L19.24 19.67L17.05 21.26L14.87 19.67ZM8.30 17.10L9.13 19.67L6.95 21.26L4.76 19.67L5.59 17.10ZM6.01 10.05L3.82 11.64L1.63 10.05L2.47 7.48L5.17 7.48Z" clip-path="url(#tb-bc)"/></svg><span>ЛЧ</span></a></nav>
 
 <dialog id="dlg" aria-labelledby="dlg-t"><div class="dh"><span class="dav" id="dlg-av" hidden></span><div><h2 id="dlg-t"></h2><div class="s" id="dlg-s"></div></div><button class="x" id="dlg-x" aria-label="Закрыть">×</button></div><div class="db" id="dlg-b"></div></dialog>
 <div id="tip" role="tooltip"></div>
@@ -1368,7 +1389,7 @@ const plural = (n, a, b, c) => { const m10 = n % 10, m100 = n % 100; return m10 
 const money = n => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '\u202f') + '\u00a0₾';
 const pts = n => `${n} ${plural(n, 'очко', 'очка', 'очков')}`;
 const evLab = e => { const k = e.title || KIND[e.kind] || ''; return e.fmt && !k.includes('×') ? (k ? k + ' · ' : '') + e.fmt : k; };   // what kind of game day + its format from the post (6×6, 8×8)
-const KIND = {'ecl-league':'ЛЧ · общий этап','ecl-playin':'ЛЧ · Play-In','ecl-r16':'ЛЧ · 1/8','ecl-r3':'ЛЧ · 1/3','ecl-sf':'ЛЧ · 1/2','regular':'Обычная игра','summer':'Летняя лига','sunday':'Воскресенье','8x8':'8×8','late':'Поздний слот','list':'Без деления на составы','2teams':'Две команды','cup':'Турнир'};
+const KIND = {'ecl-league':'ЛЧ · общий этап','ecl-playin':'ЛЧ · Play-In','ecl-r16':'ЛЧ · 1/8','ecl-r3':'ЛЧ · 1/3','ecl-sf':'ЛЧ · 1/2','ecl-final':'ЛЧ · финал','regular':'Обычная игра','summer':'Летняя лига','sunday':'Воскресенье','8x8':'8×8','late':'Поздний слот','list':'Без деления на составы','2teams':'Две команды','cup':'Турнир'};
 const rk = r => r[5] * 1e4 + (r[3] - r[4] + 50) * 100 + r[3];   // points, then goal difference, then goals scored
 const TG = id => `https://t.me/c/2355894004/${id}`;
 const GLOVE = '<span class="glove" role="img" aria-label="вратарь" title="вратарь">🧤</span>';
@@ -1562,7 +1583,7 @@ function today() {
 
 /* ---------- evenings ---------- */
 let mF = 'all', mY = 'all', pF = 'all', pY = 'all', mLimit = 24, mEs = [], gfOpen = false;   // m* = applied filters, p* = the choice being made in the open panel
-const isOtherEv = e => !['regular','summer','ecl-league','ecl-playin','ecl-r16','ecl-r3','ecl-sf','sunday'].includes(e.kind) || e.teams.length !== 3;
+const isOtherEv = e => e.kind !== 'ecl-final' && (!['regular','summer','ecl-league','ecl-playin','ecl-r16','ecl-r3','ecl-sf','sunday'].includes(e.kind) || e.teams.length !== 3);
 /* the format / year filter of the games tab: the list of results, the chart above it and the balance page all go through it */
 const passF = e => {
   if (mY !== 'all' && !e.date.startsWith(mY)) return false;
@@ -1657,7 +1678,8 @@ function openEvening(k) {
   $('#dlg-t').textContent = `${cap1(wdl(e.date))}, ${fd(e.date)}${e.date < '2026-01-01' ? ' 2025' : ''}`;
   $('#dlg-s').innerHTML = `${esc(evLab(e))} · <a href="${TG(e.post)}" target="_blank" rel="noopener" style="color:#fff">пост</a> · <a href="${TG(e.table)}" target="_blank" rel="noopener" style="color:#fff">таблица</a>`;
   const ms = (e.matches || []).map((m, i) => { const A = col[m[0]], B = col[m[1]]; const kn = m[2] != null; const ca = kn && m[2] > m[3] ? 'wi' : kn && m[2] < m[3] ? 'lo' : '', cb = kn && m[3] > m[2] ? 'wi' : kn && m[3] < m[2] ? 'lo' : '';
-    return `<div class="m"><span class="cap num">${i + 1}</span><span class="a ${ca}">${esc(A.name)}${badge(A.color)}</span><span class="sc num">${kn ? `${m[2]} : ${m[3]}` : '— : —'}</span><span class="b ${cb}">${badge(B.color)}${esc(B.name)}</span></div>`; }).join('');
+    const st = (e.stages || []).find(x => x[0] === i), pn = e.pens?.[i];
+    return `${st ? `<div class="stg">${esc(st[2])}</div>` : ''}<div class="m"><span class="cap num">${i + 1}</span><span class="a ${ca}">${esc(A.name)}${badge(A.color)}</span><span class="sc num">${kn ? `${m[2]} : ${m[3]}` : '— : —'}</span><span class="b ${cb}">${badge(B.color)}${esc(B.name)}</span></div>${pn ? `<p class="ex" style="margin:2px 0 6px;text-align:center">По&nbsp;пенальти прошёл ${esc(col[pn].name)}</p>` : ''}`; }).join('');
   $('#dlg-b').innerHTML = `<h3>Итоговая таблица</h3><div class="scroll"><table><thead><tr><th class="r">#</th><th>Команда</th><th class="r">В</th><th class="r">Н</th><th class="r">П</th><th class="r">Мячи</th><th class="r">О</th></tr></thead><tbody>${e.teams.map(t => `<tr><td class="r sub">${t.place}</td><td><span class="team">${badge(t.color)}${esc(t.name)}</span></td><td class="r">${t.res[0]}</td><td class="r">${t.res[1]}</td><td class="r">${t.res[2]}</td><td class="r">${t.res[3]}:${t.res[4]}</td><td class="r"><b>${t.res[5]}</b></td></tr>`).join('')}</tbody></table></div></div>
     ${e.keepers?.length ? `<p class="ex">Вратари ${e.keepers.map(k => esc(PL[k]?.name || '@' + k)).join(' и&nbsp;')} менялись командами от&nbsp;матча к&nbsp;матчу. В&nbsp;статистике у&nbsp;каждого игрока только его матчи.</p>` : ''}
     ${e.note ? `<p class="ex">${nl(e.note)}</p>` : ''}
@@ -1782,11 +1804,27 @@ function playoff() {
         return `<tr${r ? ` class="club" data-club="${esc(c)}" data-date="${g.date}" tabindex="0"` : ''}><td><span class="team${maybe.has(c) ? ' maybe' : ''}">${badge(g.col?.[c] || clubColor(c))}<span>${esc(c)}</span>${maybe.has(c) ? `<button class="q n" type="button" data-tip="${esc(g.note || '')}" aria-label="Почему под вопросом">?</button>` : ''}</span></td>${r ? `<td class="r">${r[3]}:${r[4]}</td><td class="r"><b>${r[5]}</b></td>${nextIn ? `<td class="r">${nextIn.has(c) ? `<span class="pill go">в&nbsp;${nextLab}</span>` : '<span class="pill out">выбыл</span>'}</td>` : ''}` : ''}</tr>`; }).join('')}</tbody></table></div>`;
   };
   $('#r3').innerHTML = (D.r3 || []).map(g => grpCard(g, SFIN.size ? SFIN : null, '1/2')).join('');
-  $('#sf').innerHTML = (D.sf || []).map(g => grpCard(g, null)).join('');
+  const F = D.final, FIN = new Set(F ? F.order : []);
+  $('#sf').innerHTML = (D.sf || []).map(g => grpCard(g, F ? FIN : null, 'финал')).join('');
+  $('#fin-box').hidden = !F; if (F) { $('#sf-h').style.marginTop = '22px'; finalDay(F); }
   $('#sf-box').hidden = !(D.sf || []).length; $('#r3-h').style.marginTop = (D.sf || []).length ? '22px' : '6px';
   // a 1/8 group is one game day: a club opens that evening with all three line-ups on pitches
-  $('#sf').onclick = $('#sf').onkeydown = $('#r3').onclick = $('#r3').onkeydown = $('#r16').onclick = $('#r16').onkeydown = ev => { const tr = ev.target.closest('tr.club'); if (!tr || (ev.type === 'keydown' && ev.key !== 'Enter' && ev.key !== ' ')) return;
+  $('#fin').onclick = $('#fin').onkeydown = $('#sf').onclick = $('#sf').onkeydown = $('#r3').onclick = $('#r3').onkeydown = $('#r16').onclick = $('#r16').onkeydown = ev => { const tr = ev.target.closest('tr.club'); if (!tr || (ev.type === 'keydown' && ev.key !== 'Enter' && ev.key !== ' ')) return;
     const ct = clubTeam(tr.dataset.club, tr.dataset.date, null); if (ct) { ev.preventDefault(); openEvening(evKey(ct.e)); } };
+}
+
+function finalDay(F) {
+  $('#fin-s').innerHTML = `${cap1(wdl(F.date))}, ${fd(F.date)}, четыре клуба. Два круга группы, потом 1/2 из&nbsp;двух матчей, матч за&nbsp;третье место и&nbsp;финал.`;
+  const tie = (lab, t, sub) => `<div class="fm"><small>${lab}</small>${t.clubs.map((c, i) => `<div class="fr${c === t.win ? ' w' : ''}">${badge(t.col[i])}<span>${esc(c)}</span><b>${t.agg[i]}</b></div>`).join('')}${sub ? `<small style="margin:6px 0 0">${sub}</small>` : ''}</div>`;
+  const semi = F.semi.map((t, i) => tie(`1/2 · сумма двух матчей`, t, `${t.legs.map(l => l.join(':')).join(' и&nbsp;')}${t.pens ? `, по&nbsp;пенальти прошёл ${esc(t.win)}` : ''}`)).join('');
+  const S = F.scorers, li = S.map((x, i) => `<tr${i > 7 ? ' hidden' : ''}><td><span class="team">${badge(x[1])}<button class="nmb" type="button" data-n="${esc(x[0])}">${esc(N[x[0]] || '@' + x[0])}</button></span></td><td class="r">${x[2]}</td><td class="r">${x[3]}</td><td class="r"><b>${x[2] + x[3]}</b></td></tr>`).join('');
+  $('#fin').innerHTML = `<div class="card grp"><div class="gh"><h3>Плей-офф</h3><span class="pill go">${esc(F.order[0])} — чемпион</span></div>${tie('Финал', F.final)}${tie('За третье место', F.third)}${semi}</div>
+    <div class="card grp"><div class="gh"><h3>Группа</h3><span class="pill">два круга</span></div><table class="gt"><thead><tr><th>Клуб</th><th class="r">В-Н-П</th><th class="r">Мячи</th><th class="r">Очки</th></tr></thead><tbody>${F.group.map(g => `<tr class="club" data-club="${esc(g[0])}" data-date="${F.date}" tabindex="0"><td><span class="team">${badge(g[1])}<span>${esc(g[0])}</span></span></td><td class="r">${g[2]}-${g[3]}-${g[4]}</td><td class="r">${g[5]}:${g[6]}</td><td class="r"><b>${g[7]}</b></td></tr>`).join('')}</tbody></table>
+      <p class="ex" style="margin:12px 0 0">Нажмите на&nbsp;клуб, чтобы увидеть все матчи и&nbsp;составы.</p></div>
+    <div class="card grp"><div class="gh"><h3>Гол + пас</h3><span class="pill">финальный день</span></div><table class="gt"><thead><tr><th>Игрок</th><th class="r">Голы</th><th class="r">Пасы</th><th class="r">Г+П</th></tr></thead><tbody>${li}</tbody></table>
+      ${S.length > 8 ? `<div class="more"><button class="btn plain" type="button" id="fin-more">Показать ещё · всего ${S.length}</button></div>` : ''}</div>`;
+  $('#fin-more')?.addEventListener('click', ev => { const on = ev.target.dataset.on !== '1'; ev.target.dataset.on = on ? '1' : ''; $('#fin').querySelectorAll('.card:last-child tbody tr').forEach((t, i) => { t.hidden = !on && i > 7; }); ev.target.textContent = on ? 'Свернуть' : `Показать ещё · всего ${S.length}`; });
+  $('#fin').addEventListener('click', ev => { const b = ev.target.closest('[data-n]'); if (b) profile(b.dataset.n); });
 }
 
 /* ---------- bracket ---------- */
@@ -1798,14 +1836,15 @@ function bracket() {
   const SFIN = new Set(D.sf_in || []);
   const col3 = (D.r3 || []).map(g => { const mb = new Set(g.res ? [] : g.maybe || []);
     return `<div class="node${g.status === 'today' ? ' today' : ''}" data-g3="${g.g}"><small>Группа ${g.g} · ${g.status === 'done' ? 'сыграно' : g.status === 'today' ? 'сегодня' : 'дата не объявлена'}</small>${(g.res ? [...g.clubs].filter(c => g.res[c]).sort((a, b) => rk(g.res[b]) - rk(g.res[a])) : g.clubs).map(c => `<div class="cl${mb.has(c) ? ' maybe' : SFIN.size && g.res ? (SFIN.has(c) ? ' adv' : ' out') : ''}" data-club="${esc(c)}" data-c="3">${badge(g.col?.[c] || clubColor(c))}${esc(c)}${mb.has(c) ? '<span class="p">?</span>' : `<span class="p">${g.res ? pts(g.res[c][5]) : ''}</span>`}</div>`).join('')}</div>`; }).join('');
-  const col4 = (D.sf || []).map(g => `<div class="node${g.status === 'today' ? ' today' : ''}" data-g4="${g.g}"><small>Группа ${g.g} · ${g.status === 'done' ? 'сыграно' : g.status === 'today' ? 'сегодня' : 'дата не объявлена'}</small>${(g.res ? [...g.clubs].filter(c => g.res[c]).sort((a, b) => rk(g.res[b]) - rk(g.res[a])) : g.clubs).map(c => `<div class="cl" data-club="${esc(c)}" data-c="4">${badge(g.col?.[c] || clubColor(c))}${esc(c)}<span class="p">${g.res ? pts(g.res[c][5]) : ''}</span></div>`).join('')}</div>`).join('');
+  const FIN = new Set(D.final ? D.final.order : []);
+  const col4 = (D.sf || []).map(g => `<div class="node${g.status === 'today' ? ' today' : ''}" data-g4="${g.g}"><small>Группа ${g.g} · ${g.status === 'done' ? 'сыграно' : g.status === 'today' ? 'сегодня' : 'дата не объявлена'}</small>${(g.res ? [...g.clubs].filter(c => g.res[c]).sort((a, b) => rk(g.res[b]) - rk(g.res[a])) : g.clubs).map(c => `<div class="cl${FIN.size ? (FIN.has(c) ? ' adv' : ' out') : ''}" data-club="${esc(c)}" data-c="4">${badge(g.col?.[c] || clubColor(c))}${esc(c)}<span class="p">${g.res ? pts(g.res[c][5]) : ''}</span></div>`).join('')}</div>`).join('');
   const ghost = (n, t) => Array.from({length: n}, () => `<div class="node ghost">${t}</div>`).join('');
   $('#brk').innerHTML = `<svg id="brk-svg" aria-hidden="true"></svg>
     <div class="col"><h3>Play-In · 1/16</h3><div class="nodes">${col1}</div></div>
     <div class="col"><h3>1/8 · группы</h3><div class="nodes">${col2}</div></div>
     <div class="col" data-r="3"><h3>1/3 · группы</h3><div class="nodes">${col3}</div></div>
     <div class="col" data-r="4"><h3>${col4 ? "1/2 · группы" : "1/2"}</h3><div class="nodes">${col4 || ghost(2, '6 клубов<br>после 1/3')}</div></div>
-    <div class="col" data-r="5"><h3>Финал</h3><div class="nodes"><div class="node ghost"><svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><path d="M10 5h14v7a7 7 0 0 1-14 0z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 8H5c0 5 3 7 5 7M24 8h5c0 5-3 7-5 7M17 19v6M11 29h12" fill="none" stroke="currentColor" stroke-width="2"/></svg><br>Финал</div></div></div>`;
+    <div class="col" data-r="5"><h3>Финал</h3><div class="nodes">${FIN.size ? `<div class="node"><small>${wd(D.final.date)}, ${fds(D.final.date)} · места</small>${D.final.order.map((c, i) => { const col = D.final.group.find(g => g[0] === c)[1]; return `<div class="cl${i ? '' : ' adv'}" data-club="${esc(c)}" data-c="5">${badge(col)}${esc(c)}<span class="p">${i ? i + 1 : '🏆'}</span></div>`; }).join('')}</div>` : `<div class="node ghost"><svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><path d="M10 5h14v7a7 7 0 0 1-14 0z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 8H5c0 5 3 7 5 7M24 8h5c0 5-3 7-5 7M17 19v6M11 29h12" fill="none" stroke="currentColor" stroke-width="2"/></svg><br>Финал</div>`}</div></div>`;
   const box = $('#brk'), svg = $('#brk-svg');
   const draw = () => {
     svg.setAttribute('width', box.scrollWidth); svg.setAttribute('height', box.scrollHeight);
@@ -1813,13 +1852,13 @@ function bracket() {
     const pt = (el, side) => { const r = el.getBoundingClientRect(); return [side === 'r' ? r.right - B.left : r.left - B.left, r.top + r.height / 2 - B.top]; };
     const path = (p1, p2, cls, color, club) => { const mx = (p1[0] + p2[0]) / 2; return `<path class="${cls}" data-club="${esc(club || '')}" d="M${p1[0]} ${p1[1]}C${mx} ${p1[1]} ${mx} ${p2[1]} ${p2[0]} ${p2[1]}" fill="none" stroke="${color}" stroke-width="1.8" stroke-opacity=".75"/>`; };
     let out = '';
-    for (const a of box.querySelectorAll('.cl.adv[data-c="1"], .cl.adv[data-c="2"], .cl.adv[data-c="3"]')) {
+    for (const a of box.querySelectorAll('.cl.adv[data-c="1"], .cl.adv[data-c="2"], .cl.adv[data-c="3"], .cl.adv[data-c="4"]')) {
       const b = box.querySelector(`.cl[data-c="${+a.dataset.c + 1}"][data-club="${CSS.escape(a.dataset.club)}"]`);
       if (b) { const c = BIB[clubColor(a.dataset.club)] || '#909090'; out += path(pt(a, 'r'), pt(b, 'l'), 'p1', c === '#ffffff' ? '#9e9e9e' : c, a.dataset.club); }
     }
     const qf = [...box.querySelectorAll('[data-r="3"] .node')], sf = [...box.querySelectorAll('[data-r="4"] .node')], fi = box.querySelector('[data-r="5"] .node');
     if (!col4) qf.forEach((n, i) => { out += path(pt(n, 'r'), pt(sf[Math.min(sf.length - 1, Math.floor(i * sf.length / qf.length))], 'l'), 'p2', 'var(--sub)'); });
-    sf.forEach(n => { out += path(pt(n, 'r'), pt(fi, 'l'), 'p2', 'var(--sub)'); });
+    if (!FIN.size) sf.forEach(n => { out += path(pt(n, 'r'), pt(fi, 'l'), 'p2', 'var(--sub)'); });
     svg.innerHTML = out;
   };
   const ro = new ResizeObserver(draw); ro.observe(box);
@@ -1970,12 +2009,15 @@ function profile(n) {
 /* ---------- monthly tops ---------- */
 const MONN = ['Январь','Февраль','Март','Апрель','Май','Июнь','Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь'];
 let topM = null;
-const topS = {sq: 'ix', sqa: 'avg', pts: 'p', gf: 'p', gm: 'p', ix: 'p', gk: 'ga'}, allS = {sq: 'ix', sqa: 'avg', pts: 'p', gf: 'p', gm: 'p', ix: 'p', gk: 'ga'};
+const topS = {sq: 'ix', sqa: 'avg', pts: 'p', gf: 'p', gm: 'p', ix: 'p', gk: 'ga'}, clS = {sq: 'ix', sqa: 'avg', pts: 'p', gf: 'p', gm: 'p', ix: 'p', gk: 'ga'}, allS = {sq: 'ix', sqa: 'avg', pts: 'p', gf: 'p', gm: 'p', ix: 'p', gk: 'ga'};
 const TOPW = {month: {sq: 'Сборная месяца', per: ' в месяце', most: 'игровые дни / матчи за месяц', none: 'В этом месяце таких нет.'},
-              all: {sq: 'Сборная за всё время', per: ' за всё время', most: 'игровые дни / матчи за всё время', none: 'Таких пока нет.'}};
+              all: {sq: 'Сборная за всё время', per: ' за всё время', most: 'игровые дни / матчи за всё время', none: 'Таких пока нет.'},
+              ecl: {sq: 'Сборная ЛЧ', per: ' в ЛЧ', most: 'игровые дни / матчи в ЛЧ', none: 'Таких нет.', unit: 'индекса за ЛЧ', ixNote: 'сколько индекса игрок прибавил за игровые дни ЛЧ'}};
 // index for the squad: in a month — how much the player gained in his game days of that month, for all time — his index now
-const ixGain = (p, m) => { rtOf(p, ''); const M = RTX[p]; if (!M) return null; let g = 0, n = 0; for (const [k, [, d]] of M) if (k.startsWith(m)) { g += d; n++; } return n ? g : null; };
+const ixGain = (p, m) => { rtOf(p, ''); const M = RTX[p]; if (!M) return null; let g = 0, n = 0; for (const [k, [, d]] of M) if (typeof m === 'function' ? m(k) : k.startsWith(m)) { g += d; n++; } return n ? g : null; };
 TOPW.month.ix = p => ixGain(p, topM); TOPW.all.ix = p => PL[p]?.rating ?? null;
+const inEcl = k => !!EV[k]?.kind.startsWith('ecl');
+TOPW.ecl.ix = p => ixGain(p, inEcl); TOPW.ecl.pref = () => inEcl;
 TOPW.month.pref = () => topM; TOPW.all.pref = () => '';
 // a pair or a trio: how much index its players gained together on the game days they were in one team (month prefix or '' for all time)
 // his team that game day; with line-ups per match (e.parts: keepers changing teams, substitutions) only his own matches, maybe for several teams
@@ -1984,7 +2026,7 @@ const myTeam = (e, n) => { if (!e.parts) return e.teams.find(t => t.players.incl
   const cols = [...new Set(ps.map(t => t.color))], res = [0, 0, 0, 0, 0, 0]; for (const t of ps) t.res.forEach((v, i) => res[i] += v);
   const one = cols.length === 1 ? e.teams.find(t => t.color === cols[0]) : null;
   return {color: cols[0], colors: cols, name: one ? one.name : `за ${cols.length} ${plural(cols.length, 'команду', 'команды', 'команд')}`, res, place: one ? one.place : null, gk: ps.some(t => (t.gk || []).includes(n)) ? [n] : []}; };
-const grpIx = (ids, pref) => { let g = 0, n = 0; for (const e of D.evenings) { if (pref && !e.date.startsWith(pref)) continue; if (!(e.parts || e.teams).some(t => ids.every(i => t.players.includes(i)))) continue;
+const grpIx = (ids, pref) => { let g = 0, n = 0; for (const e of D.evenings) { if (typeof pref === 'function' ? !pref(evKey(e)) : pref && !e.date.startsWith(pref)) continue; if (!(e.parts || e.teams).some(t => ids.every(i => t.players.includes(i)))) continue;
   const k = evKey(e); for (const i of ids) { const d = rtOf(i, k); if (d) g += d[1]; } n++; } return n ? g : null; };
 TOPW.month.ixNote = 'сколько индекса игрок прибавил за месяц'; TOPW.all.ixNote = 'индекс игрока';
 /* boards «чьи команды…», most games, keepers and the squad on the pitch for one set of results: T = D.tops[month] or D.top_all, S = its switches */
@@ -2014,7 +2056,7 @@ function drawTop(T, S, sqEl, bEl, W, gkEl) {
   const ixRule = {p: `от ${games(mn.p)}${W.per}`, pair: `от ${games(mn.pair)} вместе · прирост обоих за игровые дни в одной команде`, tri: `от ${games(mn.tri)} вместе · прирост всех троих за игровые дни в одной команде`};
   const ixList = k => { const C = T._ixc || (T._ixc = {}), pref = W.pref();
     const all = T[k].map(row).map(r => { if (k !== 'p') { const q = r.ids.join('|'); r.ix = q in C ? C[q] : (C[q] = grpIx(r.ids, pref)); } return r; }).filter(r => r.ix != null).sort(by.ix);
-    const rs = X.ix ? all : all.slice(0, 3), unit = k === 'p' ? (pref ? 'индекса за месяц' : 'индекса за всё время') : 'индекса вместе';
+    const rs = X.ix ? all : all.slice(0, 3), unit = k === 'p' ? (W.unit || (pref ? 'индекса за месяц' : 'индекса за всё время')) : 'индекса вместе';
     return rs.length ? `${X.ix ? '<div data-cap>' : ''}<ol>${rs.map((r, j) => `<li><span class="md">${j + 1}</span><span class="nm">${r.ids.map(mate).join('<br>')}<span class="s">${subIx[k](r)}</span></span><span class="v">${sgn(r.ix, 2)}<span>${unit}</span></span></li>`).join('')}</ol>${X.ix ? '</div>' : ''}${more('ix', all.length, 3)}` : none; };
   const mostRule = {p: W.most, pair: 'игровые дни / матчи в одной команде', tri: 'игровые дни / матчи в одной команде'};
   const XL = new Map((T.xl || []).map(([i, d_, m_]) => [D.players[i].nick, [d_, m_]]));   // late slots: they add game days and matches here, never to the averages
@@ -2046,9 +2088,9 @@ function drawTop(T, S, sqEl, bEl, W, gkEl) {
   // a keeper is picked among those who stood in goal enough, but shown with his full numbers for the period, the same as in every other list
   // the keeper counts only the game days with his glove (user, 29.11): points, goals, index gain of those days; «Матчи» adds the
   // days without results where he was marked in goal (+2 each), as everywhere for matches
-  const pref = W.pref(), inP = d => !pref || d.startsWith(pref);
-  const gkIx = id => { let g = 0, n = 0; for (const e of D.evenings) if (inP(e.date) && e.teams.some(t => (t.gk || []).includes(id))) { const d = rtOf(id, evKey(e)); if (d) { g += d[1]; n++; } } return n ? g : null; };
-  const gkNR = id => (D.nores || []).filter(e => inP(e.date) && e.teams.some(t => (t.gk || []).includes(id))).length;
+  const pref = W.pref(), inP = e => typeof pref === 'function' ? pref(evKey(e)) : !pref || e.date.startsWith(pref);
+  const gkIx = id => { let g = 0, n = 0; for (const e of D.evenings) if (inP(e) && e.teams.some(t => (t.gk || []).includes(id))) { const d = rtOf(id, evKey(e)); if (d) { g += d[1]; n++; } } return n ? g : null; };
+  const gkNR = id => (D.nores || []).filter(e => inP(e) && e.teams.some(t => (t.gk || []).includes(id))).length;
   const gkRow = r => { const o = row(r), id = o.ids[0]; o.ix = gkIx(id); o.mt = o.m + 2 * gkNR(id); return o; };
   const gk = T.gk.length ? T.gk.map(gkRow).filter(okK).sort(by[KK])[0] || null : null;
   const field = T.p.filter(r => !gkIdx.has(r[0][0])).map(row).map(mt).filter(okK).sort(by[KK]).slice(0, gk ? 5 : 6);
@@ -2066,7 +2108,7 @@ function drawTop(T, S, sqEl, bEl, W, gkEl) {
 // tabs of the squad: do they share the row with the title (right side) or sit under it (left side)
 function sqAlign(el) { const h = el.querySelector('.ch h3'), t = el.querySelector('.sqtabs'); if (h && t) el.classList.toggle('wrapd', t.offsetTop > h.offsetTop + h.offsetHeight / 2); }
 const sqRO = typeof ResizeObserver === 'function' ? new ResizeObserver(es => { for (const x of es) sqAlign(x.target); }) : null;
-for (const id of ['#tm-sq', '#ta-sq']) { const el = document.querySelector(id); if (el && sqRO) sqRO.observe(el); }
+for (const id of ['#tm-sq', '#ta-sq', '#cl-sq']) { const el = document.querySelector(id); if (el && sqRO) sqRO.observe(el); }
 let pickY = null;
 function drawPick() {
   const ms = Object.keys(D.tops), ys = [...new Set(ms.map(m => m.slice(0, 4)))].sort();
@@ -2088,6 +2130,21 @@ function topView() {
 }
 const allTop = () => drawTop(D.top_all, allS, $('#ta-sq'), $('#ta-b'), TOPW.all, $('#ta-gk'));
 
+/* ---------- tops of the whole Champions League + the champion ---------- */
+function eclTop() {
+  const T = D.top_ecl, F = D.final, es = D.evenings.filter(e => e.kind.startsWith('ecl')); if (!T || !es.length) return;
+  const nM = es.reduce((a, e) => a + evMatches(e), 0), nG = es.reduce((a, e) => a + evGoals(e), 0);
+  $('#cl-s').innerHTML = `${T.days} ${plural(T.days, 'игровой день', 'игровых дня', 'игровых дней')}, ${nM} ${plural(nM, 'матч', 'матча', 'матчей')} и&nbsp;${nG} ${plural(nG, 'гол', 'гола', 'голов')}: с&nbsp;${fd(es[0].date)} по&nbsp;${fd(es.at(-1).date)}<br>Считаются результаты команд игрока, в&nbsp;среднем за&nbsp;матч`;
+  drawTop(T, clS, $('#cl-sq'), $('#cl-b'), TOPW.ecl);
+  if (!F) return;
+  const e = EV[F.id], t = e.teams[0], [a, b] = F.final.agg, w = F.final.win === F.final.clubs[0];
+  $('#cl-champ').hidden = false;
+  $('#cl-champ').innerHTML = `<div class="champ"><div><div class="cap cup">Чемпион ЛЧ FFF</div><h2>${esc(F.order[0])}</h2>
+    <p style="margin:0">Финал ${fd(F.date)}<br><b>${w ? a : b}:${w ? b : a}</b> с&nbsp;${esc(F.order[1])}</p>
+    <p class="sub" style="margin:10px 0 0">За финальный день ${t.res[0]}-${t.res[1]}-${t.res[2]}, мячи ${t.res[3]}:${t.res[4]}</p>
+    <div class="acts"><button class="btn" type="button" id="cl-more">Подробнее${ARROW}</button></div></div>
+    <div class="dpg one">${teamPitch(e, t)}</div></div>`;
+}
 /* ---------- digest text of the same month (lives under the tops on one page) ---------- */
 function digest() {
   const G = D.digests[topM], mon = `${MONN[+topM.slice(5) - 1].toLowerCase()} ${topM.slice(0, 4)}`, f = Object.keys(D.digests).sort()[0];
@@ -2256,10 +2313,10 @@ const dayOn = () => !!D.today && D.today.date >= tbilisiToday();
 function dayTab() { const T = D.today, on = dayOn(), lab = on ? (T.date === tbilisiToday() ? 'Сегодня' : fdd(T.date).slice(0, 5)) : '';
   for (const id of ['#tab-today', '#tb-today']) { const a = $(id); if (a) a.hidden = !on; }
   if (on) { $('#tab-today').textContent = lab; $('#tb-today-l').textContent = lab; } }
-const VIEWS = ['today','digest','players','matches','balance','table','playoff','bracket'];
+const VIEWS = ['today','digest','players','matches','balance','ecltop','table','playoff','bracket'];
 const ALIAS = {top: 'digest', keepers: 'players', combos: 'players', pstat: 'players'};                                    // hash -> the view it lives in
 const SEC = {top: 's-top', digest: 's-dg', players: 's-ptop', keepers: 's-pgk', combos: 's-combos', pstat: 's-pstat'};       // hash -> block of a long page to scroll to
-const GROUP = {digest: 'dg', players: 'pl', matches: 'gm', balance: 'gm', table: 'ecl', playoff: 'ecl', bracket: 'ecl'};
+const GROUP = {digest: 'dg', players: 'pl', matches: 'gm', balance: 'gm', ecltop: 'ecl', table: 'ecl', playoff: 'ecl', bracket: 'ecl'};
 const LONG = {dg: [['top', 'Топ месяца'], ['digest', 'Дайджест']], pl: [['players', 'Общий топ'], ['keepers', 'Вратари'], ['combos', 'Статистика связок'], ['pstat', 'Статистика по игрокам']]};   // sub-tabs that scroll instead of switching pages
 let drawBracket = null, curView = null, STK = 68, spyLock = 0, spyRaf = 0;
 // header: how far it collapses (CSS --col) and its height once stuck (status bar + collapsed brand row + tabs)
@@ -2314,8 +2371,8 @@ function route() {
   let html = '';
   if (LONG[g]) html = `<nav class="st" aria-label="Части страницы">${LONG[g].map(([t, name]) => `<a href="#${t}" data-sec="${t}">${name}</a>`).join('')}</nav>`;
   else if (g === 'gm') html = `<nav class="st" aria-label="Игры">${cur('matches', v === 'matches')}Результаты игр</a>${cur('balance', v === 'balance')}Баланс игр</a></nav><button class="fbtn${fOn() ? ' on' : ''}" type="button" id="g-fbtn" aria-expanded="${gfOpen}" aria-controls="g-filters" aria-label="Фильтры: формат и год" title="Фильтры">${FICON}</button>`;
-  else if (g === 'ecl') html = `<nav class="st" aria-label="Лига чемпионов">${cur('playoff', v !== 'table')}Плей-офф</a>${cur('table', v === 'table')}Общий этап</a></nav>` +
-    (v !== 'table' ? `<div class="vt" role="group" aria-label="Как показать плей-офф"><a href="#playoff" aria-current="${v === 'playoff'}">Таблицами</a><a href="#bracket" aria-current="${v === 'bracket'}">Сеткой</a></div>` : '');
+  else if (g === 'ecl') html = `<nav class="st" aria-label="Лига чемпионов">${cur('ecltop', v === 'ecltop')}Топ ЛЧ</a>${cur('playoff', v === 'playoff' || v === 'bracket')}Плей-офф</a>${cur('table', v === 'table')}Общий этап</a></nav>` +
+    (v === 'playoff' || v === 'bracket' ? `<div class="vt" role="group" aria-label="Как показать плей-офф"><a href="#playoff" aria-current="${v === 'playoff'}">Таблицами</a><a href="#bracket" aria-current="${v === 'bracket'}">Сеткой</a></div>` : '');
   $('#sn-row').innerHTML = html ? `<div class="wrap${g === 'gm' ? ' nw' : ''}">${html}</div>` : ''; sn.hidden = !html;
   if (g !== 'gm') gfOpen = false;
   if (!gfOpen) { $('#g-filters').hidden = true; $('#g-filters').classList.remove('in'); }
@@ -2335,7 +2392,7 @@ function boot(d) {
   { const c = {}; for (const v of Object.values(N)) c[v] = (c[v] || 0) + 1; DUP = new Set(Object.keys(c).filter(k => c[k] > 1)); }
   d.players.forEach((p, i) => { PL[p.nick] = p; PIX[p.nick] = i; });
   for (const e of d.evenings) EV[evKey(e)] = e;
-  dayTab(); today(); topView(); allTop(); matches(); for (const id of ['lg', 'po']) drawGC(id); league(); playoff(); drawBracket = bracket(); players(); pairTable('good'); balance(); check();
+  dayTab(); today(); topView(); allTop(); eclTop(); matches(); for (const id of ['lg', 'po']) drawGC(id); league(); playoff(); drawBracket = bracket(); players(); pairTable('good'); balance(); check();
   $('#tm-prev').addEventListener('click', () => { const ms = Object.keys(D.tops).sort(); topM = ms[Math.max(0, ms.indexOf(topM) - 1)]; topView(); });
   $('#tm-next').addEventListener('click', () => { const ms = Object.keys(D.tops).sort(); topM = ms[Math.min(ms.length - 1, ms.indexOf(topM) + 1)]; topView(); });
   $('#tm-t').addEventListener('click', () => pickOpen(!$('#tm-pick').classList.contains('in')));
@@ -2347,6 +2404,9 @@ function boot(d) {
     const m = e.target.closest('[data-more]'); if (m) { const X = S.x || (S.x = {}); X[m.dataset.more] = !X[m.dataset.more]; draw(); return; }
     const b = e.target.closest('[data-n]'); if (b) profile(b.dataset.n); };
   for (const id of ['#tm-b', '#tm-sq']) $(id).addEventListener('click', topClick(topS, topView));
+  const clDraw = () => drawTop(D.top_ecl, clS, $('#cl-sq'), $('#cl-b'), TOPW.ecl);
+  for (const id of ['#cl-b', '#cl-sq']) $(id).addEventListener('click', topClick(clS, clDraw));
+  $('#cl-champ').addEventListener('click', e => { if (e.target.closest('#cl-more')) return openEvening(D.final.id); const b = e.target.closest('[data-n]'); if (b) profile(b.dataset.n); });
   $('#t-lineups').addEventListener('click', e => { const b = e.target.closest('[data-n]'); if (b && PL[b.dataset.n]) profile(b.dataset.n); });
   $('#t-kp').addEventListener('click', e => { const b = e.target.closest('[data-n]'); if (b && PL[b.dataset.n]) profile(b.dataset.n); });
   for (const id of ['#ta-b', '#ta-sq', '#ta-gk']) $(id).addEventListener('click', topClick(allS, allTop));
